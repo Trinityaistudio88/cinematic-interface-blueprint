@@ -209,7 +209,7 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
                 ))}
               </dl>
               <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                <Button variant="outline" size="sm" onClick={async () => explainUnavailable(await services.connections.test({ ...({} as Connection), name: form.name }), "Connection not tested")}>Test connection</Button>
+                <Button variant="outline" size="sm" onClick={async () => explainUnavailable(await services.connections.discoverModels(null), "Connection not tested")}>Test connection</Button>
                 <StatusBadge status="integration-pending" />
               </div>
               <p className="text-sm text-muted-foreground">Saving keeps these details as a draft. Nothing is contacted and nothing is marked as connected.</p>
@@ -290,9 +290,9 @@ export function Connections({ section }: Props) {
           return (
             <section key={category} aria-label={category}>
               <p className="eyebrow mb-2">{category}</p>
-              <ul className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((item) => (
-                  <li key={item.id} className="bg-surface">
+                  <li key={item.id} className="rounded-md border border-line bg-surface transition-colors hover:border-line-strong">
                     <button type="button" onClick={() => setTemplate(item)} className="group flex h-full w-full items-start gap-3 p-4 text-left transition-colors hover:bg-accent/50">
                       <Monogram name={item.name} active={item.id === "relaymodels"} />
                       <span className="min-w-0 flex-1">

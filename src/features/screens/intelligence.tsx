@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
 import { Composer, type ComposerSubmit } from "@/features/intelligence/composer";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useLayout } from "@/hooks/use-layout";
 import { services } from "@/lib/api/client";
 import type { Conversation, Message } from "@/lib/contracts";
 import { downloadText } from "@/lib/download";
@@ -312,7 +312,8 @@ export function Workspace(_: Props) {
   const [rightOpen, setRightOpen] = useState(true);
   const [rightFull, setRightFull] = useState(false);
   const [sheet, setSheet] = useState<"left" | "right" | null>(null);
-  const isMobile = useIsMobile();
+  const layout = useLayout();
+  const isMobile = layout !== "desktop";
   const end = useRef<HTMLDivElement>(null);
   const conversation = conversations.find((item) => item.id === activeId);
   const messageCount = conversation?.messages.length ?? 0;
@@ -405,7 +406,7 @@ export function Workspace(_: Props) {
   );
 
   return (
-    <div className="h-[calc(100dvh-10.25rem)] md:h-[calc(100dvh-6.25rem)]">
+    <div className="h-[calc(100dvh-10.25rem-var(--chrome-extra))] md:h-[calc(100dvh-6.25rem-var(--chrome-extra))]">
       {isMobile ? (
         <>
           {center}

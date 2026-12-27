@@ -7,6 +7,7 @@ import { EmptyState, explainUnavailable, OriginTag, Panel, RequirementList, Sess
 import { SectionLink } from "@/components/omni/section-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -202,18 +203,14 @@ export function BoardView({ section, view }: { section: Section; view: ViewOf<"b
                         <p className="text-sm font-medium">{card.title}</p>
                         <div className="mt-2 flex items-center justify-between gap-2">
                           {view.columns.length > 1 ? (
-                            <select
-                              aria-label={`Move ${card.title}`}
-                              value={card.column}
-                              onChange={(event) => omni.moveCard(view.boardKey, card.id, event.target.value)}
-                              className="h-7 min-w-0 flex-1 rounded-sm border border-line bg-transparent px-1 text-xs text-muted-foreground"
-                            >
-                              {view.columns.map((option) => (
-                                <option key={option} value={option} className="bg-popover">
-                                  {option}
-                                </option>
-                              ))}
-                            </select>
+                            <Select value={card.column} onValueChange={(next) => omni.moveCard(view.boardKey, card.id, next)}>
+                              <SelectTrigger aria-label={`Move ${card.title}`} className="h-7 min-w-0 flex-1 text-xs"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                {view.columns.map((option) => (
+                                  <SelectItem key={option} value={option}>{option}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           ) : (
                             <OriginTag origin="session" />
                           )}

@@ -1,0 +1,13 @@
+# Test matrix
+
+| Check | How | Result (2026-12-27) |
+| --- | --- | --- |
+| Status rule, slash resolution, wizard fields per protocol, RelayModels template, skill and config inspection | `bunx vitest run` (`src/test/omni-rules.test.ts`) | 11 passed |
+| Home route matches | `src/test/app-routing.test.tsx` | Passed |
+| 34 routes render at 1440x900 and 390x844 | Playwright tour | All returned 200 and rendered |
+| Composer: slash autocomplete, send, "Not sent" notice, capability resolution | Playwright flow | Passed |
+| Connection wizard: RelayModels base URL, no key field, saved as Integration pending | Playwright flow | Passed |
+| Add skill by paste, review, approve | Playwright flow | Passed |
+| Demo mode banner and labeled sample content | Playwright flow | Passed |
+| Typecheck and build | Platform build log | See latest entry |
+| Light theme review, real-device phone review, microphone dictation, accessibility audit | — | Not done |

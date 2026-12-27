@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Trinity Omni project rules
+
+Read `docs/NEXT_ACTIONS.md` and `docs/IMPLEMENTATION_LEDGER.md` before changing anything. Work proceeds one numbered prompt at a time; update the `docs/` files with every prompt.
+
+- Screens are data: add or change a screen in `src/lib/registry/environments.ts`, never as a new route file. Why: one registry feeds routes, navigation, palette, inspector and the feature registry.
+- Feature IDs come from list position; only append to an environment's list. Why: IDs must stay stable. Regenerate `docs/FEATURE_REGISTRY.md` with `bun scripts/generate-feature-registry.ts`.
+- Routes are `/` plus `/$env`, `/$env/` and `/$env/$section`; custom screens live in `src/features/screens` and are registered in its `index.tsx`. Why: lazy loading per screen without route sprawl.
+- Every backend call goes through `services` in `src/lib/api/client.ts`, which returns a typed "not available" result until implemented. Never simulate success. Why: truthful interface.
+- Slash commands, modes and capabilities resolve through `src/lib/registry/commands.ts` only. Why: one intelligence surface, no per-feature engines.
+- All providers use the one `Connection` contract and `PROTOCOL_FIELDS` in `src/lib/registry/connectors.ts`. Why: provider independence.
+- Owner-created records live in the session store (`src/lib/store/omni-store.ts`); demo records stay in `demo-data.ts` and carry `origin: "demo"`. Why: demo content must never mix with real data.
+- No key or secret is ever typed, stored or shown in the frontend. Imported scripts and commands are never executed. Why: security rules from the owner.
+- Colors, fonts and effects are tokens in `src/styles.css`; components use semantic classes only. Why: one design system, light and dark.

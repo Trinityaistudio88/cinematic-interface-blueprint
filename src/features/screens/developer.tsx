@@ -7,7 +7,7 @@ import { SectionLink } from "@/components/omni/section-link";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useLayout } from "@/hooks/use-layout";
 import { services } from "@/lib/api/client";
 import type { Section } from "@/lib/registry/environments";
 import { omni, useOmniState } from "@/lib/store/omni-store";
@@ -52,7 +52,7 @@ function CodeArea({ value, onChange, label }: { value: string; onChange?: (value
 /** Professional workbench: explorer, editor, changes and terminal. */
 export function Workbench({ section }: { section: Section }) {
   const { prefs, docs } = useOmniState();
-  const isMobile = useIsMobile();
+  const isMobile = useLayout() !== "desktop";
   const [file, setFile] = useState("src/checkout/order-total.ts");
   const [terminal, setTerminal] = useState<string[]>([]);
   const [command, setCommand] = useState("");
@@ -146,6 +146,7 @@ export function Workbench({ section }: { section: Section }) {
 
   const header = (
     <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-4">
+      <h1 className="sr-only">{section.title}</h1>
       <p className="min-w-0 truncate text-sm">
         <span className="font-mono text-xs text-muted-foreground">{section.featureId}</span>
         <span className="ml-3 font-medium">{demo ? file : "Scratch file — not saved to any repository"}</span>
@@ -156,7 +157,7 @@ export function Workbench({ section }: { section: Section }) {
 
   if (isMobile) {
     return (
-      <div className="flex h-[calc(100dvh-10.25rem)] flex-col">
+      <div className="flex h-[calc(100dvh-10.25rem-var(--chrome-extra))] flex-col md:h-[calc(100dvh-6.25rem-var(--chrome-extra))]">
         {header}
         <Tabs defaultValue="code" className="flex min-h-0 flex-1 flex-col gap-0">
           <TabsList className="mx-3 mt-2 grid grid-cols-4">
@@ -175,7 +176,7 @@ export function Workbench({ section }: { section: Section }) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6.25rem)] flex-col">
+    <div className="flex h-[calc(100dvh-6.25rem-var(--chrome-extra))] flex-col">
       {header}
       <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
         <ResizablePanel id="explorer" defaultSize="20%" minSize="14%" maxSize="35%">{explorer}</ResizablePanel>

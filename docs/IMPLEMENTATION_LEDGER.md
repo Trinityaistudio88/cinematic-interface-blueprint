@@ -1,0 +1,41 @@
+# Implementation ledger
+
+Statuses: Planned, UI implemented, Backend implemented, Integration configured, Tested, Verified live, Blocked, Deprecated.
+Nothing in this project is beyond **UI implemented** / **Tested** (frontend rules only).
+
+## Routes
+
+| Route file | Renders |
+| --- | --- |
+| `src/routes/__root.tsx` | App shell around every page, fonts, metadata |
+| `src/routes/index.tsx` | Command center (CMD-001) |
+| `src/routes/$env.tsx` | Environment layout, validates the environment, error boundary |
+| `src/routes/$env.index.tsx` | Environment landing screen; `/command` redirects to `/` |
+| `src/routes/$env.$section.tsx` | Any registered screen; unknown screens show not found |
+
+## Modules
+
+| Area | Files | Status | Evidence |
+| --- | --- | --- | --- |
+| Design tokens | `src/styles.css` | UI implemented | Screens render in dark and light |
+| Shell | `src/components/shell/*` | UI implemented | Browser tour, desktop and 390px |
+| Shared primitives | `src/components/omni/*` | UI implemented | Used by every screen |
+| Screen registry | `src/lib/registry/environments.ts` | UI implemented | 67 screens, `docs/FEATURE_REGISTRY.md` |
+| Capability and command registry | `src/lib/registry/commands.ts` | Tested | `src/test/omni-rules.test.ts` |
+| Connector registry and wizard fields | `src/lib/registry/connectors.ts` | Tested | `src/test/omni-rules.test.ts` |
+| Contracts and status rule | `src/lib/contracts/*` | Tested | `src/test/omni-rules.test.ts` |
+| Service contracts (pending backend) | `src/lib/api/client.ts` | UI implemented | Every method returns a typed unavailable result |
+| Session store and demo data | `src/lib/store/*` | UI implemented | Browser flows |
+| Package inspection | `src/lib/skills/parse.ts` | Tested | `src/test/omni-rules.test.ts` |
+| Generic views (remote, editor, board, console, generator) | `src/features/generic/*` | UI implemented | Browser tour |
+| Custom screens | `src/features/screens/*` | UI implemented | Browser tour and flows |
+| Composer | `src/features/intelligence/composer.tsx` | UI implemented | Browser flow: slash autocomplete, send, notice |
+| Dictation | `src/hooks/use-dictation.ts` | UI implemented | Uses browser speech recognition; not verified in a real browser with a microphone |
+
+## Dependencies added
+
+`react-markdown`, `remark-gfm`.
+
+## Unresolved
+
+See `docs/KNOWN_ISSUES.md`.

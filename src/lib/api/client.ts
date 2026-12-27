@@ -29,7 +29,7 @@ export interface OmniServices {
   };
   connections: {
     test(connection: Connection): Promise<ServiceResult<{ latencyMs: number }>>;
-    discoverModels(connection: Connection): Promise<ServiceResult<ModelEntry[]>>;
+    discoverModels(connection: Connection | null): Promise<ServiceResult<ModelEntry[]>>;
     verifyCapabilities(modelId: string): Promise<ServiceResult<Capability[]>>;
     storeCredential(connectionId: string): Promise<ServiceResult<{ credentialRef: string }>>;
   };

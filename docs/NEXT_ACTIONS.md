@@ -1,0 +1,13 @@
+# Next actions
+
+How to continue without losing context.
+
+1. Read `AGENTS.md`, this file, `IMPLEMENTATION_LEDGER.md`, `KNOWN_ISSUES.md`.
+2. Do not start Prompt 03 until the owner sends it.
+3. Prompt 03 expected scope: API gateway, connector marketplace, MCP management, provider discovery, credential vault contracts. Entry points already in place:
+   - Replace implementations in `src/lib/api/client.ts` (keep the `ServiceResult` shape).
+   - Set `Connection.verification` and `credentialRef` from real results; `connectionStatus()` then reports Verified live or Failed verification.
+   - Fill `models` from real discovery; `verified` capabilities only from real checks.
+4. Before any real data: enable the backend, add owner sign-in, then move the session store collections to tables with per-owner access rules.
+5. To add a screen: append to its environment in `src/lib/registry/environments.ts`; for a custom screen add the component under `src/features/screens` and register its key in `index.tsx`; run `bun scripts/generate-feature-registry.ts`.
+6. After every prompt: update PROMPT_REGISTRY, IMPLEMENTATION_LEDGER, CHANGELOG, KNOWN_ISSUES, TEST_MATRIX and this file.
