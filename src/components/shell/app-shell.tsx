@@ -1,0 +1,52 @@
+import { FlaskConical } from "lucide-react";
+import { type ReactNode, useEffect } from "react";
+
+import { omni, usePrefs } from "@/lib/store/omni-store";
+import { CommandPalette } from "./command-palette";
+import { Inspector } from "./inspector";
+import { MobileNav } from "./mobile-nav";
+import { Sidebar } from "./sidebar";
+import { TopBar } from "./top-bar";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const prefs = usePrefs();
+
+  useEffect(() => {
+    omni.hydratePrefs();
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", prefs.theme === "dark");
+    root.classList.toggle("reduce-motion", prefs.reducedMotion);
+  }, [prefs.theme, prefs.reducedMotion]);
+
+  return (
+    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground">
+        Skip to content
+      </a>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        {prefs.demo ? (
+          <div role="status" className="flex shrink-0 items-center justify-center gap-2 bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-foreground">
+            <FlaskConical className="size-3.5 shrink-0" aria-hidden />
+            <span>Demo mode — sample content for visual review. Nothing shown as Demo is real.</span>
+            <button type="button" className="underline underline-offset-2" onClick={() => omni.setPrefs({ demo: false })}>
+              Turn off
+            </button>
+          </div>
+        ) : null}
+        <TopBar />
+        <div className="flex min-h-0 flex-1">
+          <main id="main" className="min-w-0 flex-1 overflow-y-auto pb-16 md:pb-0">
+            {children}
+          </main>
+          <Inspector />
+        </div>
+      </div>
+      <MobileNav />
+      <CommandPalette />
+    </div>
+  );
+}

@@ -10,33 +10,60 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EnvRouteImport } from './routes/$env'
+import { Route as EnvIndexRouteImport } from './routes/$env.index'
+import { Route as EnvSectionRouteImport } from './routes/$env.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnvRoute = EnvRouteImport.update({
+  id: '/$env',
+  path: '/$env',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnvIndexRoute = EnvIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EnvRoute,
+} as any)
+const EnvSectionRoute = EnvSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => EnvRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$env': typeof EnvRouteWithChildren
+  '/$env/$section': typeof EnvSectionRoute
+  '/$env/': typeof EnvIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$env/$section': typeof EnvSectionRoute
+  '/$env': typeof EnvIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$env': typeof EnvRouteWithChildren
+  '/$env/$section': typeof EnvSectionRoute
+  '/$env/': typeof EnvIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/$env' | '/$env/$section' | '/$env/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/$env/$section' | '/$env'
+  id: '__root__' | '/' | '/$env' | '/$env/$section' | '/$env/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EnvRoute: typeof EnvRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +75,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$env': {
+      id: '/$env'
+      path: '/$env'
+      fullPath: '/$env'
+      preLoaderRoute: typeof EnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$env/': {
+      id: '/$env/'
+      path: '/'
+      fullPath: '/$env/'
+      preLoaderRoute: typeof EnvIndexRouteImport
+      parentRoute: typeof EnvRoute
+    }
+    '/$env/$section': {
+      id: '/$env/$section'
+      path: '/$section'
+      fullPath: '/$env/$section'
+      preLoaderRoute: typeof EnvSectionRouteImport
+      parentRoute: typeof EnvRoute
+    }
   }
 }
 
+interface EnvRouteChildren {
+  EnvSectionRoute: typeof EnvSectionRoute
+  EnvIndexRoute: typeof EnvIndexRoute
+}
+
+const EnvRouteChildren: EnvRouteChildren = {
+  EnvSectionRoute: EnvSectionRoute,
+  EnvIndexRoute: EnvIndexRoute,
+}
+
+const EnvRouteWithChildren = EnvRoute._addFileChildren(EnvRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EnvRoute: EnvRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
