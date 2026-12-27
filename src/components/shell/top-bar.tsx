@@ -32,7 +32,6 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { connectionStatus } from "@/lib/contracts";
 import { omni, useCollection, useOmniState } from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
-import { useCurrentScreen } from "./nav-data";
 import { SidebarContent } from "./sidebar";
 
 const iconButton =
@@ -238,7 +237,6 @@ function UsageIndicator() {
 }
 
 export function TopBar() {
-  const { environment, section } = useCurrentScreen();
   const { prefs } = useOmniState();
   const missions = useCollection("missions");
   const approvals = useCollection("approvals");
@@ -263,20 +261,10 @@ export function TopBar() {
         <OmniMark className="size-6" />
       </div>
 
-      <nav aria-label="Location" className="hidden min-w-0 items-center gap-2 text-sm md:flex">
-        <span className="truncate text-muted-foreground">{environment?.name ?? "Trinity Omni"}</span>
-        {section ? (
-          <>
-            <span className="text-line-strong" aria-hidden>/</span>
-            <span className="truncate font-medium">{section.title}</span>
-          </>
-        ) : null}
-      </nav>
-
       <button
         type="button"
         onClick={() => omni.setPalette(true)}
-        className="ml-auto flex h-9 min-w-0 items-center gap-2 rounded-sm border border-line px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground md:ml-4 md:w-64 lg:w-80"
+        className="ml-auto flex h-9 min-w-0 items-center gap-2 rounded-sm border border-line px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground md:ml-0 md:max-w-md md:flex-1"
         aria-label="Search and commands"
       >
         <Search className="size-4 shrink-0" aria-hidden />
@@ -287,14 +275,14 @@ export function TopBar() {
       <div className="flex items-center gap-1 md:ml-auto">
         <ProjectSwitcher />
         <ModelSelector />
-        <SectionLink env="automation" section="missions" className={cn(iconButton, "hidden sm:inline-flex")} aria-label={`Active missions: ${running}`} title="Active missions">
+        {running > 0 ? <SectionLink env="automation" section="missions" className={cn(iconButton, "hidden sm:inline-flex")} aria-label={`Active missions: ${running}`} title="Active missions">
           <Target className={cn("size-4", running > 0 && "pulse-dot text-primary")} aria-hidden />
           <CountDot count={running} />
-        </SectionLink>
-        <SectionLink env="command" section="approvals" className={iconButton} aria-label={`Pending approvals: ${pending}`} title="Approvals">
+        </SectionLink> : null}
+        {pending > 0 ? <SectionLink env="command" section="approvals" className={iconButton} aria-label={`Pending approvals: ${pending}`} title="Approvals">
           <ShieldCheck className="size-4" aria-hidden />
           <CountDot count={pending} />
-        </SectionLink>
+        </SectionLink> : null}
         <Notifications />
         <SystemHealth />
         <UsageIndicator />

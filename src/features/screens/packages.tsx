@@ -14,6 +14,8 @@ import { ScreenHeader } from "@/features/generic/screen-header";
 import { services } from "@/lib/api/client";
 import type { InstallStatus, Plugin, Skill } from "@/lib/contracts";
 import { downloadText } from "@/lib/download";
+import { inspectSkillArchive } from "@/lib/skills/archive";
+import { fetchPublicSkill } from "@/lib/skills/github";
 import type { Section } from "@/lib/registry/environments";
 import { type ParsedPlugin, type ParsedSkill, parsePluginManifest, parseSkillMarkdown } from "@/lib/skills/parse";
 import { newId, omni, useCollection } from "@/lib/store/omni-store";
@@ -188,20 +190,38 @@ function AddSkillDialog({ open, onClose, onAdded }: { open: boolean; onClose: ()
                 onChange={async (event) => {
                   const picked = event.target.files?.[0];
                   event.target.value = "";
-                  if (picked) explainUnavailable(await services.packages.inspectArchive(picked.name), "Package not inspected");
+                  if (!picked) return;
+                  try {
+                    const found = await inspectSkillArchive(picked);
+                    if (!found.skillText) {
+                      toast("No skill found in this package", { description: found.hasPluginManifest ? "It looks like a plugin. Add it from the Plugins screen." : `It holds ${found.files.length} files but no SKILL.md.` });
+                      return;
+                    }
+                    const skill = parseSkillMarkdown(found.skillText);
+                    setSource(`ZIP package: ${picked.name} (${found.files.length} files)`);
+                    setParsed(found.scripts.length > 0 ? { ...skill, hasScripts: true, warnings: [...skill.warnings, `The package contains ${found.scripts.length} script file${found.scripts.length === 1 ? "" : "s"} (${found.scripts.slice(0, 3).join(", ")}${found.scripts.length > 3 ? ", …" : ""}). They were not run.`] } : skill);
+                  } catch (cause) {
+                    toast("Package not opened", { description: cause instanceof Error ? cause.message : "The package could not be read." });
+                  }
                 }}
               />
               <button type="button" onClick={() => archive.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-md border border-dashed border-line-strong px-6 py-10 text-center hover:border-primary">
                 <FileUp className="size-6 text-muted-foreground" aria-hidden />
-                <span className="text-sm font-medium">Choose a ZIP package or skill folder</span>
-                <span className="text-xs text-muted-foreground">Packages are unpacked and checked in a server sandbox, which is not built yet.</span>
+                <span className="text-sm font-medium">Choose a ZIP package</span>
+                <span className="text-xs text-muted-foreground">Opened in your browser to list its files and read SKILL.md. Nothing inside is run.</span>
               </button>
             </TabsContent>
             <TabsContent value="github" className="mt-4 grid gap-3">
               <Field label="Repository or folder URL" htmlFor="skill-github">
                 <Input id="skill-github" value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/owner/repo/tree/main/skills/name" className="font-mono text-sm" />
               </Field>
-              <Button className="justify-self-end" disabled={!githubUrl.trim()} onClick={async () => explainUnavailable(await services.packages.importFromGitHub(githubUrl), "Skill not imported")}>Import</Button>
+              <Button className="justify-self-end" disabled={!githubUrl.trim()} onClick={async () => {
+                const result = await fetchPublicSkill(githubUrl);
+                if (!result.ok) { toast("Skill not imported", { description: result.message, duration: 7000 }); return; }
+                setSource(result.source);
+                setParsed(parseSkillMarkdown(result.text));
+              }}>Find skill</Button>
+              <p className="text-xs text-muted-foreground">Works with public repositories: your browser reads the SKILL.md file directly. Private repositories need a GitHub connection.</p>
             </TabsContent>
           </Tabs>
         )}

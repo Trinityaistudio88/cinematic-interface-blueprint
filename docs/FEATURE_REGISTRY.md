@@ -96,10 +96,11 @@ Evidence for each row: the route renders (browser tour, docs/TEST_MATRIX.md) and
 | CTL-005 | Skills | `/control/skills` | Integration pending | Agent runtime, Package inspector | custom: skills |
 | CTL-006 | Plugins | `/control/plugins` | Integration pending | Agent runtime, Package inspector | custom: plugins |
 | CTL-007 | Model registry | `/control/models` | Backend required | AI model provider, Connection gateway | custom: models |
-| CTL-008 | Credentials | `/control/credentials` | Backend required | Encrypted credential vault, Owner sign-in | remote |
+| CTL-008 | Credentials | `/control/credentials` | Backend required | Encrypted credential vault, Owner sign-in | custom: credentials |
 | CTL-009 | Usage & budgets | `/control/usage` | Backend required | Model gateway | custom: usage |
 | CTL-010 | Security center | `/control/security` | UI ready | Owner sign-in, Encrypted credential vault | custom: security |
 | CTL-011 | Audit log | `/control/audit` | Backend required | Persistent storage, Owner sign-in | remote |
 | CTL-012 | Permission policies | `/control/permissions` | UI ready | Agent runtime | custom: policies |
 | CTL-013 | Infrastructure | `/control/infrastructure` | Connection not configured | Hosting connection, Execution workers | remote |
 | CTL-014 | Settings | `/control/settings` | UI ready | Nothing | custom: settings |
+| CTL-015 | Gateway | `/control/gateway` | Backend required | Model gateway, AI model provider, Encrypted credential vault | custom: gateway |

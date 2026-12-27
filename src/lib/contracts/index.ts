@@ -99,6 +99,21 @@ export interface Connection {
   origin: Origin;
   verification: Verification | null;
   createdAt: string;
+  /** What discovery reported. Filled only by a real discovery. */
+  detectedCapabilities?: Capability[];
+  /** What a real test call exercised, before production verification. */
+  testedCapabilities?: Capability[];
+  /** Results of individual verification checks, by check id. Real results only. */
+  checks?: Record<string, CheckResult>;
+  /** Paused by the owner: the gateway must not route to it. */
+  paused?: boolean;
+  assignedProjects?: string[];
+}
+
+export interface CheckResult {
+  ok: boolean;
+  at: string;
+  detail: string;
 }
 
 /* ---------- Skills and plugins ---------- */

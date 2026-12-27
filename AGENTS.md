@@ -42,3 +42,7 @@ Read `docs/NEXT_ACTIONS.md` and `docs/IMPLEMENTATION_LEDGER.md` before changing 
 - Owner-created records live in the session store (`src/lib/store/omni-store.ts`); demo records stay in `demo-data.ts` and carry `origin: "demo"`. Why: demo content must never mix with real data.
 - No key or secret is ever typed, stored or shown in the frontend. Imported scripts and commands are never executed. Why: security rules from the owner.
 - Colors, fonts and effects are tokens in `src/styles.css`; components use semantic classes only. Why: one design system, light and dark.
+- An environment shows at most six screens in its main row (`PRIMARY_SECTIONS` in `environments.ts`); every other screen sits under "More". Why: the owner asked for an interface that is easy to manage.
+- Routing order, capability evidence and verification checks are pure rules in `src/lib/registry/gateway.ts`; requests may only route to verified, unpaused connections. Why: one gateway rule set, testable without a backend.
+- Forms show only what is required; optional settings go under a collapsed "More options" with defaults. Why: zero-friction setup.
+

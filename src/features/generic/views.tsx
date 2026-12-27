@@ -1,7 +1,6 @@
+import { Markdown } from "@/components/omni/markdown";
 import { ArrowRight, Download, Eye, Pencil, Plus, Trash2, Unplug } from "lucide-react";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import { EmptyState, explainUnavailable, OriginTag, Panel, RequirementList, SessionNote } from "@/components/omni/primitives";
 import { SectionLink } from "@/components/omni/section-link";
@@ -140,7 +139,7 @@ export function EditorView({ section, view }: { section: Section; view: ViewOf<"
         >
           {preview ? (
             <div className="omni-prose min-h-[28rem] p-5">
-              {value ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown> : <p className="text-muted-foreground">Nothing written yet.</p>}
+              {value ? <Markdown>{value}</Markdown> : <p className="text-muted-foreground">Nothing written yet.</p>}
             </div>
           ) : (
             <Textarea

@@ -7,7 +7,7 @@ export function ScreenHeader({ section, actions }: { section: Section; actions?:
   const environment = getEnvironment(section.env);
   return (
     <PageHeader
-      eyebrow={`${environment?.name ?? ""} · ${section.featureId}`}
+      eyebrow={environment?.name ?? ""}
       title={section.title}
       summary={section.summary}
       status={section.status}

@@ -11,3 +11,4 @@
 | Demo mode banner and labeled sample content | Playwright flow | Passed |
 | Typecheck and build | Platform build log | See latest entry |
 | Light theme review, real-device phone review, microphone dictation, accessibility audit | — | Not done |
+| Gateway routing, capability evidence, checks per protocol, named providers, navigation limit, GitHub link reading, script detection | `src/test/gateway-rules.test.ts` | 9 passed |

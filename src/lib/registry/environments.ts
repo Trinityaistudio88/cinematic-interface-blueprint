@@ -30,6 +30,7 @@ import {
   Image,
   Import,
   KeyRound,
+  Route,
   LayoutDashboard,
   LayoutPanelLeft,
   LifeBuoy,
@@ -182,14 +183,25 @@ const CONTROL: SectionDef[] = [
   { id: "skills", title: "Skills", summary: "Add a skill in a few clicks and decide where it applies.", icon: Zap, status: "integration-pending", includes: ["Add skill", "Install preview", "Permissions and dependencies", "Enable, disable, edit, duplicate, export, roll back", "Assign to projects and agents"], requires: ["agent-runtime", "package-inspector"], view: custom("skills") },
   { id: "plugins", title: "Plugins", summary: "Bundles of skills, agents, commands and servers.", icon: Puzzle, status: "integration-pending", includes: ["Marketplace", "Install preview", "Compatibility", "Version pinning and removal"], requires: ["agent-runtime", "package-inspector"], view: custom("plugins") },
   { id: "models", title: "Model registry", summary: "Every model, what it claims to do and what has been verified.", icon: BrainCircuit, status: "backend-required", includes: ["Models by provider", "Requested versus verified capabilities", "Routing and fallbacks"], requires: ["model-provider", "connection-gateway"], view: custom("models") },
-  { id: "credentials", title: "Credentials", summary: "References to keys held in the vault. Keys are never shown.", icon: KeyRound, status: "backend-required", includes: ["Credential references", "Rotation", "Revocation"], requires: ["credential-vault", "sign-in"], view: { type: "remote", columns: ["Reference", "Used by", "Kind", "Rotated", "Status"], action: "See what is needed" } },
+  { id: "credentials", title: "Credentials", summary: "References to keys held in the vault. Keys are never shown.", icon: KeyRound, status: "backend-required", includes: ["Credential references", "Rotation", "Revocation"], requires: ["credential-vault", "sign-in"], view: custom("credentials") },
   { id: "usage", title: "Usage & budgets", summary: "AI usage, cost and prepaid budget limits.", icon: Wallet, status: "backend-required", includes: ["Usage by provider", "Cost tracking", "Prepaid budget controls", "Limits per agent"], requires: ["model-gateway"], view: custom("usage") },
   { id: "security", title: "Security center", summary: "The protections in place today and the ones still to come.", icon: ShieldCheck, status: "ui-ready", includes: ["Security posture", "Open risks", "Safety rules"], requires: ["sign-in", "credential-vault"], view: custom("security") },
   { id: "audit", title: "Audit log", summary: "A permanent record of sensitive actions.", icon: ScrollText, status: "backend-required", includes: ["Who did what", "When", "From where"], requires: ["storage", "sign-in"], view: { type: "remote", columns: ["When", "Actor", "Action", "Target", "Result"], action: "See what is needed" } },
   { id: "permissions", title: "Permission policies", summary: "What agents may do alone and what always needs you.", icon: FileCode2, status: "ui-ready", includes: ["Policy per action type", "Ask, allow or block"], requires: ["agent-runtime"], view: custom("policies") },
   { id: "infrastructure", title: "Infrastructure", summary: "Servers and workers that run your system.", icon: HardDrive, status: "not-configured", includes: ["Servers", "Workers", "Health"], requires: ["hosting", "execution-worker"], view: { type: "remote", columns: ["Server", "Provider", "Role", "Health", "Checked"], action: "Connect hosting" } },
   { id: "settings", title: "Settings", summary: "Appearance, motion and demonstration mode.", icon: Settings, status: "ui-ready", includes: ["Theme", "Reduced motion", "Demo mode", "Owner profile"], requires: [], view: custom("settings") },
+  { id: "gateway", title: "Gateway", summary: "Decide which provider answers first, what happens if it fails, and how much may be spent.", icon: Route, status: "backend-required", includes: ["Provider order and fallbacks", "Default model", "Timeout and retries", "Prepaid spending cap", "Request path"], requires: ["model-gateway", "model-provider", "credential-vault"], view: custom("gateway") },
 ];
+
+/** Screens shown directly in an environment's navigation. The rest sit under "More". */
+export const PRIMARY_SECTIONS: Record<EnvId, string[]> = {
+  command: ["index", "jarvis", "proactive", "projects", "approvals", "activity"],
+  intelligence: ["index", "artifacts", "memory", "compare"],
+  developer: ["index", "repositories", "pull-requests", "terminal", "deployments"],
+  studio: ["index", "campaigns", "storyboard", "image", "video", "timeline"],
+  automation: ["index", "missions", "browser", "computer", "phone", "muse"],
+  control: ["index", "connections", "gateway", "skills", "plugins", "models"],
+};
 
 function build(
   id: EnvId,

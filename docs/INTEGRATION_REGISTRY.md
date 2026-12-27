@@ -12,6 +12,10 @@ Protocols: openai-compatible, anthropic-compatible, mcp-remote, mcp-stdio, rest,
 
 RelayModels (openai-compatible, `https://api.relaymodels.com/v1`), OpenAI-compatible, Anthropic-compatible, Media provider, Social channel, GitHub, Supabase, n8n, Webhook, Vercel, Render, Contabo, GHL, Stripe, MUSE, External AI agent, Remote MCP, Local MCP, OpenAPI, Custom REST, Custom execution, Cloud browser, Desktop companion, Mobile companion.
 
+## Added in Prompt 03
+
+Templates: OpenRouter, Gemini, Neokens, OmniRoute, Local Ollama, ElevenLabs, HeyGen, Replicate, Kling, Runway, Veo, Luma, fal.ai, Rendering worker. Services: gateway.route, connections.runCheck, discoverTools, startOAuth, rotateCredential, revokeCredential. Full list: `API_CONTRACTS.md`; rules: `CONNECTOR_PROTOCOL_SPEC.md`.
+
 ## Service contracts (`src/lib/api/client.ts`)
 
 | Service | Method | Needs |

@@ -20,11 +20,15 @@ Nothing in this project is beyond **UI implemented** / **Tested** (frontend rule
 | Design tokens | `src/styles.css` | UI implemented | Screens render in dark and light |
 | Shell | `src/components/shell/*` | UI implemented | Browser tour, desktop and 390px |
 | Shared primitives | `src/components/omni/*` | UI implemented | Used by every screen |
-| Screen registry | `src/lib/registry/environments.ts` | UI implemented | 67 screens, `docs/FEATURE_REGISTRY.md` |
+| Screen registry | `src/lib/registry/environments.ts` | UI implemented | 68 screens, `docs/FEATURE_REGISTRY.md` |
 | Capability and command registry | `src/lib/registry/commands.ts` | Tested | `src/test/omni-rules.test.ts` |
 | Connector registry and wizard fields | `src/lib/registry/connectors.ts` | Tested | `src/test/omni-rules.test.ts` |
 | Contracts and status rule | `src/lib/contracts/*` | Tested | `src/test/omni-rules.test.ts` |
 | Service contracts (pending backend) | `src/lib/api/client.ts` | UI implemented | Every method returns a typed unavailable result |
+| Gateway rules (routing order, capability evidence, checks) | `src/lib/registry/gateway.ts` | Tested | `src/test/gateway-rules.test.ts` |
+| Connection detail panel | `src/features/connections/connection-detail.tsx` | UI implemented | Browser flow |
+| Gateway and Credentials screens | `src/features/screens/gateway.tsx` | UI implemented | Browser flow |
+| ZIP and public GitHub skill import | `src/lib/skills/archive.ts`, `github.ts` | Tested (rules), UI implemented | `src/test/gateway-rules.test.ts`, browser flow for ZIP |
 | Session store and demo data | `src/lib/store/*` | UI implemented | Browser flows |
 | Package inspection | `src/lib/skills/parse.ts` | Tested | `src/test/omni-rules.test.ts` |
 | Generic views (remote, editor, board, console, generator) | `src/features/generic/*` | UI implemented | Browser tour |
@@ -34,7 +38,7 @@ Nothing in this project is beyond **UI implemented** / **Tested** (frontend rule
 
 ## Dependencies added
 
-`react-markdown`, `remark-gfm`.
+`react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex`, `jszip`.
 
 ## Unresolved
 

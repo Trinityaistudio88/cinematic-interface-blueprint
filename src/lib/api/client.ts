@@ -5,7 +5,7 @@
  * result naming what it needs. It never simulates success. When a backend exists, replace
  * the implementation here (for example with server functions) without touching screens.
  */
-import type { Capability, Connection, Message, ModelEntry } from "@/lib/contracts";
+import type { Capability, CheckResult, Connection, Message, ModelEntry } from "@/lib/contracts";
 import type { RequirementId } from "@/lib/registry/requirements";
 
 export type ServiceResult<T> =
@@ -32,6 +32,14 @@ export interface OmniServices {
     discoverModels(connection: Connection | null): Promise<ServiceResult<ModelEntry[]>>;
     verifyCapabilities(modelId: string): Promise<ServiceResult<Capability[]>>;
     storeCredential(connectionId: string): Promise<ServiceResult<{ credentialRef: string }>>;
+    rotateCredential(connectionId: string): Promise<ServiceResult<{ credentialRef: string }>>;
+    revokeCredential(connectionId: string): Promise<ServiceResult<{ revokedAt: string }>>;
+    startOAuth(connection: Connection): Promise<ServiceResult<{ authorizeUrl: string }>>;
+    runCheck(connection: Connection, checkId: string): Promise<ServiceResult<CheckResult>>;
+    discoverTools(connection: Connection): Promise<ServiceResult<{ tools: string[]; resources: string[] }>>;
+  };
+  gateway: {
+    route(input: { modelId: string | null }): Promise<ServiceResult<{ connectionId: string; modelId: string }>>;
   };
   packages: {
     inspectArchive(fileName: string): Promise<ServiceResult<{ files: string[] }>>;
@@ -79,6 +87,39 @@ export const services: OmniServices = {
       pending("Keys can only be saved once the encrypted credential vault exists.", [
         "credential-vault",
         "sign-in",
+      ]),
+    rotateCredential: () =>
+      pending("Keys are replaced inside the encrypted vault, which does not exist yet.", [
+        "credential-vault",
+        "sign-in",
+      ]),
+    revokeCredential: () =>
+      pending("There is no stored key to revoke: the encrypted vault does not exist yet.", [
+        "credential-vault",
+        "sign-in",
+      ]),
+    startOAuth: () =>
+      pending("Provider sign-in is completed on the server, which is not built yet.", [
+        "connection-gateway",
+        "credential-vault",
+      ]),
+    runCheck: (connection) =>
+      pending(
+        connection.protocol === "mcp-stdio" || connection.protocol === "companion"
+          ? "This runs on your own computer and needs the desktop companion."
+          : "Checks are made from the server so your key never reaches the browser. That service is not built yet.",
+        connection.protocol === "mcp-stdio" || connection.protocol === "companion"
+          ? ["desktop-companion"]
+          : ["connection-gateway", "credential-vault"],
+      ),
+    discoverTools: () =>
+      pending("Tool discovery runs on the server and is not built yet.", ["connection-gateway"]),
+  },
+  gateway: {
+    route: () =>
+      pending("The gateway that picks a provider and sends the request is not built yet.", [
+        "model-gateway",
+        "model-provider",
       ]),
   },
   packages: {

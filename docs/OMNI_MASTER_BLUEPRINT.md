@@ -31,4 +31,4 @@ registry (environments, commands, connectors, requirements)
 
 ## Prompt sequence
 
-15 prompts. Completed as frontend: 01 (foundation), 02 (advanced workspace). Next: 03 — Universal API gateway, connector marketplace, MCP management, provider discovery, credential vault contracts.
+15 prompts. Completed as frontend: 01 (foundation), 02 (advanced workspace), 03 (gateway, connector marketplace, MCP management, provider discovery and credential vault contracts). Next: backend, starting with sign-in and storage.

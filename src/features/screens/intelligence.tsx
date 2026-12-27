@@ -1,7 +1,6 @@
+import { Markdown } from "@/components/omni/markdown";
 import { Archive, ArchiveRestore, Bot, Download, FolderKanban, GalleryHorizontalEnd, Maximize2, MessagesSquare, Minimize2, PanelLeft, PanelRight, Pin, PinOff, Plus, Search, Target, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import { EmptyState, explainUnavailable, OriginTag, Panel, RequirementList, SessionNote, Tag } from "@/components/omni/primitives";
 import { SectionLink } from "@/components/omni/section-link";
@@ -167,7 +166,7 @@ function MessageView({ message }: { message: Message }) {
         <p className="mt-2 font-display text-xl leading-snug font-extrabold tracking-tight whitespace-pre-wrap sm:text-2xl">{message.content}</p>
       ) : (
         <div className="omni-prose mt-2">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+          <Markdown>{message.content}</Markdown>
         </div>
       )}
       {message.attachments.length > 0 ? (

@@ -37,6 +37,8 @@ export const CUSTOM_SCREENS: Record<string, LazyExoticComponent<ScreenComponent>
   connections: pick(() => import("./connections"), "Connections"),
   mcp: pick(() => import("./connections"), "McpServers"),
   "config-import": pick(() => import("./connections"), "ConfigImport"),
+  gateway: pick(() => import("./gateway"), "Gateway"),
+  credentials: pick(() => import("./gateway"), "Credentials"),
   skills: pick(() => import("./packages"), "Skills"),
   plugins: pick(() => import("./packages"), "Plugins"),
 };

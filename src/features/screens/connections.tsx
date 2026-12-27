@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, Check, Cloud, HardDrive, Import, Lock, PlugZap, Plus, Server, Trash2 } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Cloud, HardDrive, Import, Lock, PlugZap, Plus, Server } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { EmptyState, explainUnavailable, Field, Monogram, Panel, RequirementList, SessionNote, StatusBadge, Tag } from "@/components/omni/primitives";
+import { EmptyState, Field, Monogram, Panel, RequirementList, SessionNote, StatusBadge, Tag } from "@/components/omni/primitives";
+import { SectionLink } from "@/components/omni/section-link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,8 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ConnectionDetail } from "@/features/connections/connection-detail";
 import { ScreenHeader } from "@/features/generic/screen-header";
-import { services } from "@/lib/api/client";
 import { type AuthMethod, CAPABILITIES, CAPABILITY_LABELS, type Capability, type Connection, connectionStatus } from "@/lib/contracts";
 import { AUTH_LABELS, CONNECTOR_TEMPLATES, type ConnectorTemplate, fieldsForProtocol, getTemplate, PROTOCOL_META, type WizardField } from "@/lib/registry/connectors";
 import type { Section } from "@/lib/registry/environments";
@@ -23,11 +24,9 @@ type Props = { section: Section };
 
 /* ================= Universal connection wizard ================= */
 
-const STEP_FIELDS: WizardField[][] = [
-  ["name", "baseUrl", "command", "specUrl", "events", "authMethod", "credential"],
-  ["modelDiscovery", "toolDiscovery", "capabilities", "scopes", "timeout", "retry", "budget"],
-];
-const STEP_LABELS = ["Details", "Permissions and limits", "Review"];
+/** Shown straight away; everything else sits under "More options" with sensible defaults. */
+const BASIC_FIELDS: WizardField[] = ["name", "baseUrl", "command", "specUrl", "events", "authMethod", "credential"];
+const ADVANCED_FIELDS: WizardField[] = ["modelDiscovery", "toolDiscovery", "capabilities", "scopes", "timeout", "retry", "budget"];
 
 interface WizardForm {
   name: string;
@@ -63,12 +62,10 @@ function initialForm(template: ConnectorTemplate): WizardForm {
   };
 }
 
-function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate | null; onClose: () => void }) {
-  const [step, setStep] = useState(0);
+function ConnectionWizard({ template, onClose, onSaved }: { template: ConnectorTemplate | null; onClose: () => void; onSaved: (id: string) => void }) {
   const [form, setForm] = useState<WizardForm | null>(null);
 
   useEffect(() => {
-    setStep(0);
     setForm(template ? initialForm(template) : null);
   }, [template]);
 
@@ -77,9 +74,9 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
   const fields = fieldsForProtocol(template.protocol);
   const has = (field: WizardField) => fields.includes(field);
   const patch = (next: Partial<WizardForm>) => setForm((current) => (current ? { ...current, ...next } : current));
-  const stepFields = (index: number) => (STEP_FIELDS[index] ?? []).filter(has);
   const urlOk = !has("baseUrl") || /^https?:\/\/\S+$/.test(form.baseUrl.trim());
   const detailsOk = form.name.trim() !== "" && urlOk && (!has("command") || form.command.trim() !== "") && (!has("specUrl") || form.specUrl.trim() !== "");
+  const advanced = ADVANCED_FIELDS.filter(has);
 
   const save = () => {
     const budget = Number(form.budget);
@@ -106,17 +103,18 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
       createdAt: new Date().toISOString(),
     };
     omni.add("connections", connection);
-    toast("Connection saved as a draft", { description: "It is not connected yet. It can be verified once the credential vault and connection gateway exist." });
+    toast("Saved as a draft", { description: "It is not connected yet. Next: add its key and run the checks." });
     onClose();
+    onSaved(connection.id);
   };
 
   const renderField = (field: WizardField) => {
     switch (field) {
       case "name":
-        return <Field key={field} label="Connection name" htmlFor="wiz-name"><Input id="wiz-name" value={form.name} onChange={(event) => patch({ name: event.target.value })} /></Field>;
+        return <Field key={field} label="Name" htmlFor="wiz-name"><Input id="wiz-name" value={form.name} onChange={(event) => patch({ name: event.target.value })} /></Field>;
       case "baseUrl":
         return (
-          <Field key={field} label="Base URL" htmlFor="wiz-url" hint={template.baseUrlEditable ? "The address of the API, starting with https://" : "Set by the provider template."}>
+          <Field key={field} label="Address" htmlFor="wiz-url" hint={template.baseUrlEditable ? "Starts with https://" : "Filled in for you."}>
             <Input id="wiz-url" value={form.baseUrl} readOnly={!template.baseUrlEditable} onChange={(event) => patch({ baseUrl: event.target.value })} placeholder="https://" className="font-mono text-sm" aria-invalid={!urlOk} />
           </Field>
         );
@@ -127,8 +125,8 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
       case "events":
         return <Field key={field} label="Events to receive" htmlFor="wiz-events" hint="One per line."><Textarea id="wiz-events" rows={2} value={form.events} onChange={(event) => patch({ events: event.target.value })} /></Field>;
       case "authMethod":
-        return (
-          <Field key={field} label="Authentication">
+        return template.authMethods.length < 2 ? null : (
+          <Field key={field} label="How it signs in">
             <Select value={form.authMethod} onValueChange={(value) => patch({ authMethod: value as AuthMethod })}>
               <SelectTrigger aria-label="Authentication method"><SelectValue /></SelectTrigger>
               <SelectContent>{template.authMethods.map((method) => <SelectItem key={method} value={method}>{AUTH_LABELS[method]}</SelectItem>)}</SelectContent>
@@ -137,10 +135,10 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
         );
       case "credential":
         return form.authMethod === "none" ? null : (
-          <div key={field} className="rounded-sm border border-line bg-background p-3">
-            <p className="flex items-center gap-2 text-sm font-medium"><Lock className="size-4 text-primary" aria-hidden /> {AUTH_LABELS[form.authMethod]}</p>
-            <p className="mt-1 text-sm text-muted-foreground">There is deliberately no field to type a key here. Keys go straight into the encrypted vault, which does not exist yet, and are never kept in the browser.</p>
-          </div>
+          <p key={field} className="flex gap-2 rounded-sm border border-line bg-background p-3 text-sm text-muted-foreground">
+            <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span>Uses: {AUTH_LABELS[form.authMethod]}. There is deliberately no place to type a key here: keys go straight into the encrypted vault, never into this browser.</span>
+          </p>
         );
       case "modelDiscovery":
         return <label key={field} className="flex items-center justify-between gap-3 text-sm"><span>Discover models automatically</span><Switch checked={form.discoverModels} onCheckedChange={(discoverModels) => patch({ discoverModels })} /></label>;
@@ -164,7 +162,7 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
           </fieldset>
         );
       case "scopes":
-        return <Field key={field} label="Permission scopes" htmlFor="wiz-scopes" hint="One per line. Ask for as little as the job needs."><Textarea id="wiz-scopes" rows={3} value={form.scopes} onChange={(event) => patch({ scopes: event.target.value })} /></Field>;
+        return <Field key={field} label="Permissions" htmlFor="wiz-scopes" hint="One per line. Ask for as little as the job needs."><Textarea id="wiz-scopes" rows={3} value={form.scopes} onChange={(event) => patch({ scopes: event.target.value })} /></Field>;
       case "timeout":
         return <Field key={field} label="Timeout (seconds)" htmlFor="wiz-timeout"><Input id="wiz-timeout" inputMode="numeric" value={form.timeoutSeconds} onChange={(event) => patch({ timeoutSeconds: event.target.value.replace(/\D/g, "") })} className="w-28" /></Field>;
       case "retry":
@@ -174,55 +172,29 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
     }
   };
 
-  const review: Array<[string, string]> = [
-    ["Name", form.name],
-    ["Type", PROTOCOL_META[template.protocol].label],
-    ...(has("baseUrl") ? ([["Base URL", form.baseUrl]] as Array<[string, string]>) : []),
-    ...(has("authMethod") ? ([["Authentication", AUTH_LABELS[form.authMethod]]] as Array<[string, string]>) : []),
-    ...(has("capabilities") ? ([["Requested", form.capabilities.map((item) => CAPABILITY_LABELS[item]).join(", ") || "None"]] as Array<[string, string]>) : []),
-    ...(has("scopes") ? ([["Scopes", form.scopes.split("\n").filter(Boolean).join(", ") || "None"]] as Array<[string, string]>) : []),
-    ...(has("budget") ? ([["Budget", form.budget ? `$${form.budget} / month` : "No limit"]] as Array<[string, string]>) : []),
-  ];
-
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <p className="eyebrow">Step {step + 1} of 3 · {STEP_LABELS[step]}</p>
           <DialogTitle className="headline text-2xl">Connect {template.name}</DialogTitle>
-          <DialogDescription>{PROTOCOL_META[template.protocol].label}. {template.summary}</DialogDescription>
+          <DialogDescription>{template.summary}</DialogDescription>
         </DialogHeader>
-        <ol className="flex gap-1" aria-hidden>
-          {STEP_LABELS.map((label, index) => <li key={label} className={cn("h-0.5 flex-1", index <= step ? "bg-primary" : "bg-line-strong")} />)}
-        </ol>
         <div className="grid gap-4">
-          {step < 2 ? (
-            stepFields(step).length > 0 ? stepFields(step).map(renderField) : <p className="text-sm text-muted-foreground">This connection type has nothing to set here.</p>
-          ) : (
-            <>
-              <dl className="grid gap-2 text-sm">
-                {review.map(([label, value]) => (
-                  <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="min-w-0 break-words">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                <Button variant="outline" size="sm" onClick={async () => explainUnavailable(await services.connections.discoverModels(null), "Connection not tested")}>Test connection</Button>
-                <StatusBadge status="integration-pending" />
-              </div>
-              <p className="text-sm text-muted-foreground">Saving keeps these details as a draft. Nothing is contacted and nothing is marked as connected.</p>
-            </>
-          )}
+          {BASIC_FIELDS.filter(has).map(renderField)}
+          {advanced.length > 0 ? (
+            <details className="group rounded-sm border border-line">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium">
+                <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
+                More options
+                <span className="ml-auto text-xs font-normal text-muted-foreground">Good defaults are already set</span>
+              </summary>
+              <div className="grid gap-4 border-t border-line p-3">{advanced.map(renderField)}</div>
+            </details>
+          ) : null}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
-          <Button variant="ghost" onClick={() => (step === 0 ? onClose() : setStep((current) => current - 1))}><ArrowLeft /> {step === 0 ? "Cancel" : "Back"}</Button>
-          {step < 2 ? (
-            <Button disabled={!detailsOk} onClick={() => setStep((current) => current + 1)}>Continue <ArrowRight /></Button>
-          ) : (
-            <Button onClick={save}><Check /> Save draft</Button>
-          )}
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button disabled={!detailsOk} onClick={save}><Check /> Save connection</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -231,28 +203,26 @@ function ConnectionWizard({ template, onClose }: { template: ConnectorTemplate |
 
 /* ================= Saved connections ================= */
 
-function SavedConnections({ connections, empty }: { connections: Connection[]; empty: string }) {
+function SavedConnections({ connections, empty, onOpen }: { connections: Connection[]; empty: string; onOpen: (id: string) => void }) {
   if (connections.length === 0) return <p className="p-4 text-sm text-muted-foreground">{empty}</p>;
   return (
     <ul className="divide-y divide-line">
       {connections.map((connection) => (
-        <li key={connection.id} className="grid grid-cols-1 gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <div className="flex min-w-0 items-center gap-3">
-            <Monogram name={connection.name} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{connection.name}</p>
-              <p className="truncate font-mono text-xs text-muted-foreground">{connection.baseUrl || PROTOCOL_META[connection.protocol].label}</p>
-              {connection.notes ? <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">{connection.notes.split("\n")[0]}</p> : null}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={connectionStatus(connection)} />
-            <Button size="xs" variant="outline" onClick={async () => explainUnavailable(await services.connections.test(connection), "Connection not tested")}>Test</Button>
-            {connection.discoverModels ? <Button size="xs" variant="outline" onClick={async () => explainUnavailable(await services.connections.discoverModels(connection), "Models not discovered")}>Discover models</Button> : null}
-            {connection.origin === "session" ? (
-              <Button size="icon-xs" variant="ghost" aria-label={`Remove ${connection.name}`} onClick={() => omni.remove("connections", connection.id)}><Trash2 /></Button>
-            ) : null}
-          </div>
+        <li key={connection.id}>
+          <button type="button" onClick={() => onOpen(connection.id)} aria-label={`Open ${connection.name}`} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent/50">
+            <span className="flex min-w-0 items-center gap-3">
+              <Monogram name={connection.name} />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{connection.name}</span>
+                <span className="block truncate font-mono text-xs text-muted-foreground">{connection.baseUrl || PROTOCOL_META[connection.protocol].label}</span>
+              </span>
+            </span>
+            <span className="flex items-center gap-2">
+              {connection.paused ? <Tag>Paused</Tag> : null}
+              <StatusBadge status={connectionStatus(connection)} />
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            </span>
+          </button>
         </li>
       ))}
     </ul>
@@ -261,57 +231,77 @@ function SavedConnections({ connections, empty }: { connections: Connection[]; e
 
 /* ================= Connections marketplace ================= */
 
+const POPULAR = "Popular";
+
 export function Connections({ section }: Props) {
   const connections = useCollection("connections");
   const [template, setTemplate] = useState<ConnectorTemplate | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const categories = [...new Set(CONNECTOR_TEMPLATES.map((item) => item.category))];
-  const matches = (item: ConnectorTemplate) => `${item.name} ${item.summary} ${item.category}`.toLowerCase().includes(query.toLowerCase());
+  const [filter, setFilter] = useState<string>(POPULAR);
+  const filters = [POPULAR, ...new Set(CONNECTOR_TEMPLATES.map((item) => item.category))];
+  const search = query.trim().toLowerCase();
+  const items = CONNECTOR_TEMPLATES.filter((item) =>
+    search ? `${item.name} ${item.summary} ${item.category}`.toLowerCase().includes(search) : filter === POPULAR ? item.popular : item.category === filter,
+  );
 
   return (
     <>
       <ScreenHeader section={section} actions={<Button onClick={() => setTemplate(getTemplate("rest") ?? null)}><Plus /> Custom API</Button>} />
-      <div className="grid gap-4 p-4 sm:p-6 lg:p-8">
+      <div className="grid gap-6 p-4 sm:p-6 lg:p-8">
         <Panel title="Your connections" eyebrow={`${connections.length} saved`} bodyClassName="p-0">
-          <SavedConnections connections={connections} empty="Nothing is connected yet. Pick a provider below to begin." />
+          <SavedConnections connections={connections} onOpen={setOpenId} empty="Nothing is connected yet. Pick a service below — it takes one step." />
         </Panel>
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">Marketplace</p>
-            <h2 className="headline mt-1 text-2xl">Connect anything</h2>
+        <section aria-label="Add a connection" className="grid gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="headline text-2xl">Add a connection</h2>
+            <Input aria-label="Search services" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search services" className="sm:max-w-xs" />
           </div>
-          <Input aria-label="Search providers" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search providers" className="sm:max-w-xs" />
-        </div>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Categories">
+            {filters.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-pressed={!search && filter === name}
+                  onClick={() => { setFilter(name); setQuery(""); }}
+                  className={cn("h-8 rounded-sm border px-3 text-sm transition-colors", !search && filter === name ? "border-primary bg-primary text-primary-foreground" : "border-line text-muted-foreground hover:border-line-strong hover:text-foreground")}
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No service matches “{query}”. Use Custom API to connect anything by hand.</p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {items.map((item) => (
+                <li key={item.id} className="rounded-md border border-line bg-surface transition-colors hover:border-line-strong">
+                  <button type="button" onClick={() => setTemplate(item)} className="group flex h-full w-full items-start gap-3 p-4 text-left transition-colors hover:bg-accent/50">
+                    <Monogram name={item.name} active={item.id === "relaymodels"} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 text-sm font-semibold">{item.name}{item.local || !PROTOCOL_META[item.protocol].cloud ? <Tag>Local</Tag> : null}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{item.summary}</span>
+                    </span>
+                    <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {categories.map((category) => {
-          const items = CONNECTOR_TEMPLATES.filter((item) => item.category === category && matches(item));
-          if (items.length === 0) return null;
-          return (
-            <section key={category} aria-label={category}>
-              <p className="eyebrow mb-2">{category}</p>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((item) => (
-                  <li key={item.id} className="rounded-md border border-line bg-surface transition-colors hover:border-line-strong">
-                    <button type="button" onClick={() => setTemplate(item)} className="group flex h-full w-full items-start gap-3 p-4 text-left transition-colors hover:bg-accent/50">
-                      <Monogram name={item.name} active={item.id === "relaymodels"} />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-sm font-semibold">{item.name}{PROTOCOL_META[item.protocol].cloud ? null : <Tag>Local</Tag>}</span>
-                        <span className="mt-0.5 block text-sm text-muted-foreground">{item.summary}</span>
-                        <span className="mt-2 block font-mono text-[11px] text-muted-foreground">{PROTOCOL_META[item.protocol].label}</span>
-                      </span>
-                      <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-
-        <Panel title="Needed to go live"><RequirementList requires={section.requires} /></Panel>
+        <details className="group rounded-md border border-line bg-surface">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold">
+            <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
+            What is still needed before connections go live
+          </summary>
+          <div className="border-t border-line p-4"><RequirementList requires={section.requires} /></div>
+        </details>
       </div>
-      <ConnectionWizard template={template} onClose={() => setTemplate(null)} />
+      <ConnectionWizard template={template} onClose={() => setTemplate(null)} onSaved={setOpenId} />
+      <ConnectionDetail connectionId={openId} onClose={() => setOpenId(null)} />
     </>
   );
 }
@@ -321,6 +311,7 @@ export function Connections({ section }: Props) {
 export function McpServers({ section }: Props) {
   const servers = useCollection("connections").filter((connection) => connection.protocol === "mcp-remote" || connection.protocol === "mcp-stdio");
   const [template, setTemplate] = useState<ConnectorTemplate | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   return (
     <>
       <ScreenHeader
@@ -333,21 +324,39 @@ export function McpServers({ section }: Props) {
         }
       />
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:p-8">
-        <Panel title="Servers" bodyClassName="p-0">
+        <Panel title="Servers" eyebrow={`${servers.length} saved`} bodyClassName="p-0">
           {servers.length === 0 ? (
-            <EmptyState icon={Server} title="No MCP servers" body="Remote servers work from the cloud. Local servers run on your computer through the desktop companion and are never started automatically." />
+            <EmptyState
+              icon={Server}
+              title="No MCP servers"
+              body="Remote servers work from the cloud. Local servers run on your computer through the desktop companion and are never started automatically."
+              action={
+                <SectionLink env="control" section="import" className="inline-flex h-9 items-center gap-2 rounded-sm border border-line px-3 text-sm hover:bg-accent">
+                  <Import className="size-4" aria-hidden /> Import from Claude
+                </SectionLink>
+              }
+            />
           ) : (
-            <SavedConnections connections={servers} empty="" />
+            <SavedConnections connections={servers} onOpen={setOpenId} empty="" />
           )}
         </Panel>
         <div className="grid content-start gap-4">
-          <Panel title="Discovered tools">
-            <p className="text-sm text-muted-foreground">Tools and resources a server offers are listed here after a real discovery. None have been discovered.</p>
+          <Panel title="What servers add">
+            <dl className="grid gap-3 text-sm">
+              {[["Tools", "Actions an agent can take."], ["Resources", "Files and data it can read."], ["Prompts", "Ready-made instructions."]].map(([term, detail]) => (
+                <div key={term} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                  <div><dt className="font-medium">{term}</dt><dd className="text-xs text-muted-foreground">{detail}</dd></div>
+                  <span className="text-xs text-muted-foreground">None discovered</span>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">Each is listed after a real discovery, and every tool can then be switched on or off.</p>
           </Panel>
           <Panel title="Needed to go live"><RequirementList requires={section.requires} compact /></Panel>
         </div>
       </div>
-      <ConnectionWizard template={template} onClose={() => setTemplate(null)} />
+      <ConnectionWizard template={template} onClose={() => setTemplate(null)} onSaved={setOpenId} />
+      <ConnectionDetail connectionId={openId} onClose={() => setOpenId(null)} />
     </>
   );
 }

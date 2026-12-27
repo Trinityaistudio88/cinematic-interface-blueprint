@@ -20,6 +20,7 @@ import type {
   Project,
   Skill,
 } from "@/lib/contracts";
+import { DEFAULT_GATEWAY, type GatewaySettings } from "@/lib/registry/gateway";
 import { DEMO, EXAMPLE_PROJECTS } from "./demo-data";
 
 export interface Collections {
@@ -56,6 +57,7 @@ export interface OmniState {
   docs: Record<string, string>;
   boards: Record<string, BoardCard[]>;
   policies: Record<string, PolicyChoice>;
+  gateway: GatewaySettings;
   activeProjectId: string | null;
   activeModelId: string | null;
   paletteOpen: boolean;
@@ -94,6 +96,7 @@ const initialState: OmniState = {
   docs: {},
   boards: {},
   policies: {},
+  gateway: DEFAULT_GATEWAY,
   activeProjectId: null,
   activeModelId: null,
   paletteOpen: false,
@@ -215,6 +218,9 @@ export const omni = {
   removeCard(boardKey: string, id: string): void {
     const cards = (state.boards[boardKey] ?? []).filter((card) => card.id !== id);
     set({ ...state, boards: { ...state.boards, [boardKey]: cards } });
+  },
+  setGateway(patch: Partial<GatewaySettings>): void {
+    set({ ...state, gateway: { ...state.gateway, ...patch } });
   },
   setPolicy(key: string, choice: PolicyChoice): void {
     set({ ...state, policies: { ...state.policies, [key]: choice } });

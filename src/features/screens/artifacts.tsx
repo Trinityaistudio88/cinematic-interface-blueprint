@@ -1,7 +1,6 @@
+import { Markdown } from "@/components/omni/markdown";
 import { Download, GalleryHorizontalEnd, Plus, Save, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 
 import { EmptyState, Field, formatWhen, OriginTag, Panel, SessionNote } from "@/components/omni/primitives";
@@ -151,7 +150,7 @@ export function Artifacts({ section }: { section: Section }) {
                   </div>
                 ) : selected.kind === "markdown" ? (
                   <div className="omni-prose min-h-[30rem] p-5">
-                    {content ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown> : <p className="text-muted-foreground">Nothing written yet.</p>}
+                    {content ? <Markdown>{content}</Markdown> : <p className="text-muted-foreground">Nothing written yet.</p>}
                   </div>
                 ) : (
                   <pre className="min-h-[30rem] overflow-x-auto p-5 font-mono text-sm leading-relaxed whitespace-pre-wrap">{content || "Nothing written yet."}</pre>
