@@ -1,3 +1,5 @@
+import { useOwnerSession } from "@/hooks/use-foundation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Activity as ActivityIcon,
@@ -516,6 +518,12 @@ const KINDS: Array<{ value: Project["kind"]; label: string }> = [
 ];
 
 export function Projects({ section }: Props) {
+  const session = useOwnerSession();
+  const owner = session.data?.ok === true && session.data.data.mode === "owner";
+  const remote = useQuery({queryKey:["foundation","projects"],queryFn:services.foundation.listProjects,enabled:owner,retry:false});
+  const queryClient = useQueryClient();
+  const [saving,setSaving] = useState(false);
+  const preview = session.data?.ok === true && session.data.data.mode === "preview";
   const projects = useCollection("projects");
   const conversations = useCollection("conversations");
   const missions = useCollection("missions");
@@ -528,9 +536,19 @@ export function Projects({ section }: Props) {
   const [kind, setKind] = useState<Project["kind"]>("general");
   const selected = projects.find((project) => project.id === (selectedId ?? activeProjectId)) ?? projects[0];
 
-  const create = (event: FormEvent) => {
+  const create = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || saving || (!owner && !preview)) return;
+    if (owner) {
+      setSaving(true);
+      try {
+        const result = await services.foundation.createProject({name:name.trim(),summary:summary.trim(),kind});
+        if (!result.ok) { toast.error(result.message); return; }
+        await queryClient.invalidateQueries({queryKey:["foundation","projects"]});
+        setSelectedId(result.data.id); setName(""); setSummary(""); toast.success("Project saved to your workspace");
+      } finally { setSaving(false); }
+      return;
+    }
     const id = newId("project");
     omni.add("projects", { id, name: name.trim(), summary: summary.trim(), kind, origin: "session", createdAt: new Date().toISOString() });
     setSelectedId(id);
@@ -599,8 +617,8 @@ export function Projects({ section }: Props) {
                 </Field>
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" disabled={!name.trim()}><Plus /> Create project</Button>
-                <SessionNote />
+                <Button type="submit" disabled={!name.trim() || saving || (!preview && !owner)}><Plus /> {saving ? "Saving…" : "Create project"}</Button>
+                {preview ? <SessionNote /> : owner ? <span className="text-xs text-muted-foreground">{remote.data?.ok === false ? remote.data.message : "Private workspace storage"}</span> : <span className="text-xs text-muted-foreground">Owner session required</span>}
               </div>
             </form>
           </Panel>

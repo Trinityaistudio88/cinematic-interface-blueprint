@@ -31,6 +31,8 @@ import type {
   TestResult,
   BuildResult,
 } from "@/lib/contracts";
+import { ownerSession, projectRow, memoryRow, type OwnerSession, type ProjectInput, type ProjectRow, type MemoryInput, type MemoryRow } from "@/lib/contracts/foundation";
+import { z } from "zod";
 import type { RequirementId } from "@/lib/registry/requirements";
 
 export type ServiceResult<T> =
@@ -46,7 +48,29 @@ function pending<T>(message: string, requires: RequirementId[]): Promise<Service
   return Promise.resolve({ ok: false, reason: "backend-required", message, requires });
 }
 
+async function foundationRequest<T>(path: string, schema: z.ZodType<T>, method = "GET", data?: unknown): Promise<ServiceResult<T>> {
+  try {
+    const response = await fetch("/api/omni/v1" + path, {
+      method, credentials: "same-origin", cache: "no-store", redirect: "error",
+      signal: AbortSignal.timeout(15000),
+      ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+    });
+    if (!response.ok) return { ok:false, reason:response.status === 401 || response.status === 403 ? "permission-denied" : response.status === 503 ? "not-configured" : "failed", message:response.status === 409 ? "This record changed elsewhere. Refresh before editing." : response.status === 401 ? "Your owner session expired. Sign in again." : "The secure workspace operation could not be completed.", requires:["sign-in","storage"] };
+    const result = schema.safeParse(await response.json());
+    if (result.success) return { ok:true, data:result.data };
+  } catch { /* no provider payloads or tokens in errors */ }
+  return { ok:false, reason:"failed", message:"The secure workspace is unavailable.", requires:["sign-in","storage"] };
+}
 export interface OmniServices {
+  foundation: {
+    session(): Promise<ServiceResult<OwnerSession>>;
+    listProjects(): Promise<ServiceResult<ProjectRow[]>>;
+    createProject(data: ProjectInput): Promise<ServiceResult<ProjectRow>>;
+    listMemory(projectId: string | null): Promise<ServiceResult<MemoryRow[]>>;
+    createMemory(data: MemoryInput): Promise<ServiceResult<MemoryRow>>;
+    updateMemory(id: string, revision: number, data: MemoryInput): Promise<ServiceResult<MemoryRow>>;
+    deleteMemory(id: string, revision: number, projectId: string | null): Promise<ServiceResult<{deleted:true}>>;
+  };
   intelligence: {
     send(input: { conversationId: string; message: Message; modelId: string | null }): Promise<
       ServiceResult<Message>
@@ -219,6 +243,15 @@ export interface OmniServices {
 }
 
 export const services: OmniServices = {
+  foundation: {
+    session: () => foundationRequest("/auth/session", ownerSession),
+    listProjects: () => foundationRequest("/projects", z.array(projectRow)),
+    createProject: data => foundationRequest("/projects", projectRow, "POST", data),
+    listMemory: projectId => foundationRequest("/memory" + (projectId ? "?projectId=" + encodeURIComponent(projectId) : ""), z.array(memoryRow)),
+    createMemory: data => foundationRequest("/memory", memoryRow, "POST", data),
+    updateMemory: (id, revision, data) => foundationRequest("/memory", memoryRow, "PATCH", {id, revision, data}),
+    deleteMemory: (id, revision, projectId) => foundationRequest("/memory", z.object({deleted:z.literal(true)}).strict(), "DELETE", {id, revision, projectId}),
+  },
   intelligence: {
     send: ({ modelId }) =>
       modelId

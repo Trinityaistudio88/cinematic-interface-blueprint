@@ -58,7 +58,7 @@ export const STATUS_META: Record<
 };
 
 /** Where a record came from. Demo and example records are never real data. */
-export type Origin = "session" | "demo" | "example";
+export type Origin = "session" | "demo" | "example" | "persisted";
 
 export interface Verification {
   ok: boolean;

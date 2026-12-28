@@ -147,6 +147,11 @@ export function newId(prefix: string): string {
 }
 
 export const omni = {
+  replacePersistedProjects(projects: Project[]): void {
+    const next = [...state.session.projects.filter(p => p.origin !== "persisted"), ...projects.filter(p => p.origin === "persisted")];
+    const stale = state.session.projects.some(p=>p.origin === "persisted" && p.id === state.activeProjectId) && !next.some(p=>p.id === state.activeProjectId);
+    set({ ...state, activeProjectId: stale ? null : state.activeProjectId, session: { ...state.session, projects: next } });
+  },
   /** Load interface preferences saved in this browser. Call once after hydration. */
   hydratePrefs(): void {
     try {

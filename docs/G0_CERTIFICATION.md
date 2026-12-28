@@ -29,3 +29,6 @@ GitHub Actions must report success for the exact recovery commit before promotio
 - Machine-readable evidence: [route results](evidence/g0/route-results.json) and [interaction results](evidence/g0/interaction-results.json). Screenshots are generated locally and published as CI artifacts rather than committed as 170 binary files.
 - Final remote GitHub Actions status must be checked after the branch ref is advanced; local evidence is not remote CI.
 - First remote browser job failed at tool installation because `ubuntu-latest` resolved to Ubuntu 26.04, unsupported by pinned Playwright 1.57.0. Pin runner image to Ubuntu 24.04 and rerun. Do not relax browser validation.
+
+## Final G0 promotion evidence
+Recovery candidate CI runs 52206325396 and 52206330367 both passed, including verified browser artifacts. PR #1 merged as 5e3cfda7eb1534036394075ef7acaae4cacdc45b; merged source tree matches the tested tree. Post-merge main run 52206791197 completed successfully. G1 uses this baseline.
