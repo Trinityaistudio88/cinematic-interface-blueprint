@@ -3,9 +3,10 @@
 How to continue without losing context.
 
 1. Read `AGENTS.md`, this file, `IMPLEMENTATION_LEDGER.md`, `KNOWN_ISSUES.md`.
-2. Prompts 01–03 are built as interface. The owner does not plan to send more prompt documents for the interface; ask before starting backend work.
+2. Prompts 01–05 are built as interface. The owner does not plan to send more prompt documents for the interface; ask before starting backend work.
 3. Backend entry points already in place:
    - Replace implementations in `src/lib/api/client.ts` (keep the `ServiceResult` shape).
+   - Developer services: `repositories`, `files`, `branches`, `commits`, `diffs`, `pullRequests`, `issues`, `devMissions`, `workspaces`, `terminals`, `tests`, `builds`, `previews`, `deployments`, `security`, `recovery`, `evidence`.
    - Set `Connection.verification` and `credentialRef` from real results; `connectionStatus()` then reports Verified live or Failed verification.
    - Return real `CheckResult`s from `runCheck`; fill `detectedCapabilities` and `testedCapabilities`.
    - Fill `models` from real discovery; `verified` capabilities only from real checks.
