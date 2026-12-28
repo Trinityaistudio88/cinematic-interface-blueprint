@@ -52,3 +52,13 @@ tmp/
 temp/
 *.tmp
 *.bak
+
+# Nitro and Cloudflare build output
+.output/
+.wrangler/
+.tanstack/
+# bun.lock is canonical; npm-generated locks are local validation artifacts
+package-lock.json
+# All local environment variants; examples may be committed
+.env.*
+!.env.example

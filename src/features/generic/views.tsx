@@ -62,7 +62,7 @@ export function RemoteView({ section, view }: { section: Section; view: ViewOf<"
       <ScreenHeader section={section} actions={action} />
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:p-8">
         <Panel bodyClassName="p-0" className="overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline focus-visible:outline-ring" tabIndex={0} role="region" aria-label={section.title + " table"}>
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead>
                 <tr className="border-b border-line">

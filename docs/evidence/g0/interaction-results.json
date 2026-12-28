@@ -1,0 +1,18 @@
+[
+  {
+    "name": "mobile navigation opens and navigates",
+    "passed": true
+  },
+  {
+    "name": "keyboard skip link focuses main",
+    "passed": true
+  },
+  {
+    "name": "memory session create, search, edit, delete",
+    "passed": true
+  },
+  {
+    "name": "unknown route fails safely",
+    "passed": true
+  }
+]

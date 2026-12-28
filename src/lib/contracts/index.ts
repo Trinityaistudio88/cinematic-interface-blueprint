@@ -197,12 +197,7 @@ export interface Agent {
 }
 
 export type MissionStatus =
-  | "draft"
-  | "queued"
-  | "running"
-  | "waiting-approval"
-  | "failed"
-  | "completed";
+  "draft" | "queued" | "running" | "waiting-approval" | "failed" | "completed";
 
 export interface MissionStep {
   title: string;
@@ -324,16 +319,72 @@ export interface BoardCard {
 
 export type RepoVisibility = "public" | "private" | "internal";
 export type RepoOnboardingStatus = "not-started" | "scanning" | "partial" | "complete" | "failed";
-export type DevMissionStatus = "draft" | "planned" | "awaiting-approval" | "queued" | "preparing" | "implementing" | "testing" | "reviewing" | "correcting" | "previewing" | "delivering" | "verifying" | "completed" | "completed-with-limitations" | "failed" | "cancelled";
-export type DevMissionStage = "understand" | "plan" | "prepare" | "implement" | "test" | "review" | "correct" | "preview" | "approve" | "deliver" | "verify" | "learn";
+export type DevMissionStatus =
+  | "draft"
+  | "planned"
+  | "awaiting-approval"
+  | "queued"
+  | "preparing"
+  | "implementing"
+  | "testing"
+  | "reviewing"
+  | "correcting"
+  | "previewing"
+  | "delivering"
+  | "verifying"
+  | "completed"
+  | "completed-with-limitations"
+  | "failed"
+  | "cancelled";
+export type DevMissionStage =
+  | "understand"
+  | "plan"
+  | "prepare"
+  | "implement"
+  | "test"
+  | "review"
+  | "correct"
+  | "preview"
+  | "approve"
+  | "deliver"
+  | "verify"
+  | "learn";
 export type ReviewSeverity = "critical" | "high" | "medium" | "low" | "info";
-export type ReviewCategory = "correctness" | "security" | "performance" | "maintainability" | "reliability" | "accessibility" | "type-safety" | "error-handling" | "data-integrity" | "authorization" | "integration" | "architecture" | "regression-risk";
+export type ReviewCategory =
+  | "correctness"
+  | "security"
+  | "performance"
+  | "maintainability"
+  | "reliability"
+  | "accessibility"
+  | "type-safety"
+  | "error-handling"
+  | "data-integrity"
+  | "authorization"
+  | "integration"
+  | "architecture"
+  | "regression-risk";
 export type ReviewDecision = "approved" | "changes-requested" | "blocked" | "pending";
-export type DeploymentProvider = "vercel" | "netlify" | "cloudflare-pages" | "render" | "fly-io" | "railway" | "digitalocean" | "aws" | "gcp" | "azure" | "self-hosted" | "unknown";
-export type DeploymentStatus = "pending" | "building" | "deploying" | "success" | "failed" | "rolled-back" | "cancelled";
+export type DeploymentProvider =
+  | "vercel"
+  | "netlify"
+  | "cloudflare-pages"
+  | "render"
+  | "fly-io"
+  | "railway"
+  | "digitalocean"
+  | "aws"
+  | "gcp"
+  | "azure"
+  | "self-hosted"
+  | "unknown";
+export type DeploymentStatus =
+  "pending" | "building" | "deploying" | "success" | "failed" | "rolled-back" | "cancelled";
 export type EnvironmentKind = "development" | "staging" | "production" | "preview" | "test";
-export type ExecutionEnvironmentKind = "local" | "docker" | "cloud" | "container" | "vps" | "serverless";
-export type ExecutionEnvironmentStatus = "pending" | "provisioning" | "online" | "offline" | "error" | "stopped";
+export type ExecutionEnvironmentKind =
+  "local" | "docker" | "cloud" | "container" | "vps" | "serverless";
+export type ExecutionEnvironmentStatus =
+  "pending" | "provisioning" | "online" | "offline" | "error" | "stopped";
 export type WorkspaceStatus = "active" | "idle" | "paused" | "archived" | "deleted";
 export type TerminalStatus = "idle" | "running" | "blocked" | "completed" | "failed" | "timed-out";
 export type TestStatus = "pending" | "running" | "passed" | "failed" | "skipped";
@@ -343,19 +394,60 @@ export type IssueStatus = "open" | "in-progress" | "resolved" | "closed" | "dupl
 export type IssueSeverity = "critical" | "high" | "medium" | "low" | "info";
 export type PullRequestStatus = "draft" | "open" | "merged" | "closed" | "conflicts";
 export type SecuritySeverity = "critical" | "high" | "medium" | "low" | "info";
-export type SecurityCategory = "vulnerability" | "secret" | "misconfiguration" | "dependency" | "code-quality" | "compliance";
+export type SecurityCategory =
+  "vulnerability" | "secret" | "misconfiguration" | "dependency" | "code-quality" | "compliance";
 export type RecoveryKind = "rollback" | "restore" | "snapshot" | "backup" | "migration" | "cleanup";
 export type RecoveryStatus = "available" | "in-progress" | "completed" | "failed";
-export type EvidenceKind = "log" | "metric" | "artifact" | "screenshot" | "test-result" | "build-output" | "deployment-log" | "security-scan" | "performance-report";
+export type EvidenceKind =
+  | "log"
+  | "metric"
+  | "artifact"
+  | "screenshot"
+  | "test-result"
+  | "build-output"
+  | "deployment-log"
+  | "security-scan"
+  | "performance-report";
 export type EvidenceStatus = "collecting" | "ready" | "failed" | "expired";
-export type ArchitectureNodeKind = "service" | "database" | "queue" | "cache" | "storage" | "external" | "component" | "module";
-export type ArchitectureEdgeKind = "depends-on" | "calls" | "reads" | "writes" | "publishes" | "subscribes" | "authenticates" | "contains";
+export type ArchitectureNodeKind =
+  "service" | "database" | "queue" | "cache" | "storage" | "external" | "component" | "module";
+export type ArchitectureEdgeKind =
+  | "depends-on"
+  | "calls"
+  | "reads"
+  | "writes"
+  | "publishes"
+  | "subscribes"
+  | "authenticates"
+  | "contains";
 export type CommercialReadinessStatus = "not-started" | "in-progress" | "ready" | "blocked";
-export type DevelopmentActivityKind = "mission" | "commit" | "deployment" | "test" | "review" | "security" | "recovery" | "architecture" | "dependency" | "documentation";
-export type DevelopmentMemoryKind = "decision" | "pattern" | "fact" | "preference" | "constraint" | "lesson";
+export type DevelopmentActivityKind =
+  | "mission"
+  | "commit"
+  | "deployment"
+  | "test"
+  | "review"
+  | "security"
+  | "recovery"
+  | "architecture"
+  | "dependency"
+  | "documentation";
+export type DevelopmentMemoryKind =
+  "decision" | "pattern" | "fact" | "preference" | "constraint" | "lesson";
 export type DependencyStatus = "current" | "outdated" | "deprecated" | "vulnerable" | "unknown";
-export type DocumentationKind = "readme" | "api" | "architecture" | "guide" | "reference" | "changelog";
-export type InfrastructureType = "server" | "database" | "storage" | "queue" | "cache" | "cdn" | "dns" | "monitoring" | "logging" | "backup";
+export type DocumentationKind =
+  "readme" | "api" | "architecture" | "guide" | "reference" | "changelog";
+export type InfrastructureType =
+  | "server"
+  | "database"
+  | "storage"
+  | "queue"
+  | "cache"
+  | "cdn"
+  | "dns"
+  | "monitoring"
+  | "logging"
+  | "backup";
 export type InfrastructureStatus = "healthy" | "degraded" | "down" | "unknown";
 
 export interface Repository {
@@ -460,7 +552,11 @@ export interface DevMission {
   status: DevMissionStatus;
   currentStage: DevMissionStage | null;
   stageHistory: { stage: DevMissionStage; enteredAt: string; completedAt: string | null }[];
-  acceptanceCriteria: { id: string; description: string; status: "pending" | "passed" | "failed" | "waived" }[];
+  acceptanceCriteria: {
+    id: string;
+    description: string;
+    status: "pending" | "passed" | "failed" | "waived";
+  }[];
   budgetLimitUsd: number | null;
   budgetUsedUsd: number;
   agentId: string | null;
@@ -480,7 +576,21 @@ export interface DevMissionEvent {
   id: string;
   missionId: string;
   stage: DevMissionStage | null;
-  kind: "stage-entered" | "stage-completed" | "stage-failed" | "criterion-passed" | "criterion-failed" | "budget-warning" | "budget-exceeded" | "approval-requested" | "approval-granted" | "approval-denied" | "retry" | "cancelled" | "completed" | "failed";
+  kind:
+    | "stage-entered"
+    | "stage-completed"
+    | "stage-failed"
+    | "criterion-passed"
+    | "criterion-failed"
+    | "budget-warning"
+    | "budget-exceeded"
+    | "approval-requested"
+    | "approval-granted"
+    | "approval-denied"
+    | "retry"
+    | "cancelled"
+    | "completed"
+    | "failed";
   message: string;
   metadata: Record<string, unknown>;
   origin: Origin;
@@ -592,4 +702,58 @@ export interface Commit {
   filesChanged: number;
   additions: number;
   deletions: number;
+}
+
+/** External package metadata is descriptive, never an execution authorization. */
+export const PACKAGE_COMPATIBILITY = [
+  "compatible",
+  "compatible-with-configuration",
+  "compatible-through-adapter",
+  "requires-local-companion",
+  "requires-backend-worker",
+  "unsupported",
+  "not-yet-verified",
+] as const;
+export type PackageCompatibility = (typeof PACKAGE_COMPATIBILITY)[number];
+export interface CatalogEntry {
+  id: string;
+  kind: "skill" | "plugin";
+  name: string;
+  description: string;
+  version: string;
+  author: string;
+  license: string;
+  source: string;
+  compatibility: PackageCompatibility;
+  adds?: { skills: number; agents: number; commands: number; tools: number };
+  origin: Origin;
+}
+export interface SkillUsageEvent {
+  id: string;
+  skillId: string;
+  agentId: string | null;
+  missionId: string | null;
+  intent: string;
+  outcome: "completed" | "completed-with-corrections" | "failed" | "rejected";
+  ownerRating?: number;
+  at: string;
+  origin: Origin;
+}
+export interface EvidenceRef {
+  id: string;
+  kind: EvidenceKind;
+  source: string;
+  createdAt: string;
+}
+export interface OnboardingStep {
+  id: string;
+  title: string;
+  status: "pending" | "running" | "passed" | "failed";
+  evidence?: EvidenceRef[];
+}
+export interface RepoFile {
+  path: string;
+  kind: "file" | "directory";
+  sha: string;
+  size?: number;
 }

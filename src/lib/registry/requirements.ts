@@ -25,84 +25,85 @@ export const REQUIREMENTS = {
     detail: "Account sign-in so private data belongs to you alone.",
     template: null,
   },
-  "persistent-storage": {
+  storage: {
     label: "Persistent storage",
-    detail: "A database so your conversations, projects and settings survive a reload.",
+    detail: "A database so work is kept between visits and across devices.",
     template: "supabase",
   },
-  "github": {
+  github: {
     label: "GitHub connection",
-    detail: "Read repositories, branches, pull requests and issues.",
+    detail: "Access to your repositories, pull requests and issues.",
     template: "github",
   },
-  "hosting": {
-    label: "Hosting connection",
-    detail: "Deploy applications and check what is live.",
-    template: "vercel",
-  },
-  "supabase": {
+  supabase: {
     label: "Supabase project connection",
-    detail: "Read schema, tables and edge functions for linked projects.",
+    detail: "Access to a Supabase project's database and settings.",
     template: "supabase",
   },
-  "storage": {
-    label: "File storage",
-    detail: "Store uploaded files, exports and generated assets.",
-    template: "s3",
-  },
-  "n8n": {
+  n8n: {
     label: "n8n connection",
-    detail: "Discover workflows and trigger them from missions.",
+    detail: "Access to your n8n workflows and triggers.",
     template: "n8n",
   },
-  "muse": {
-    label: "MUSE connection",
-    detail: "Route work to MUSE and other external agents.",
-    template: "muse",
+  hosting: {
+    label: "Hosting connection",
+    detail: "Vercel, Render or Contabo for deployments and infrastructure.",
+    template: "vercel",
   },
   "media-provider": {
     label: "Media provider",
-    detail: "Generate or edit images, video, audio and voice.",
-    template: "replicate",
+    detail: "A provider for image, video, audio or voice generation.",
+    template: "media-provider",
   },
-  "browser": {
-    label: "Cloud browser",
-    detail: "A remote browser session the AI can operate.",
-    template: null,
+  "social-channel": {
+    label: "Social channel connection",
+    detail: "A connected social account for scheduling and publishing.",
+    template: "social-channel",
   },
-  "desktop-companion": {
-    label: "Desktop companion app",
-    detail: "A small app on your computer for local files and desktop control.",
-    template: null,
-  },
-  "mobile-companion": {
-    label: "Mobile companion app",
-    detail: "A phone app for voice, notifications and device control.",
+  "execution-worker": {
+    label: "Execution workers",
+    detail: "Server workers that run missions, terminals, builds and schedules.",
     template: null,
   },
   "agent-runtime": {
     label: "Agent runtime",
-    detail: "Server-side agents that execute missions, skills and tools.",
-    template: null,
-  },
-  "execution-worker": {
-    label: "Execution workers",
-    detail: "Sandboxed machines that run commands, builds, tests and agents.",
+    detail: "The service that loads skills and tools and runs agents.",
     template: null,
   },
   "package-inspector": {
     label: "Package inspector",
-    detail: "Server-side scanner for uploaded skills, plugins and config files.",
+    detail: "A server sandbox that unpacks and security-checks skills and plugins.",
     template: null,
   },
-  "marketplace": {
+  muse: {
+    label: "MUSE connection",
+    detail: "An authenticated connection to the external MUSE worker.",
+    template: "muse",
+  },
+  "cloud-browser": {
+    label: "Cloud browser",
+    detail: "An authorized remote browser the system can operate.",
+    template: "cloud-browser",
+  },
+  "desktop-companion": {
+    label: "Desktop companion app",
+    detail: "A paired app on your computer. It does not exist yet.",
+    template: "desktop-companion",
+  },
+  "mobile-companion": {
+    label: "Mobile companion app",
+    detail: "A paired app on your phone. It does not exist yet.",
+    template: "mobile-companion",
+  },
+  marketplace: {
     label: "Marketplace index",
-    detail: "A catalog of installable skills and plugins with metadata and compatibility.",
+    detail: "A catalog of candidate skills and plugins.",
     template: null,
   },
   "dev-runtime": {
     label: "Development runtime",
-    detail: "Server-side service that orchestrates repositories, missions, builds, tests, deployments and recovery.",
+    detail:
+      "Server-side service that orchestrates repositories, missions, builds, tests, deployments and recovery.",
     template: null,
   },
   "git-provider": {

@@ -111,7 +111,7 @@ export function Models({ section }: Props) {
           {models.length === 0 ? (
             <EmptyState icon={BrainCircuit} title="No models registered" body="Models are discovered from connected providers. A capability a provider claims is shown as requested until a real check verifies it." action={<SectionLink env="control" section="connections" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">Connect a provider</SectionLink>} />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline focus-visible:outline-ring" tabIndex={0} role="region" aria-label={section.title + " table"}>
               <table className="w-full min-w-[60rem] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line">

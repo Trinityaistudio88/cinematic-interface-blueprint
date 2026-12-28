@@ -32,3 +32,6 @@ registry (environments, commands, connectors, requirements)
 ## Prompt sequence
 
 15 prompts. Completed as frontend: 01 (foundation), 02 (advanced workspace), 03 (gateway, connector marketplace, MCP management, provider discovery and credential vault contracts). Next: backend, starting with sign-in and storage.
+
+## Recovery and release gates
+The authoritative target architecture and sequenced implementation gates are in [REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md). This repo remains frontend-only.

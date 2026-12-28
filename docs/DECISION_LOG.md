@@ -36,3 +36,6 @@
 - 18 new service groups added to `OmniServices` covering repositories, files, branches, commits, diffs, pullRequests, issues, devMissions, workspaces, terminals, tests, builds, previews, deployments, security, recovery, evidence — all return typed `pending` results.
 - 8 new requirement IDs added: `dev-runtime`, `git-provider`, `terminal-session`, `preview-hosting`, `ci-pipeline`, `database-dev`, `deployment-target`.
 - Demo data extended with 18 new collection arrays containing realistic synthetic records for all developer domain entities.
+
+## 2026-12-27 recovery
+Restore the previously coherent session store and route ordering; retain new developer contracts; consolidate overlapping developer views; keep published history intact. Evidence and remaining gates: REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md.

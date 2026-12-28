@@ -432,7 +432,7 @@ function ControlSession({ section, kind }: Props & { kind: SessionKind }) {
 
           {kind === "phone" ? (
             <Panel title="What a phone allows" eyebrow="Platform limits, stated plainly" bodyClassName="p-0">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto focus-visible:outline focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Phone platform capabilities">
                 <table className="w-full min-w-[32rem] text-left text-sm">
                   <thead>
                     <tr className="border-b border-line">

@@ -142,7 +142,7 @@ export function Timeline({ section }: { section: Section }) {
                 <div key={track} className="flex h-14 items-center border-b border-line px-3 text-xs text-muted-foreground last:border-b-0">{track}</div>
               ))}
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Timeline tracks">
               <div className="relative" style={{ width }}>
                 <div className="flex h-7 border-b border-line">
                   {Array.from({ length: Math.ceil(total / 5) }, (_, index) => (
