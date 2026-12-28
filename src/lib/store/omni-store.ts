@@ -51,6 +51,7 @@ import type {
   Tool,
   Workspace,
 } from "@/lib/contracts";
+import { DEMO_COLLECTIONS } from "./demo-collections";
 
 export interface Collections {
   projects: OmniProject[];
@@ -189,17 +190,20 @@ export type IdentifiableCollectionKey = Exclude<CollectionKey, "archEdges" | "co
 interface OmniState {
   collections: Collections;
   selectedProjectId: string | null;
+  hydrated: boolean;
   add: <K extends CollectionKey>(key: K, item: Collections[K][number]) => void;
   patch: <K extends CollectionKey>(key: K, id: string, patch: Partial<Collections[K][number]>) => void;
   remove: <K extends CollectionKey>(key: K, id: string) => void;
+  loadDemoData: () => void;
   reset: () => void;
 }
 
 export const useOmniStore = create<OmniState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       collections: emptyCollections(),
       selectedProjectId: null,
+      hydrated: false,
       add: (key, item) =>
         set((s) => ({ collections: { ...s.collections, [key]: [...s.collections[key], item] } })),
       patch: (key, id, patch) =>
@@ -218,9 +222,25 @@ export const useOmniStore = create<OmniState>()(
             [key]: s.collections[key].filter((x) => (x as Item).id !== id),
           },
         })),
+      loadDemoData: () => {
+        const current = get().collections;
+        const hasData = Object.values(current).some((arr) => arr.length > 0);
+        if (hasData) return;
+        set((s) => ({
+          collections: {
+            ...s.collections,
+            ...DEMO_COLLECTIONS,
+          },
+        }));
+      },
       reset: () => set({ collections: emptyCollections(), selectedProjectId: null }),
     }),
-    { name: "omni-store" },
+    {
+      name: "omni-store",
+      onRehydrateStorage: () => (state) => {
+        if (state) state.hydrated = true;
+      },
+    },
   ),
 );
 
