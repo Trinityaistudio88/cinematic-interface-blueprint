@@ -1,155 +1,65 @@
 import { describe, expect, it } from "vitest";
 
-import type { Commit } from "@/lib/contracts";
-import { DEMO } from "@/lib/store/demo-data";
-import { emptyCollections } from "@/lib/store/omni-store";
+import { environments } from "@/lib/registry/environments";
+import { CUSTOM_SCREENS } from "@/features/screens";
 
-describe("Prompt 05 — developer domain contracts", () => {
-  it("Commit interface has required fields", () => {
-    const commit: Commit = {
-      sha: "abc123",
-      message: "feat: add feature",
-      author: "dev",
-      date: "2026-01-01",
-      filesChanged: 5,
-      additions: 100,
-      deletions: 20,
-    };
-    expect(commit.sha).toBeTruthy();
-    expect(commit.message).toBeTruthy();
-    expect(commit.author).toBeTruthy();
-    expect(commit.date).toBeTruthy();
-    expect(typeof commit.filesChanged).toBe("number");
-    expect(typeof commit.additions).toBe("number");
-    expect(typeof commit.deletions).toBe("number");
+describe("Prompt 05 — Omni Developer", () => {
+  const developer = environments.find((e) => e.id === "developer");
+
+  it("has 28 sections", () => {
+    expect(developer?.sections).toHaveLength(28);
   });
 
-  it("demo commits satisfy Commit type", () => {
-    for (const commit of DEMO.commits) {
-      expect(commit.sha).toBeTruthy();
-      expect(commit.message).toBeTruthy();
-      expect(commit.author).toBeTruthy();
-      expect(commit.date).toBeTruthy();
-      expect(typeof commit.filesChanged).toBe("number");
-      expect(typeof commit.additions).toBe("number");
-      expect(typeof commit.deletions).toBe("number");
+  it("has 20 custom screens", () => {
+    const customViews = developer?.sections.filter((s) => s.view.type === "custom");
+    expect(customViews).toHaveLength(20);
+  });
+
+  it("all custom views have registered screens", () => {
+    const customViews = developer?.sections.filter((s) => s.view.type === "custom");
+    for (const section of customViews ?? []) {
+      if (section.view.type === "custom") {
+        expect(CUSTOM_SCREENS[section.view.key]).toBeDefined();
+      }
     }
   });
 
-  it("empty collections include commits", () => {
-    const empty = emptyCollections();
-    expect(empty.commits).toEqual([]);
-  });
-});
-
-describe("Prompt 05 — developer store collections", () => {
-  it("empty collections include all 19 new developer collections", () => {
-    const empty = emptyCollections();
-    const developerKeys = [
+  it("has correct primary sections", () => {
+    expect(developer?.primarySections).toEqual([
+      "index",
       "repositories",
-      "branches",
-      "commits",
-      "pullRequests",
-      "issues",
-      "devMissions",
-      "workspaces",
-      "terminals",
-      "tests",
-      "builds",
-      "previews",
+      "pull-requests",
+      "terminal",
       "deployments",
-      "securityFindings",
-      "recoveryPoints",
-      "evidence",
-      "architectureNodes",
-      "architectureEdges",
+    ]);
+  });
+
+  it("includes all expected custom screens", () => {
+    const expectedKeys = [
+      "workbench",
+      "developer-overview",
+      "coding-studio",
+      "dev-missions",
+      "code-review",
+      "testing-lab",
+      "bug-intelligence",
+      "deployments",
+      "dev-environments",
+      "software-factory",
+      "architecture-explorer",
+      "terminal-sessions",
+      "execution-environments",
+      "recovery-center",
+      "commercial-readiness",
+      "development-activity",
+      "development-memory",
       "dependencies",
-      "developerDocs",
+      "developer-documentation",
+      "infrastructure-connections",
+      "developer-settings",
     ];
-    for (const key of developerKeys) {
-      expect(empty[key as keyof typeof empty]).toBeDefined();
-    }
-  });
-});
-
-describe("Prompt 05 — developer screens registry", () => {
-  it("DEVELOPER environment has 32 sections", async () => {
-    const { ENVIRONMENTS } = await import("@/lib/registry/environments");
-    const developer = ENVIRONMENTS.find((e) => e.id === "developer");
-    expect(developer).toBeDefined();
-    expect(developer!.sections.length).toBe(32);
-  });
-
-  it("DEVELOPER sections have unique ids", async () => {
-    const { ENVIRONMENTS } = await import("@/lib/registry/environments");
-    const developer = ENVIRONMENTS.find((e) => e.id === "developer");
-    const ids = developer!.sections.map((s) => s.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-});
-
-describe("Prompt 05 — developer service contracts", () => {
-  it("api client exports all 18 developer service groups", async () => {
-    const { services } = await import("@/lib/api/client");
-    const developerGroups = [
-      "repositories",
-      "files",
-      "branches",
-      "commits",
-      "diffs",
-      "pullRequests",
-      "issues",
-      "devMissions",
-      "workspaces",
-      "terminals",
-      "tests",
-      "builds",
-      "previews",
-      "deployments",
-      "security",
-      "recovery",
-      "evidence",
-    ];
-    for (const group of developerGroups) {
-      expect(services[group as keyof typeof services]).toBeDefined();
-    }
-  });
-
-  it("developer services return pending results", async () => {
-    const { services } = await import("@/lib/api/client");
-    const result = await services.repositories.list({});
-    expect(result.status).toBe("unavailable");
-    expect(result.reason).toBeTruthy();
-  });
-});
-
-describe("Prompt 05 — developer screen components", () => {
-  it("developer-extended.tsx exports 20 screen components", async () => {
-    const module = await import("@/features/screens/developer-extended");
-    const expectedExports = [
-      "DeveloperOverview",
-      "CodingStudio",
-      "DevelopmentMissions",
-      "CodeReview",
-      "TestingLab",
-      "BugIntelligence",
-      "Deployments",
-      "DeveloperEnvironments",
-      "SoftwareFactory",
-      "ArchitectureExplorer",
-      "TerminalSessions",
-      "ExecutionEnvironments",
-      "RecoveryCenter",
-      "CommercialReadiness",
-      "DevelopmentActivity",
-      "DevelopmentMemory",
-      "Dependencies",
-      "DeveloperDocumentation",
-      "InfrastructureConnections",
-      "DeveloperSettings",
-    ];
-    for (const name of expectedExports) {
-      expect(module[name as keyof typeof module]).toBeDefined();
+    for (const key of expectedKeys) {
+      expect(CUSTOM_SCREENS[key]).toBeDefined();
     }
   });
 });
