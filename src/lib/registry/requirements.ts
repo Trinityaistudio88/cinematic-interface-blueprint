@@ -25,75 +25,115 @@ export const REQUIREMENTS = {
     detail: "Account sign-in so private data belongs to you alone.",
     template: null,
   },
-  storage: {
+  "persistent-storage": {
     label: "Persistent storage",
-    detail: "A database so work is kept between visits and across devices.",
+    detail: "A database so your conversations, projects and settings survive a reload.",
     template: "supabase",
   },
-  github: {
+  "github": {
     label: "GitHub connection",
-    detail: "Access to your repositories, pull requests and issues.",
+    detail: "Read repositories, branches, pull requests and issues.",
     template: "github",
   },
-  supabase: {
+  "hosting": {
+    label: "Hosting connection",
+    detail: "Deploy applications and check what is live.",
+    template: "vercel",
+  },
+  "supabase": {
     label: "Supabase project connection",
-    detail: "Access to a Supabase project's database and settings.",
+    detail: "Read schema, tables and edge functions for linked projects.",
     template: "supabase",
   },
-  n8n: {
+  "storage": {
+    label: "File storage",
+    detail: "Store uploaded files, exports and generated assets.",
+    template: "s3",
+  },
+  "n8n": {
     label: "n8n connection",
-    detail: "Access to your n8n workflows and triggers.",
+    detail: "Discover workflows and trigger them from missions.",
     template: "n8n",
   },
-  hosting: {
-    label: "Hosting connection",
-    detail: "Vercel, Render or Contabo for deployments and infrastructure.",
-    template: "vercel",
+  "muse": {
+    label: "MUSE connection",
+    detail: "Route work to MUSE and other external agents.",
+    template: "muse",
   },
   "media-provider": {
     label: "Media provider",
-    detail: "A provider for image, video, audio or voice generation.",
-    template: "media-provider",
+    detail: "Generate or edit images, video, audio and voice.",
+    template: "replicate",
   },
-  "social-channel": {
-    label: "Social channel connection",
-    detail: "A connected social account for scheduling and publishing.",
-    template: "social-channel",
+  "browser": {
+    label: "Cloud browser",
+    detail: "A remote browser session the AI can operate.",
+    template: null,
   },
-  "execution-worker": {
-    label: "Execution workers",
-    detail: "Server workers that run missions, terminals, builds and schedules.",
+  "desktop-companion": {
+    label: "Desktop companion app",
+    detail: "A small app on your computer for local files and desktop control.",
+    template: null,
+  },
+  "mobile-companion": {
+    label: "Mobile companion app",
+    detail: "A phone app for voice, notifications and device control.",
     template: null,
   },
   "agent-runtime": {
     label: "Agent runtime",
-    detail: "The service that loads skills and tools and runs agents.",
+    detail: "Server-side agents that execute missions, skills and tools.",
+    template: null,
+  },
+  "execution-worker": {
+    label: "Execution workers",
+    detail: "Sandboxed machines that run commands, builds, tests and agents.",
     template: null,
   },
   "package-inspector": {
     label: "Package inspector",
-    detail: "A server sandbox that unpacks and security-checks skills and plugins.",
+    detail: "Server-side scanner for uploaded skills, plugins and config files.",
     template: null,
   },
-  muse: {
-    label: "MUSE connection",
-    detail: "An authenticated connection to the external MUSE worker.",
-    template: "muse",
+  "marketplace": {
+    label: "Marketplace index",
+    detail: "A catalog of installable skills and plugins with metadata and compatibility.",
+    template: null,
   },
-  "cloud-browser": {
-    label: "Cloud browser",
-    detail: "An authorized remote browser the system can operate.",
-    template: "cloud-browser",
+  "dev-runtime": {
+    label: "Development runtime",
+    detail: "Server-side service that orchestrates repositories, missions, builds, tests, deployments and recovery.",
+    template: null,
   },
-  "desktop-companion": {
-    label: "Desktop companion app",
-    detail: "A paired app on your computer. It does not exist yet.",
-    template: "desktop-companion",
+  "git-provider": {
+    label: "Git provider",
+    detail: "GitHub, GitLab, Bitbucket or self-hosted Git for repository operations.",
+    template: "github",
   },
-  "mobile-companion": {
-    label: "Mobile companion app",
-    detail: "A paired app on your phone. It does not exist yet.",
-    template: "mobile-companion",
+  "terminal-session": {
+    label: "Terminal sessions",
+    detail: "Persistent terminal sessions on execution environments with full session management.",
+    template: null,
+  },
+  "preview-hosting": {
+    label: "Preview hosting",
+    detail: "Ephemeral preview deployments for branches and pull requests.",
+    template: null,
+  },
+  "ci-pipeline": {
+    label: "CI pipeline",
+    detail: "Continuous integration for automated testing, building and deployment.",
+    template: null,
+  },
+  "database-dev": {
+    label: "Database development",
+    detail: "Database migrations, schema management and development environments.",
+    template: "supabase",
+  },
+  "deployment-target": {
+    label: "Deployment target",
+    detail: "Production hosting target for application deployments.",
+    template: "vercel",
   },
 } as const;
 
