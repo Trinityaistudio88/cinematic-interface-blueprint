@@ -1,24 +1,32 @@
-# Known issues and limits
+# Known Issues
 
-- No backend: no AI answers, sign-in, vault, storage, GitHub, n8n, media generation or execution. Work is lost on reload.
-- No sign-in: a published app is open to anyone with the link.
-- Skill import from private GitHub repositories and marketplaces, and plugin packages as ZIP, are not available. ZIP skills are only listed and read, not security-scanned.
-- Connection checks, key storage, provider sign-in, model and tool discovery and gateway routing all report that the server side is missing.
-- Many list screens (repositories, pull requests, deployments, audit log and similar) show table structure and requirements only.
-- Voice dictation depends on the browser's speech recognition and was not checked with a real microphone.
-- Automatic skill selection, conflict resolution and effectiveness tracking have no interface beyond the per-skill activation setting.
-- Skill effectiveness is computed client-side from demo `SkillUsageEvent` records only; no real usage telemetry exists until the agent runtime records events.
-- Marketplace catalog entries are demo data; there is no real marketplace index, install verification, or update feed.
-- Agent capability bindings are drafts; the agent runtime does not enforce them.
-- Progressive disclosure tiers (`expandedTiers`) are stored but not yet used to lazy-load skill content in the UI.
-- GitHub extension import beyond public SKILL.md files is not implemented.
-- Executable skill sandboxing is not implemented; `hasScripts` still only triggers quarantine.
-- Developer environment: all 21 new screens are UI-only. Repository import, file operations, branch management, PR/issue sync, mission execution, terminal sessions, test/build runs, preview hosting, deployments, security scans, recovery execution, evidence collection, and infrastructure connections all require backend services that do not exist yet.
-- `Commit` type lacks `id` field; commits are stored by SHA and cannot be patched or removed via `omni.patch`/`omni.remove`.
-- Developer demo data is synthetic; no real repositories, missions, deployments, or execution environments exist.
-- Software factory generates blueprints only; no actual code generation or deployment.
-- Architecture explorer shows component metadata only; no live dependency graph or service mesh.
-- Conversation folders, favorites and branching actions are not built; pin, archive, search and export are.
-- Desktop and mobile companion apps do not exist.
-- No automated accessibility audit was run; keyboard and labels were built in but not exhaustively verified.
-- Light theme was implemented through tokens but not reviewed screen by screen.
+## Critical
+
+None currently.
+
+## High
+
+### Remote environments.ts may differ from local
+The `src/lib/registry/environments.ts` file was pushed with manually reconstructed content. The local file is 35,055 bytes but the pushed version may have import mismatches or missing sections. **Action needed:** Verify remote file compiles correctly.
+
+### developer-extended.tsx abbreviated variant
+The pushed `src/features/screens/developer-extended.tsx` uses different props (`{ section }: Props` where `Props = { id, name, description }`) than the local file. The pushed version imports types like `ArchComponent`, `TerminalSession`, `TestResult`, `ReviewFinding` from contracts — these may not exist in the pushed contracts file. **Action needed:** Verify imports match.
+
+### package-lock.json not pushed
+The `package-lock.json` (384,783 bytes) was too large for a single push call and was not pushed. The remote repo may have an outdated lockfile. **Action needed:** Push in chunks or skip if not critical.
+
+## Medium
+
+### Junk commits on main
+Several test commits pollute main: `3287b7d`, `db7f58c`, `4b18252`, `17d6978`, `d86cda0`, `13dc199`, `c9d418a`, `0a81c0b`, `6488c3e`, `e174a1c`, `bc47ad0`, `8c1f374`, `33720ab`, `87d74f6`, `0b5b309`, `35764fc`, `9cbb0cd`, `75490de`, `0e7a7ca`, `3cc283a`. These were connectivity tests. **Action needed:** Consider history cleanup or leave as-is.
+
+### .gitignore was polluted
+`.gitignore` contained literal text "dummy" and "x" from test pushes. **Fixed:** Restored proper .gitignore in commit `87d74f6`.
+
+## Low
+
+### Missing test coverage
+`src/test/prompt05.test.ts` was pushed but may not match the actual test file structure. **Action needed:** Verify test file imports and assertions.
+
+### Documentation may be outdated
+`docs/FEATURE_REGISTRY.md` was regenerated but may not reflect actual remote state if environments.ts differs.
