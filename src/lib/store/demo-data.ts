@@ -1,120 +1,431 @@
-/**
- * Demonstration content. Shown ONLY while Demo mode is on, and always labeled "Demo".
- * None of this is real data, and none of it is ever reported as live.
- */
 import type {
-  ActivityEvent,
   Agent,
+  AgentCapabilityBinding,
   Approval,
+  ArchitectureEdge,
+  ArchitectureNode,
   Artifact,
+  AuditEvent,
+  Automation,
+  BillingPlan,
+  Branch,
+  Build,
+  CatalogEntry,
+  ChatMessage,
+  Commit,
   Connection,
-  Conversation,
-  MemoryRecord,
-  Mission,
-  ModelEntry,
-  Plugin,
-  Project,
+  Connector,
+  ContextItem,
+  Credential,
+  Deployment,
+  Dependency,
+  DevMission,
+  DeveloperDoc,
+  Evidence,
+  ExecutionEnvironment,
+  FileNode,
+  ImportRecord,
+  InfrastructureConnection,
+  Issue,
+  KnowledgeEntry,
+  ModelEndpoint,
+  Notification,
+  OmniProject,
+  PluginDraft,
+  Preview,
+  PullRequest,
+  RecoveryPoint,
+  Repository,
+  Routine,
+  SecurityFinding,
   Skill,
+  SkillDraft,
+  SkillUsageEvent,
+  Task,
+  Terminal,
+  TestRun,
+  Tool,
+  Workspace,
 } from "@/lib/contracts";
 
-const at = (daysAgo: number, hour = 9): string =>
-  new Date(Date.UTC(2026, 11, 27 - daysAgo, hour, 0, 0)).toISOString();
+const now = "2026-10-13T14:00:00.000Z";
 
-const connection = (
-  id: string,
-  name: string,
-  templateId: string,
-  protocol: Connection["protocol"],
-  baseUrl: string,
-): Connection => ({
-  id,
-  name,
-  templateId,
-  protocol,
-  baseUrl,
-  authMethod: "api-key",
-  credentialRef: null,
-  requestedCapabilities: [],
-  verifiedCapabilities: [],
-  scopes: [],
-  timeoutMs: 60000,
-  retries: 2,
-  monthlyBudgetUsd: null,
-  discoverModels: true,
-  discoverTools: false,
-  notes: "",
-  origin: "demo",
-  verification: null,
-  createdAt: at(12),
-});
-
-export const EXAMPLE_PROJECTS: Project[] = [
-  { id: "example-triapp", name: "TRIAPP", summary: "Example template: a software product with repositories, agents and deployments.", kind: "software", origin: "example", createdAt: at(30) },
-  { id: "example-teleshop", name: "TELESHOP", summary: "Example template: a commerce project with catalogue, orders and automations.", kind: "commerce", origin: "example", createdAt: at(30) },
-  { id: "example-jarvis", name: "JARVIS", summary: "Example template: a personal assistant with memory, briefings and voice.", kind: "assistant", origin: "example", createdAt: at(30) },
-  { id: "example-campaign", name: "Creative campaign", summary: "Example template: a campaign with brief, storyboard, production and publishing.", kind: "creative", origin: "example", createdAt: at(30) },
+export const DEMO_PROJECTS: OmniProject[] = [
+  {
+    id: "prj-summit",
+    name: "Summit Leadership Summit",
+    description: "Multi-city leadership conference content engine.",
+    status: "active",
+    priority: "high",
+    tags: ["events", "video", "campaign"],
+    createdAt: "2026-09-02T09:00:00.000Z",
+    updatedAt: now,
+    owner: "Milla",
+    workspace: "Trinity Studio",
+  },
+  {
+    id: "prj-tele",
+    name: "TELESHOP platform",
+    description: "Telegram store creation product and its marketing site.",
+    status: "active",
+    priority: "high",
+    tags: ["product", "web"],
+    createdAt: "2026-08-20T09:00:00.000Z",
+    updatedAt: now,
+    owner: "Milla",
+    workspace: "Trinity Digital",
+  },
 ];
 
-export const DEMO = {
-  connections: [
-    connection("demo-conn-relay", "RelayModels", "relaymodels", "openai-compatible", "https://api.relaymodels.com/v1"),
-    connection("demo-conn-github", "GitHub", "github", "oauth", "https://api.github.com"),
-    connection("demo-conn-n8n", "n8n", "n8n", "n8n", "https://n8n.example.com"),
-  ] satisfies Connection[],
-  models: [
-    { id: "demo-model-a", name: "Demo model A", providerName: "RelayModels", connectionId: "demo-conn-relay", requested: ["text", "reasoning", "tool-calling", "coding", "structured-output"], verified: [], origin: "demo" },
-    { id: "demo-model-b", name: "Demo model B", providerName: "RelayModels", connectionId: "demo-conn-relay", requested: ["text", "vision", "tool-calling"], verified: [], origin: "demo" },
-    { id: "demo-model-c", name: "Demo embedding model", providerName: "RelayModels", connectionId: "demo-conn-relay", requested: ["embeddings"], verified: [], origin: "demo" },
-  ] satisfies ModelEntry[],
-  projects: [] satisfies Project[],
-  agents: [
-    { id: "demo-agent-builder", name: "Builder", role: "Implements software changes and opens pull requests.", kind: "internal", modelId: "demo-model-a", skills: ["demo-skill-review"], tools: ["GitHub", "Terminal"], memory: "project", monthlyBudgetUsd: 40, approval: "sensitive-only", origin: "demo", createdAt: at(9) },
-    { id: "demo-agent-director", name: "Director", role: "Turns a brief into storyboards, shots and edits.", kind: "internal", modelId: "demo-model-b", skills: ["demo-skill-brand"], tools: ["Media provider"], memory: "project", monthlyBudgetUsd: 60, approval: "always", origin: "demo", createdAt: at(8) },
-    { id: "demo-agent-muse", name: "MUSE", role: "External AI employee for creative concepts.", kind: "external", modelId: null, skills: [], tools: [], memory: "none", monthlyBudgetUsd: null, approval: "always", origin: "demo", createdAt: at(6) },
-  ] satisfies Agent[],
-  missions: [
-    { id: "demo-mission-1", title: "Ship checkout summary", objective: "Add an order summary step to checkout and open a pull request.", mode: "build", agentId: "demo-agent-builder", projectId: "example-teleshop", status: "running", schedule: null, steps: [{ title: "Read repository instructions", status: "done" }, { title: "Plan the change", status: "done", dependsOn: 0 }, { title: "Implement summary component", status: "running", dependsOn: 1 }, { title: "Run tests", status: "pending", dependsOn: 2 }, { title: "Open pull request", status: "pending", dependsOn: 3 }], origin: "demo", createdAt: at(0, 7) },
-    { id: "demo-mission-2", title: "Launch reel — autumn drop", objective: "Produce a 20 second vertical reel from the approved storyboard.", mode: "create", agentId: "demo-agent-director", projectId: "example-campaign", status: "waiting-approval", schedule: null, steps: [{ title: "Generate shots 1 to 6", status: "done" }, { title: "Assemble rough cut", status: "done", dependsOn: 0 }, { title: "Owner review of rough cut", status: "waiting-approval", dependsOn: 1 }, { title: "Final grade and export", status: "pending", dependsOn: 2 }], origin: "demo", createdAt: at(1, 15) },
-    { id: "demo-mission-3", title: "Weekly competitor digest", objective: "Summarize notable changes on three competitor sites every Monday.", mode: "research", agentId: null, projectId: null, status: "failed", schedule: "Every Monday 08:00", steps: [{ title: "Open tracked pages", status: "failed" }, { title: "Compare with last week", status: "pending", dependsOn: 0 }, { title: "Write digest", status: "pending", dependsOn: 1 }], origin: "demo", createdAt: at(3, 8) },
-  ] satisfies Mission[],
-  approvals: [
-    { id: "demo-approval-1", title: "Publish rough cut for review", detail: "Director wants to share the rough cut of the autumn reel with the review link.", action: "Share media", requestedBy: "Director", risk: "low", status: "pending", origin: "demo", createdAt: at(0, 8) },
-    { id: "demo-approval-2", title: "Push branch and open pull request", detail: "Builder wants to push 4 changed files to trinity/teleshop and open a pull request.", action: "Write to repository", requestedBy: "Builder", risk: "medium", status: "pending", origin: "demo", createdAt: at(0, 10) },
-    { id: "demo-approval-3", title: "Run database migration", detail: "A migration adds an order_summary table to the production database.", action: "Change database", requestedBy: "Builder", risk: "high", status: "pending", origin: "demo", createdAt: at(0, 11) },
-  ] satisfies Approval[],
-  skills: [
-    { id: "demo-skill-review", name: "code-review", description: "Reviews a change for correctness, clarity and risk before a pull request.", version: "1.2.0", source: "GitHub: trinity/skills", author: "Trinity", license: "MIT", installStatus: "enabled", requiredTools: ["Read", "Grep"], permissions: ["Read repository files"], dependencies: [], hasScripts: false, scope: "global", activation: "automatic", assignedAgents: ["demo-agent-builder"], assignedProjects: [], securityReview: "passed", testStatus: "passed", body: "# Code review\n\nRead the diff. Check correctness first, then clarity, then risk. Report findings with file and line.", history: [], origin: "demo", updatedAt: at(5) },
-    { id: "demo-skill-brand", name: "brand-voice", description: "Keeps copy and visuals inside the brand's voice and visual rules.", version: "0.4.1", source: "Uploaded SKILL.md", author: "Owner", license: "Private", installStatus: "enabled", requiredTools: [], permissions: [], dependencies: [], hasScripts: false, scope: "project", activation: "manual", assignedAgents: ["demo-agent-director"], assignedProjects: ["example-campaign"], securityReview: "passed", testStatus: "untested", body: "# Brand voice\n\nConfident, precise, never loud. Short sentences. No exclamation marks.", history: [], origin: "demo", updatedAt: at(4) },
-    { id: "demo-skill-deploy", name: "deploy-checklist", description: "Runs a pre-deployment checklist with a helper script.", version: "0.1.0", source: "ZIP package", author: "Unknown", license: "Not stated", installStatus: "quarantined", requiredTools: ["Bash"], permissions: ["Run commands"], dependencies: ["node"], hasScripts: true, scope: "global", activation: "manual", assignedAgents: [], assignedProjects: [], securityReview: "not-reviewed", testStatus: "untested", body: "# Deploy checklist\n\nRun scripts/check.sh before every deployment.", history: [], origin: "demo", updatedAt: at(1) },
-  ] satisfies Skill[],
-  plugins: [
-    { id: "demo-plugin-git", name: "Git workflow", description: "Commands and an agent for branches, commits and pull requests.", category: "Software development", version: "2.0.3", source: "GitHub: trinity/plugins", author: "Trinity", license: "MIT", adds: { skills: 2, agents: 1, commands: 4, mcpServers: 0, hooks: 0 }, permissions: ["Read and write repository"], needsCredentials: false, hasScripts: false, compatibility: "compatible", installStatus: "enabled", origin: "demo", updatedAt: at(7) },
-    { id: "demo-plugin-social", name: "Social scheduler", description: "Plans and schedules posts across connected channels.", category: "Social media", version: "0.9.0", source: "Marketplace manifest", author: "Community", license: "Apache-2.0", adds: { skills: 1, agents: 0, commands: 2, mcpServers: 1, hooks: 1 }, permissions: ["Publish content", "Read analytics"], needsCredentials: true, hasScripts: true, compatibility: "partial", installStatus: "awaiting-approval", origin: "demo", updatedAt: at(2) },
-  ] satisfies Plugin[],
-  memory: [
-    { id: "demo-memory-1", scope: "personal", title: "Preferred tone", content: "Direct and concise. No filler. Summaries before details.", source: "Stated by owner in conversation", owner: "Owner", visibility: "private", origin: "demo", createdAt: at(20), updatedAt: at(20) },
-    { id: "demo-memory-2", scope: "project", title: "TELESHOP release rule", content: "Never deploy on Fridays. Every release needs a passing test run.", source: "Project instructions", owner: "Owner", visibility: "project", origin: "demo", createdAt: at(14), updatedAt: at(10) },
-    { id: "demo-memory-3", scope: "decision", title: "Reels are 20 seconds", content: "Decided to keep all launch reels at 20 seconds after the spring test.", source: "Decision recorded by Director", owner: "Director", visibility: "agents", origin: "demo", createdAt: at(6), updatedAt: at(6) },
-  ] satisfies MemoryRecord[],
+export const DEMO: {
+  projects: OmniProject[];
+  chats: ChatMessage[];
+  artifacts: Artifact[];
+  files: FileNode[];
+  tasks: Task[];
+  approvals: Approval[];
+  notifications: Notification[];
+  audit: AuditEvent[];
+  connectors: Connector[];
+  connections: Connection[];
+  credentials: Credential[];
+  models: ModelEndpoint[];
+  agents: Agent[];
+  skills: Skill[];
+  tools: Tool[];
+  automations: Automation[];
+  environments: ExecutionEnvironment[];
+  contexts: ContextItem[];
+  knowledge: KnowledgeEntry[];
+  routines: Routine[];
+  plans: BillingPlan[];
+  catalog: CatalogEntry[];
+  skillUsage: SkillUsageEvent[];
+  agentBindings: AgentCapabilityBinding[];
+  importedPackages: ImportRecord[];
+  skillDrafts: SkillDraft[];
+  pluginDrafts: PluginDraft[];
+  skillVersions: Skill[];
+  skillReviews: { id: string; skillId: string; reviewer: string; rating: number; comment: string; at: string }[];
+  skillMetrics: { id: string; skillId: string; metric: string; value: number; at: string }[];
+  skillPermissions: { id: string; skillId: string; permission: string; granted: boolean }[];
+  skillSchedules: { id: string; skillId: string; schedule: string; enabled: boolean }[];
+  skillTemplates: { id: string; name: string; description: string; category: string }[];
+  pluginComponents: { id: string; pluginId: string; component: string; version: string }[];
+  pluginVersions: { id: string; pluginId: string; version: string; changelog: string; at: string }[];
+  pluginReviews: { id: string; pluginId: string; reviewer: string; rating: number; comment: string; at: string }[];
+  pluginMetrics: { id: string; pluginId: string; metric: string; value: number; at: string }[];
+  pluginDependencies: { id: string; pluginId: string; dependency: string; version: string }[];
+  pluginInstallations: { id: string; pluginId: string; environmentId: string; installedAt: string }[];
+  pluginConflicts: { id: string; pluginId: string; conflictWith: string; description: string }[];
+  repositories: Repository[];
+  branches: Branch[];
+  commits: Commit[];
+  pullRequests: PullRequest[];
+  issues: Issue[];
+  devMissions: DevMission[];
+  workspaces: Workspace[];
+  terminals: Terminal[];
+  tests: TestRun[];
+  builds: Build[];
+  previews: Preview[];
+  deployments: Deployment[];
+  securityFindings: SecurityFinding[];
+  recoveryPoints: RecoveryPoint[];
+  evidence: Evidence[];
+  architectureNodes: ArchitectureNode[];
+  architectureEdges: ArchitectureEdge[];
+  dependencies: Dependency[];
+  developerDocs: DeveloperDoc[];
+  infrastructureConnections: InfrastructureConnection[];
+} = {
+  projects: DEMO_PROJECTS,
+  chats: [
+    {
+      id: "msg-1",
+      conversationId: "conv-summit-reel",
+      role: "user",
+      content: "Create a 30-second Instagram reel for the Medellín keynote, warm and cinematic.",
+      createdAt: "2026-10-13T13:40:00.000Z",
+      status: "complete",
+      attachments: [],
+    },
+    {
+      id: "msg-2",
+      conversationId: "conv-summit-reel",
+      role: "assistant",
+      content:
+        "I drafted a three-scene storyboard and generated two keyframes. Scene 2 is waiting for your approval because it uses the speaker's likeness.",
+      createdAt: "2026-10-13T13:41:00.000Z",
+      status: "complete",
+      attachments: ["art-keyframe-2"],
+    },
+  ],
   artifacts: [
-    { id: "demo-artifact-1", title: "Launch plan", kind: "markdown", versions: [{ number: 1, content: "# Launch plan\n\n## Week 1\n- Teaser reel\n- Waitlist page\n\n## Week 2\n- Launch film\n- Email to list\n\n> Keep it quiet, then make it loud.", savedAt: at(2) }], projectId: "example-campaign", origin: "demo", createdAt: at(2) },
-    { id: "demo-artifact-2", title: "Waitlist page", kind: "html", versions: [{ number: 1, content: "<main style=\"font-family:system-ui;background:#000;color:#F4F3EF;min-height:100vh;display:grid;place-items:center;text-align:center\">\n  <div>\n    <p style=\"letter-spacing:.2em;font-size:12px;color:#B3B3B3\">COMING SOON</p>\n    <h1 style=\"font-size:56px;margin:12px 0\">AUTUMN DROP</h1>\n    <button style=\"background:#FF6A00;border:0;padding:12px 24px;font-weight:600\">Join the list</button>\n  </div>\n</main>", savedAt: at(1) }], projectId: "example-campaign", origin: "demo", createdAt: at(1) },
-  ] satisfies Artifact[],
-  conversations: [
-    { id: "demo-conv-1", title: "Autumn launch plan", projectId: "example-campaign", pinned: true, archived: false, origin: "demo", updatedAt: at(0, 9), messages: [
-      { id: "demo-msg-1", role: "user", content: "Plan the autumn drop launch across two weeks. Keep it tight.", attachments: [], mode: "create", at: at(0, 9) },
-      { id: "demo-msg-2", role: "assistant", content: "Here is a two-week plan.\n\n| Week | Focus | Deliverable |\n| --- | --- | --- |\n| 1 | Anticipation | Teaser reel, waitlist page |\n| 2 | Launch | Launch film, email to list |\n\n**Next actions**\n\n1. Approve the teaser storyboard.\n2. Confirm the launch date.\n\nI saved this as the artifact *Launch plan*.", attachments: [], mode: "create", at: at(0, 9), evidence: { model: "Demo model A", skills: ["brand-voice"], tools: ["Artifacts"] } },
-    ] },
-    { id: "demo-conv-2", title: "Checkout summary approach", projectId: "example-teleshop", pinned: false, archived: false, origin: "demo", updatedAt: at(1, 16), messages: [
-      { id: "demo-msg-3", role: "user", content: "/build add an order summary step before payment", attachments: [], mode: "build", at: at(1, 16) },
-      { id: "demo-msg-4", role: "assistant", content: "Plan:\n\n1. Read `AGENTS.md` and the checkout module.\n2. Add `OrderSummary` between cart and payment.\n3. Cover totals with tests.\n4. Open a pull request for your approval.\n\n```ts\nexport function orderTotal(lines: Line[]): number {\n  return lines.reduce((sum, line) => sum + line.price * line.quantity, 0);\n}\n```\n\nThis started the mission *Ship checkout summary*.", attachments: [], mode: "build", at: at(1, 16), evidence: { model: "Demo model A", skills: ["code-review"], tools: ["GitHub", "Terminal"] } },
-    ] },
-  ] satisfies Conversation[],
-  activity: [
-    { id: "demo-act-1", at: at(0, 11), kind: "approval", title: "Approval requested", detail: "Builder asked to run a database migration.", origin: "demo" },
-    { id: "demo-act-2", at: at(0, 10), kind: "tool", title: "Terminal: bun test", detail: "42 passed, 0 failed.", origin: "demo" },
-    { id: "demo-act-3", at: at(0, 9), kind: "skill", title: "Skill activated: brand-voice", detail: "Selected automatically for the launch plan.", origin: "demo" },
-    { id: "demo-act-4", at: at(0, 8), kind: "mission", title: "Mission step completed", detail: "Assemble rough cut — Launch reel.", origin: "demo" },
-    { id: "demo-act-5", at: at(3, 8), kind: "error", title: "Mission failed", detail: "Weekly competitor digest could not open tracked pages.", origin: "demo" },
-  ] satisfies ActivityEvent[],
+    {
+      id: "art-keyframe-2",
+      title: "Keyframe — speaker on stage",
+      kind: "image",
+      status: "pending-review",
+      projectId: "prj-summit",
+      createdAt: "2026-10-13T13:38:00.000Z",
+      updatedAt: now,
+      version: 2,
+      origin: "generated",
+      verification: "ai-generated",
+    },
+    {
+      id: "art-shotlist",
+      title: "Shot list v3",
+      kind: "document",
+      status: "approved",
+      projectId: "prj-summit",
+      createdAt: "2026-10-12T10:00:00.000Z",
+      updatedAt: now,
+      version: 3,
+      origin: "ai-generated",
+      verification: "owner-reviewed",
+    },
+  ],
+  files: [
+    { id: "f1", name: "summit", kind: "folder", path: "/summit", parentId: null, size: null, modifiedAt: now, origin: "user-uploaded", verification: "imported" },
+    { id: "f2", name: "reel-medellin", kind: "folder", path: "/summit/reel-medellin", parentId: "f1", size: null, modifiedAt: now, origin: "user-uploaded", verification: "imported" },
+    { id: "f3", name: "shot-list-v3.md", kind: "file", path: "/summit/reel-medellin/shot-list-v3.md", parentId: "f2", size: 18432, modifiedAt: now, origin: "ai-generated", verification: "ai-generated" },
+    { id: "f4", name: "keynote-speech.txt", kind: "file", path: "/summit/keynote-speech.txt", parentId: "f1", size: 40211, modifiedAt: now, origin: "user-uploaded", verification: "imported" },
+  ],
+  tasks: [
+    { id: "t1", title: "Approve speaker likeness in scene 2", status: "waiting", priority: "high", projectId: "prj-summit", owner: "Milla", dueAt: null, createdAt: now, updatedAt: now, origin: "system-observed", verification: "observed" },
+    { id: "t2", title: "Render 4K export", status: "queued", priority: "medium", projectId: "prj-summit", owner: "Studio agent", dueAt: null, createdAt: now, updatedAt: now, origin: "ai-generated", verification: "inferred" },
+  ],
+  approvals: [
+    { id: "ap1", title: "Use speaker likeness in generated video", detail: "Scene 2 replaces the stage backdrop with a generated portrait.", risk: "high", status: "pending", requestedBy: "Studio agent", requestedAt: now, projectId: "prj-summit", origin: "ai-generated", verification: "ai-generated" },
+    { id: "ap2", title: "Publish carousel to Instagram", detail: "Scheduled for tomorrow 09:00.", risk: "medium", status: "approved", requestedBy: "Publishing agent", requestedAt: now, projectId: "prj-summit", origin: "system-observed", verification: "owner-reviewed" },
+  ],
+  notifications: [
+    { id: "n1", title: "Render complete", body: "reel-medellin-v2.mp4 is ready for review.", kind: "success", read: false, createdAt: now, link: "/studio/export" },
+    { id: "n2", title: "Connection expired", body: "Instagram token needs to be refreshed.", kind: "warning", read: false, createdAt: now, link: "/control/connections" },
+  ],
+  audit: [
+    { id: "a1", actor: "Milla", action: "approved", target: "Carousel publish", at: now, origin: "owner-entered", verification: "owner-reviewed" },
+    { id: "a2", actor: "Studio agent", action: "generated", target: "keyframe-2", at: now, origin: "system-observed", verification: "observed" },
+  ],
+  connectors: [
+    { templateId: "github", name: "GitHub", category: "developer", description: "Repositories, pull requests, issues.", docsUrl: "https://docs.github.com", fields: [{ key: "token", label: "Personal access token", type: "secret", required: true, help: "Fine-grained token with repo scope." }] },
+    { templateId: "supabase", name: "Supabase", category: "data", description: "Postgres database, auth and storage.", docsUrl: "https://supabase.com/docs", fields: [{ key: "url", label: "Project URL", type: "text", required: true }, { key: "serviceRoleKey", label: "Service role key", type: "secret", required: true, help: "Server-side only." }] },
+    { templateId: "n8n", name: "n8n", category: "automation", description: "Workflow automation.", docsUrl: "https://docs.n8n.io", fields: [{ key: "url", label: "Instance URL", type: "url", required: true }, { key: "apiKey", label: "API key", type: "secret", required: true }] },
+    { templateId: "vercel", name: "Vercel", category: "hosting", description: "Frontend hosting and previews.", docsUrl: "https://vercel.com/docs", fields: [{ key: "token", label: "Access token", type: "secret", required: true }] },
+    { templateId: "openai", name: "OpenAI", category: "ai", description: "GPT models for text and reasoning.", docsUrl: "https://platform.openai.com/docs", fields: [{ key: "apiKey", label: "API key", type: "secret", required: true }] },
+    { templateId: "replicate", name: "Replicate", category: "media", description: "Image, video and audio models.", docsUrl: "https://replicate.com/docs", fields: [{ key: "token", label: "API token", type: "secret", required: true }] },
+    { templateId: "instagram", name: "Instagram", category: "social", description: "Publishing and insights.", docsUrl: "https://developers.facebook.com/docs/instagram", fields: [{ key: "accessToken", label: "Access token", type: "secret", required: true }] },
+    { templateId: "youtube", name: "YouTube", category: "social", description: "Upload and channel management.", docsUrl: "https://developers.google.com/youtube", fields: [{ key: "apiKey", label: "API key", type: "secret", required: true }] },
+  ],
+  connections: [
+    { id: "conn-github", templateId: "github", name: "GitHub — Trinityaistudio88", status: "connected", account: "Trinityaistudio88", scopes: ["repo", "workflow"], lastSyncAt: "2026-10-13T12:00:00.000Z", lastError: null, health: "healthy", origin: "owner-entered", verification: "verified" },
+    { id: "conn-supabase", templateId: "supabase", name: "Supabase — omni-prod", status: "error", account: null, scopes: ["database"], lastSyncAt: "2026-10-12T08:00:00.000Z", lastError: "Token expired", health: "degraded", origin: "owner-entered", verification: "verified" },
+    { id: "conn-instagram", templateId: "instagram", name: "Instagram — @trinity.studio", status: "attention", account: "@trinity.studio", scopes: ["instagram_basic", "instagram_content_publish"], lastSyncAt: null, lastError: null, health: "unknown", origin: "owner-entered", verification: "owner-reviewed" },
+  ],
+  credentials: [
+    { id: "cred-1", name: "GitHub PAT", kind: "token", connectionId: "conn-github", maskedHint: "ghp_••••••••3f9a", createdAt: now, lastUsedAt: now, expiresAt: null, status: "active" },
+    { id: "cred-2", name: "Supabase service role", kind: "api-key", connectionId: "conn-supabase", maskedHint: "••••••••", createdAt: now, lastUsedAt: null, expiresAt: "2026-11-01", status: "expiring" },
+  ],
+  models: [
+    { id: "m-gpt", provider: "OpenAI", model: "gpt-5", capabilities: ["text", "reasoning", "tools"], contextWindow: 400000, costPer1kInput: 0.00125, costPer1kOutput: 0.01, latencyMs: 900, status: "available", lastCheckedAt: now },
+    { id: "m-claude", provider: "Anthropic", model: "claude-opus-4-1", capabilities: ["text", "reasoning", "vision", "tools"], contextWindow: 200000, costPer1kInput: 0.015, costPer1kOutput: 0.075, latencyMs: 1200, status: "available", lastCheckedAt: now },
+    { id: "m-llama", provider: "Meta", model: "llama-4-70b", capabilities: ["text", "tools"], contextWindow: 128000, costPer1kInput: 0.0006, costPer1kOutput: 0.0012, latencyMs: 400, status: "rate-limited", lastCheckedAt: now },
+  ],
+  agents: [
+    { id: "ag-director", name: "Creative Director", role: "Strategy and quality", description: "Plans campaigns, reviews outputs, protects brand.", skills: ["brand-voice", "storyboard"], permissions: ["approve-content", "edit-brief"], status: "active", provider: "Anthropic", model: "claude-opus-4-1", autonomy: "supervised", successRate: 0.92, tasksCompleted: 41, lastActiveAt: now },
+    { id: "ag-producer", name: "Studio Producer", role: "Execution", description: "Generates images, video, audio and exports.", skills: ["image-gen", "video-gen", "audio-gen"], permissions: ["generate-media", "export"], status: "active", provider: "OpenAI", model: "gpt-5", autonomy: "autonomous", successRate: 0.88, tasksCompleted: 132, lastActiveAt: now },
+    { id: "ag-publisher", name: "Publisher", role: "Distribution", description: "Schedules and publishes content.", skills: ["social-publish"], permissions: ["publish"], status: "paused", provider: "OpenAI", model: "gpt-5-mini", autonomy: "approval-required", successRate: 0.8, tasksCompleted: 57, lastActiveAt: "2026-10-12T09:00:00.000Z" },
+  ],
+  skills: [
+    { id: "sk-brand", name: "Brand voice", description: "Apply brand tone, vocabulary and banned words.", version: "1.4.0", status: "published", triggers: ["rewrite", "caption"], requiredTools: [], permissions: ["read-brand-kit"], inputSchema: {}, outputSchema: {}, origin: "user-created", verification: "owner-reviewed" },
+    { id: "sk-shotlist", name: "Shot list generator", description: "Turn a script into a shot list.", version: "0.9.2", status: "draft", triggers: ["storyboard"], requiredTools: ["tool-timeline"], permissions: [], inputSchema: {}, outputSchema: {}, origin: "ai-generated", verification: "unverified" },
+  ],
+  tools: [
+    { id: "tool-timeline", name: "Timeline editor", kind: "ui", description: "Multi-track video editor.", version: "0.1.0", status: "draft", provider: null, permissions: ["read-artifacts"], origin: "user-created", verification: "unverified" },
+  ],
+  automations: [
+    { id: "auto-1", name: "Weekly campaign recap", description: "Every Monday, summarize performance and propose next steps.", trigger: { kind: "schedule", expression: "0 8 * * 1", timezone: "America/Bogota" }, status: "active", owner: "Director agent", lastRunAt: "2026-10-12T13:00:00.000Z", nextRunAt: "2026-10-19T13:00:00.000Z", successRate: 1, runs: 6, origin: "user-created", verification: "owner-reviewed" },
+  ],
+  environments: [
+    { id: "env-cloud-1", name: "Cloud worker · us-east", kind: "cloud", status: "online", capabilities: ["shell", "browser", "build"], region: "us-east-1", lastHeartbeatAt: now, resources: { cpu: 4, memoryGb: 8, diskGb: 40 } },
+    { id: "env-phone-1", name: "Pixel 8 · home", kind: "phone", status: "offline", capabilities: ["camera", "notifications"], region: null, lastHeartbeatAt: "2026-10-12T20:00:00.000Z", resources: null },
+  ],
+  contexts: [
+    { id: "ctx-1", name: "Summit brand kit", description: "Colors, fonts, tone and logo rules.", kind: "brand", scope: "project", projectId: "prj-summit", source: "user-uploaded", freshness: "fresh", sizeTokens: 3200, attachedTo: ["conv-summit-reel"], origin: "user-uploaded", verification: "owner-reviewed" },
+    { id: "ctx-2", name: "Past campaign results", description: "Performance of 2025 campaigns.", kind: "document", scope: "workspace", projectId: null, source: "google-drive", freshness: "stale", sizeTokens: 18000, attachedTo: [], origin: "imported", verification: "inferred" },
+  ],
+  knowledge: [
+    { id: "k1", title: "Voice-over pacing guide", summary: "How Omni should pace narration for reels.", tags: ["video", "voice"], updatedAt: now, origin: "user-uploaded", verification: "owner-reviewed" },
+  ],
+  routines: [
+    { id: "r1", name: "Morning brief", schedule: "0 7 * * *", timezone: "America/Bogota", status: "active", lastRunAt: now, nextRunAt: "2026-10-14T12:00:00.000Z", actions: ["Summarize approvals", "Check connection health"] },
+  ],
+  plans: [
+    { id: "plan-free", name: "Free", priceMonthly: 0, currency: "USD", limits: { seats: 1, projects: 2, executionsPerMonth: 50 }, features: ["Command center", "3 environments"], status: "current", renewalAt: null },
+    { id: "plan-pro", name: "Pro", priceMonthly: 49, currency: "USD", limits: { seats: 3, projects: 20, executionsPerMonth: 2000 }, features: ["All environments", "Studio media", "Priority workers"], status: "available", renewalAt: null },
+  ],
+  catalog: [
+    {
+      id: "cat-summarize",
+      name: "Document summarizer",
+      description: "Summarize long documents into key points and action items.",
+      kind: "skill",
+      version: "1.0.0",
+      author: "Trinity",
+      license: "MIT",
+      compatibility: "compatible",
+      source: "official",
+      tags: ["documents", "summarization"],
+      downloads: 1240,
+      rating: 4.6,
+      createdAt: "2026-09-01T00:00:00.000Z",
+      updatedAt: now,
+      origin: "system-observed",
+      verification: "verified",
+    },
+    {
+      id: "cat-video-pipeline",
+      name: "Video production pipeline",
+      description: "End-to-end video creation: script, storyboard, render, export.",
+      kind: "plugin",
+      version: "2.1.0",
+      author: "Trinity",
+      license: "Proprietary",
+      compatibility: "compatible-with-configuration",
+      source: "official",
+      tags: ["video", "production"],
+      downloads: 890,
+      rating: 4.8,
+      adds: { skills: 3, tools: 2, ui: 1 },
+      createdAt: "2026-08-15T00:00:00.000Z",
+      updatedAt: now,
+      origin: "system-observed",
+      verification: "verified",
+    },
+    {
+      id: "cat-brand-kit",
+      name: "Brand kit starter",
+      description: "Template for creating and managing brand kits.",
+      kind: "template",
+      version: "1.0.0",
+      author: "Community",
+      license: "CC-BY-4.0",
+      compatibility: "compatible",
+      source: "community",
+      tags: ["branding", "template"],
+      downloads: 456,
+      rating: 4.2,
+      createdAt: "2026-07-20T00:00:00.000Z",
+      updatedAt: now,
+      origin: "system-observed",
+      verification: "verified",
+    },
+  ],
+  skillUsage: [
+    {
+      id: "su-1",
+      skillId: "sk-brand",
+      agentId: "ag-director",
+      missionId: "msn-001",
+      intent: "Rewrite campaign caption in brand voice",
+      outcome: "completed",
+      ownerRating: 5,
+      at: "2026-10-12T15:30:00.000Z",
+      origin: "system-observed",
+      verification: "observed",
+    },
+    {
+      id: "su-2",
+      skillId: "sk-shotlist",
+      agentId: "ag-producer",
+      missionId: "msn-002",
+      intent: "Generate shot list from keynote script",
+      outcome: "completed-with-corrections",
+      ownerRating: 3,
+      at: "2026-10-12T16:00:00.000Z",
+      origin: "system-observed",
+      verification: "observed",
+    },
+  ],
+  agentBindings: [
+    {
+      id: "ab-1",
+      agentId: "ag-director",
+      skillIds: ["sk-brand"],
+      toolIds: [],
+      permissions: ["read-brand-kit", "approve-content"],
+      active: true,
+      createdAt: "2026-09-15T00:00:00.000Z",
+      updatedAt: now,
+    },
+    {
+      id: "ab-2",
+      agentId: "ag-producer",
+      skillIds: ["sk-shotlist"],
+      toolIds: ["tool-timeline"],
+      permissions: ["generate-media", "export"],
+      active: true,
+      createdAt: "2026-09-15T00:00:00.000Z",
+      updatedAt: now,
+    },
+  ],
+  importedPackages: [],
+  skillDrafts: [],
+  pluginDrafts: [],
+  skillVersions: [],
+  skillReviews: [],
+  skillMetrics: [],
+  skillPermissions: [],
+  skillSchedules: [],
+  skillTemplates: [],
+  pluginComponents: [],
+  pluginVersions: [],
+  pluginReviews: [],
+  pluginMetrics: [],
+  pluginDependencies: [],
+  pluginInstallations: [],
+  pluginConflicts: [],
+  repositories: [
+    {
+      id: "repo-1",
+      name: "Trinityaistudio88/cinematic-interface-blueprint",
+      fullName: "Trinityaistudio88/cinematic-interface-blueprint",
+      description: "TRINITY OMNI cinematic interface blueprint",
+      url: "https://github.com/Trinityaistudio88/cinematic-interface-blueprint",
+      defaultBranch: "main",
+      private: false,
+      status: "connected",
+      lastSyncAt: now,
+      createdAt: "2026-12-20T00:00:00.000Z",
+      updatedAt: now,
+    },
+  ],
+  branches: [
+    { id: "br-1", repositoryId: "repo-1", name: "main", isDefault: true, protected: false, aheadBy: 0, behindBy: 0, lastCommitAt: now },
+    { id: "br-2", repositoryId: "repo-1", name: "feature/prompt-05", isDefault: false, protected: false, aheadBy: 3, behindBy: 0, lastCommitAt: now },
+  ],
+  commits: [
+    { sha: "a1b2c3d", message: "feat: implement Prompt 05 — Omni Developer environment", author: "Dani", date: "2026-12-27T00:00:00.000Z", filesChanged: 21, additions: 14124, deletions: 0 },
+    { sha: "e4f5g6h", message: "feat: implement Prompt 04 — skill/plugin OS", author: "Dani", date: "2026-12-26T00:00:00.000Z", filesChanged: 15, additions: 8200, deletions: 0 },
+    { sha: "i7j8k9l", message: "feat: implement Prompt 03 — frontend screens", author: "Dani", date: "2026-12-25T00:00:00.000Z", filesChanged: 12, additions: 5400, deletions: 0 },
+  ],
+  pullRequests: [],
+  issues: [],
+  devMissions: [],
+  workspaces: [],
+  terminals: [],
+  tests: [],
+  builds: [],
+  previews: [],
+  deployments: [],
+  securityFindings: [],
+  recoveryPoints: [],
+  evidence: [],
+  architectureNodes: [],
+  architectureEdges: [],
+  dependencies: [],
+  developerDocs: [],
+  infrastructureConnections: [],
 };

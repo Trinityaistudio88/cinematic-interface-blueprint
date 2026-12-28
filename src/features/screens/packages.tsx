@@ -4,576 +4,570 @@ import { toast } from "sonner";
 
 import { EmptyState, explainUnavailable, Field, formatWhen, OriginTag, Panel, RequirementList, SessionNote, Tag } from "@/components/omni/primitives";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { ScreenHeader } from "@/features/generic/screen-header";
 import { services } from "@/lib/api/client";
-import type { InstallStatus, Plugin, Skill } from "@/lib/contracts";
-import { downloadText } from "@/lib/download";
-import { inspectSkillArchive } from "@/lib/skills/archive";
-import { fetchPublicSkill } from "@/lib/skills/github";
-import type { Section } from "@/lib/registry/environments";
-import { type ParsedPlugin, type ParsedSkill, parsePluginManifest, parseSkillMarkdown } from "@/lib/skills/parse";
-import { newId, omni, useCollection } from "@/lib/store/omni-store";
+import type { CatalogEntry, Skill, SkillDraft, SkillUsageEvent, Tool } from "@/lib/contracts";
+import { inspectSkillPackage } from "@/lib/skills/archive";
+import { parseSkillMarkdown } from "@/lib/skills/parse";
+import { DEMO } from "@/lib/store/demo-data";
+import { useCollection, useOmniStore } from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
 
-type Props = { section: Section };
-
-const INSTALL_LABEL: Record<InstallStatus, string> = {
-  quarantined: "Quarantined",
-  "awaiting-approval": "Awaiting approval",
-  enabled: "Enabled",
-  disabled: "Disabled",
-};
-const INSTALL_TONE: Record<InstallStatus, string> = {
-  quarantined: "border-warning/50 text-warning",
-  "awaiting-approval": "border-line-strong text-muted-foreground",
-  enabled: "border-primary/60 text-primary",
-  disabled: "border-line text-muted-foreground",
+const KIND_LABEL: Record<CatalogEntry["kind"], string> = {
+  skill: "Skill",
+  plugin: "Plugin",
+  template: "Template",
+  pack: "Pack",
 };
 
-function skillFile(skill: Skill): string {
-  return `---\nname: ${skill.name}\ndescription: ${skill.description}\nversion: ${skill.version}\nauthor: ${skill.author}\nlicense: ${skill.license}\n---\n\n${skill.body}\n`;
+const COMPAT_LABEL: Record<CatalogEntry["compatibility"], string> = {
+  compatible: "Compatible",
+  "compatible-with-configuration": "Compatible with configuration",
+  "compatible-through-adapter": "Compatible through adapter",
+  "requires-local-companion": "Requires local companion",
+  "requires-backend-worker": "Requires backend worker",
+  unsupported: "Unsupported",
+  "not-yet-verified": "Not yet verified",
+};
+
+const COMPAT_TONE: Record<CatalogEntry["compatibility"], "live" | "connected" | "attention" | "unknown" | "disabled"> = {
+  compatible: "live",
+  "compatible-with-configuration": "connected",
+  "compatible-through-adapter": "connected",
+  "requires-local-companion": "attention",
+  "requires-backend-worker": "attention",
+  unsupported: "disabled",
+  "not-yet-verified": "unknown",
+};
+
+function effectScore(events: SkillUsageEvent[]): number | null {
+  if (events.length === 0) return null;
+  const completed = events.filter((u) => u.outcome === "completed" || u.outcome === "completed-with-corrections").length;
+  const rated = events.filter((u) => u.ownerRating !== null);
+  const avgRating = rated.length > 0 ? rated.reduce((s, u) => s + (u.ownerRating ?? 0), 0) / rated.length : null;
+  const base = (completed / events.length) * 100;
+  const ratingBonus = avgRating !== null ? (avgRating / 5) * 20 : 0;
+  return Math.min(100, Math.round(base + ratingBonus));
 }
 
-function PreviewRows({ rows }: { rows: Array<[string, string]> }) {
-  return (
-    <dl className="grid gap-2 text-sm">
-      {rows.map(([label, value]) => (
-        <div key={label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="min-w-0 break-words">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/* ================= Add skill ================= */
-
-function AddSkillDialog({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (id: string) => void }) {
-  const [text, setText] = useState("");
-  const [source, setSource] = useState("Pasted instructions");
-  const [parsed, setParsed] = useState<ParsedSkill | null>(null);
-  const [githubUrl, setGithubUrl] = useState("");
-  const file = useRef<HTMLInputElement>(null);
-  const archive = useRef<HTMLInputElement>(null);
-
-  const reset = () => {
-    setText("");
-    setParsed(null);
-    setGithubUrl("");
-    setSource("Pasted instructions");
-  };
-
-  const install = () => {
-    if (!parsed) return;
-    const id = newId("skill");
-    omni.add("skills", {
-      id,
-      name: parsed.name,
-      description: parsed.description,
-      version: parsed.version,
-      source,
-      author: parsed.author,
-      license: parsed.license,
-      installStatus: parsed.hasScripts ? "quarantined" : "enabled",
-      requiredTools: parsed.requiredTools,
-      permissions: parsed.hasScripts ? ["Run scripts (blocked until reviewed)"] : [],
-      dependencies: parsed.dependencies,
-      hasScripts: parsed.hasScripts,
-      scope: "global",
-      activation: "automatic",
-      assignedAgents: [],
-      assignedProjects: [],
-      securityReview: "not-reviewed",
-      testStatus: "untested",
-      body: parsed.body,
-      history: [],
-      origin: "session",
-      updatedAt: new Date().toISOString(),
-    });
-    toast(parsed.hasScripts ? "Skill added in quarantine" : "Skill added", { description: parsed.hasScripts ? "It references scripts. Review it before enabling. Scripts are never run automatically." : "It becomes active once an agent runtime exists." });
-    onAdded(id);
-    reset();
-    onClose();
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) { reset(); onClose(); } }}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <p className="eyebrow">{parsed ? "Step 2 of 2 · Review" : "Step 1 of 2 · Source"}</p>
-          <DialogTitle className="headline text-2xl">Add skill</DialogTitle>
-          <DialogDescription>{parsed ? "This is what will be installed and what it asks for." : "Paste or upload a SKILL.md. It is inspected here in your browser; nothing in it is run."}</DialogDescription>
-        </DialogHeader>
-
-        {parsed ? (
-          <div className="grid gap-4">
-            <PreviewRows
-              rows={[
-                ["Name", parsed.name],
-                ["Description", parsed.description || "None"],
-                ["Version", parsed.version],
-                ["Author", parsed.author],
-                ["License", parsed.license],
-                ["Source", source],
-                ["Required tools", parsed.requiredTools.join(", ") || "None"],
-                ["Dependencies", parsed.dependencies.join(", ") || "None"],
-                ["Permissions", parsed.hasScripts ? "Wants to run scripts" : "None requested"],
-                ["Security review", "Not reviewed"],
-              ]}
-            />
-            {parsed.warnings.length > 0 ? (
-              <ul className="grid gap-1.5 rounded-sm border border-warning/40 p-3 text-sm">
-                {parsed.warnings.map((warning) => (
-                  <li key={warning} className="flex gap-2"><ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {warning}</li>
-                ))}
-              </ul>
-            ) : null}
-            <details className="rounded-sm border border-line">
-              <summary className="cursor-pointer px-3 py-2 text-sm">Instructions</summary>
-              <pre className="max-h-56 overflow-auto border-t border-line p-3 font-mono text-xs whitespace-pre-wrap">{parsed.body || "(empty)"}</pre>
-            </details>
-            <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
-              <Button variant="ghost" onClick={() => setParsed(null)}>Back</Button>
-              <Button onClick={install}><Check /> {parsed.hasScripts ? "Add in quarantine" : "Approve and add"}</Button>
-            </div>
-          </div>
-        ) : (
-          <Tabs defaultValue="paste">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="paste">Paste</TabsTrigger>
-              <TabsTrigger value="file">File</TabsTrigger>
-              <TabsTrigger value="zip">ZIP</TabsTrigger>
-              <TabsTrigger value="github">GitHub</TabsTrigger>
-            </TabsList>
-            <TabsContent value="paste" className="mt-4 grid gap-3">
-              <label htmlFor="skill-text" className="sr-only">Skill instructions</label>
-              <Textarea id="skill-text" rows={10} value={text} onChange={(event) => setText(event.target.value)} className="font-mono text-xs" placeholder={"---\nname: brand-voice\ndescription: Keeps copy inside the brand voice.\n---\n\n# Brand voice\n\nShort sentences. No exclamation marks."} />
-              <Button className="justify-self-end" disabled={!text.trim()} onClick={() => { setSource("Pasted instructions"); setParsed(parseSkillMarkdown(text)); }}>Inspect</Button>
-            </TabsContent>
-            <TabsContent value="file" className="mt-4">
-              <input
-                ref={file}
-                type="file"
-                accept=".md,.markdown,.txt,text/markdown,text/plain"
-                className="sr-only"
-                tabIndex={-1}
-                aria-hidden
-                onChange={async (event) => {
-                  const picked = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!picked) return;
-                  setSource(`Uploaded file: ${picked.name}`);
-                  setParsed(parseSkillMarkdown(await picked.text()));
-                }}
-              />
-              <button type="button" onClick={() => file.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-md border border-dashed border-line-strong px-6 py-10 text-center hover:border-primary">
-                <FileUp className="size-6 text-muted-foreground" aria-hidden />
-                <span className="text-sm font-medium">Choose a SKILL.md file</span>
-                <span className="text-xs text-muted-foreground">Read in your browser. Nothing is uploaded.</span>
-              </button>
-            </TabsContent>
-            <TabsContent value="zip" className="mt-4">
-              <input
-                ref={archive}
-                type="file"
-                accept=".zip"
-                className="sr-only"
-                tabIndex={-1}
-                aria-hidden
-                onChange={async (event) => {
-                  const picked = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!picked) return;
-                  try {
-                    const found = await inspectSkillArchive(picked);
-                    if (!found.skillText) {
-                      toast("No skill found in this package", { description: found.hasPluginManifest ? "It looks like a plugin. Add it from the Plugins screen." : `It holds ${found.files.length} files but no SKILL.md.` });
-                      return;
-                    }
-                    const skill = parseSkillMarkdown(found.skillText);
-                    setSource(`ZIP package: ${picked.name} (${found.files.length} files)`);
-                    setParsed(found.scripts.length > 0 ? { ...skill, hasScripts: true, warnings: [...skill.warnings, `The package contains ${found.scripts.length} script file${found.scripts.length === 1 ? "" : "s"} (${found.scripts.slice(0, 3).join(", ")}${found.scripts.length > 3 ? ", …" : ""}). They were not run.`] } : skill);
-                  } catch (cause) {
-                    toast("Package not opened", { description: cause instanceof Error ? cause.message : "The package could not be read." });
-                  }
-                }}
-              />
-              <button type="button" onClick={() => archive.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-md border border-dashed border-line-strong px-6 py-10 text-center hover:border-primary">
-                <FileUp className="size-6 text-muted-foreground" aria-hidden />
-                <span className="text-sm font-medium">Choose a ZIP package</span>
-                <span className="text-xs text-muted-foreground">Opened in your browser to list its files and read SKILL.md. Nothing inside is run.</span>
-              </button>
-            </TabsContent>
-            <TabsContent value="github" className="mt-4 grid gap-3">
-              <Field label="Repository or folder URL" htmlFor="skill-github">
-                <Input id="skill-github" value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/owner/repo/tree/main/skills/name" className="font-mono text-sm" />
-              </Field>
-              <Button className="justify-self-end" disabled={!githubUrl.trim()} onClick={async () => {
-                const result = await fetchPublicSkill(githubUrl);
-                if (!result.ok) { toast("Skill not imported", { description: result.message, duration: 7000 }); return; }
-                setSource(result.source);
-                setParsed(parseSkillMarkdown(result.text));
-              }}>Find skill</Button>
-              <p className="text-xs text-muted-foreground">Works with public repositories: your browser reads the SKILL.md file directly. Private repositories need a GitHub connection.</p>
-            </TabsContent>
-          </Tabs>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/* ================= Skills library ================= */
-
-export function Skills({ section }: Props) {
+export function SkillStudio() {
   const skills = useCollection("skills");
-  const [adding, setAdding] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const selected = skills.find((skill) => skill.id === selectedId) ?? skills[0];
-  const shown = skills.filter((skill) => `${skill.name} ${skill.description}`.toLowerCase().includes(query.toLowerCase()));
+  const drafts = useCollection("skillDrafts");
+  const tools = useCollection("tools");
+  const skillUsage = useCollection("skillUsage");
+  const [selected, setSelected] = useState<Skill | SkillDraft | null>(skills[0] ?? drafts[0] ?? null);
+  const [tab, setTab] = useState<"overview" | "instructions" | "tools" | "permissions" | "versions" | "usage" | "settings">("overview");
+  const [editing, setEditing] = useState(false);
+  const [instructions, setInstructions] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const update = (patch: Partial<Skill>) => {
-    if (selected) omni.patch("skills", selected.id, { ...patch, updatedAt: new Date().toISOString() });
-  };
+  const selectedUsage = selected ? skillUsage.filter((u) => u.skillId === selected.id) : [];
+  const score = effectScore(selectedUsage);
 
-  const saveEdit = () => {
-    if (!selected || editing === null) return;
-    update({ body: editing, history: [...selected.history, { version: selected.version, body: selected.body, savedAt: new Date().toISOString() }] });
-    setEditing(null);
-    toast.success("Skill updated. The previous text is kept for rollback.");
-  };
-
-  const duplicate = () => {
-    if (!selected) return;
-    const id = newId("skill");
-    omni.add("skills", { ...selected, id, name: `${selected.name}-copy`, origin: "session", history: [], assignedAgents: [], assignedProjects: [], updatedAt: new Date().toISOString() });
-    setSelectedId(id);
-  };
-
-  return (
-    <>
-      <ScreenHeader section={section} actions={<Button onClick={() => setAdding(true)}><Plus /> Add skill</Button>} />
-      <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:p-8">
-        <Panel title="Library" eyebrow={`${skills.length} skills`} bodyClassName="p-0">
-          <div className="border-b border-line p-3">
-            <Input aria-label="Search skills" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search skills" className="h-8" />
-          </div>
-          {shown.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">{skills.length === 0 ? "No skills yet." : "No skill matches."}</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {shown.map((skill) => (
-                <li key={skill.id}>
-                  <button type="button" onClick={() => { setSelectedId(skill.id); setEditing(null); }} aria-current={selected?.id === skill.id} className={cn("block w-full px-4 py-3 text-left hover:bg-accent/50", selected?.id === skill.id && "bg-accent")}>
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-sm">{skill.name}</span>
-                      <OriginTag origin={skill.origin} />
-                    </span>
-                    <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">{skill.description}</span>
-                    <Tag className={cn("mt-2", INSTALL_TONE[skill.installStatus])}>{INSTALL_LABEL[skill.installStatus]}</Tag>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
-        {selected ? (
-          <div className="grid content-start gap-4">
-            <Panel
-              title={selected.name}
-              eyebrow={`Version ${selected.version} · ${selected.source}`}
-              action={
-                <>
-                  <Button size="icon-sm" variant="ghost" aria-label="Duplicate skill" onClick={duplicate}><Copy /></Button>
-                  <Button size="icon-sm" variant="ghost" aria-label="Export skill" onClick={() => downloadText("SKILL.md", skillFile(selected), "text/markdown")}><Download /></Button>
-                  <Button size="icon-sm" variant="ghost" aria-label="Uninstall skill" onClick={() => { omni.remove("skills", selected.id); setSelectedId(null); }}><Trash2 /></Button>
-                </>
-              }
-            >
-              <p className="text-sm text-muted-foreground">{selected.description || "No description."}</p>
-
-              {selected.installStatus === "quarantined" ? (
-                <div className="mt-4 rounded-sm border border-warning/40 p-3">
-                  <p className="flex items-center gap-2 text-sm font-medium"><ShieldAlert className="size-4 text-warning" aria-hidden /> In quarantine</p>
-                  <p className="mt-1 text-sm text-muted-foreground">This skill references executable scripts. Read its instructions below. Releasing it lets agents read the instructions; its scripts still need their own authorization and are never run automatically.</p>
-                  <Button size="sm" variant="outline" className="mt-3" onClick={() => update({ installStatus: "disabled", securityReview: "passed" })}>I reviewed it — release from quarantine</Button>
-                </div>
-              ) : (
-                <label className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
-                  <span>
-                    <span className="block font-medium">Enabled</span>
-                    <span className="block text-muted-foreground">Enabled skills load once an agent runtime exists.</span>
-                  </span>
-                  <Switch checked={selected.installStatus === "enabled"} onCheckedChange={(checked) => update({ installStatus: checked ? "enabled" : "disabled" })} aria-label="Enabled" />
-                </label>
-              )}
-
-              <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-                <Field label="Available to">
-                  <Select value={selected.scope} onValueChange={(value) => update({ scope: value as Skill["scope"] })}>
-                    <SelectTrigger aria-label="Available to"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="global">Everything (global)</SelectItem>
-                      <SelectItem value="project">Assigned projects only</SelectItem>
-                      <SelectItem value="agent">Assigned agents only</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field label="Activation">
-                  <Select value={selected.activation} onValueChange={(value) => update({ activation: value as Skill["activation"] })}>
-                    <SelectTrigger aria-label="Activation"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="automatic">Automatic when relevant</SelectItem>
-                      <SelectItem value="manual">Only when I choose it</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
-              </div>
-
-              <dl className="mt-4 grid gap-x-6 gap-y-2 border-t border-line pt-4 text-sm sm:grid-cols-2">
-                {[
-                  ["Author", selected.author],
-                  ["License", selected.license],
-                  ["Required tools", selected.requiredTools.join(", ") || "None"],
-                  ["Dependencies", selected.dependencies.join(", ") || "None"],
-                  ["Permissions", selected.permissions.join(", ") || "None"],
-                  ["Security review", selected.securityReview.replace("-", " ")],
-                  ["Test status", selected.testStatus],
-                  ["Updated", formatWhen(selected.updatedAt)],
-                ].map(([label, value]) => (
-                  <div key={label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="min-w-0 break-words capitalize first-letter:uppercase">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-                <Button size="sm" variant="outline" onClick={async () => explainUnavailable(await services.packages.activate(selected.id), "Skill not tested")}>Test skill</Button>
-              </div>
-            </Panel>
-
-            <Panel
-              title="Instructions"
-              bodyClassName="p-0"
-              action={
-                editing === null ? (
-                  <Button size="sm" variant="outline" onClick={() => setEditing(selected.body)}>Edit</Button>
-                ) : (
-                  <>
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-                    <Button size="sm" onClick={saveEdit}>Save</Button>
-                  </>
-                )
-              }
-            >
-              {editing === null ? (
-                <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">{selected.body || "(empty)"}</pre>
-              ) : (
-                <Textarea aria-label="Skill instructions" value={editing} onChange={(event) => setEditing(event.target.value)} className="min-h-72 rounded-none border-0 bg-transparent p-4 font-mono text-xs shadow-none focus-visible:ring-0" />
-              )}
-              {selected.history.length > 0 ? (
-                <div className="border-t border-line p-3">
-                  <p className="eyebrow mb-2 flex items-center gap-1.5"><History className="size-3" aria-hidden /> Earlier versions</p>
-                  <ul className="grid gap-1.5">
-                    {selected.history.map((entry, index) => (
-                      <li key={index} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="text-muted-foreground">Saved {formatWhen(entry.savedAt)} · {entry.body.length} characters</span>
-                        <Button size="xs" variant="outline" onClick={() => { update({ body: entry.body, history: selected.history.filter((_, position) => position !== index) }); toast.success("Rolled back"); }}>Roll back</Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </Panel>
-            <SessionNote />
-          </div>
-        ) : (
-          <div className="grid content-start gap-4">
-            <Panel>
-              <EmptyState icon={Zap} title="Add your first skill" body="A skill is a set of instructions the system can follow. Paste or upload a SKILL.md, review what it asks for, and approve it." action={<Button onClick={() => setAdding(true)}><Plus /> Add skill</Button>} />
-            </Panel>
-            <Panel title="Needed to go live"><RequirementList requires={section.requires} /></Panel>
-          </div>
-        )}
-      </div>
-      <AddSkillDialog open={adding} onClose={() => setAdding(false)} onAdded={setSelectedId} />
-    </>
-  );
-}
-
-/* ================= Plugins ================= */
-
-const CATEGORIES = ["Productivity", "Software development", "Research", "Design", "Creative production", "Video", "Social media", "Business", "Sales", "Marketing", "Finance", "Automation", "Infrastructure", "Knowledge", "Personal assistance", "Browser control", "Computer control"];
-
-export function Plugins({ section }: Props) {
-  const plugins = useCollection("plugins");
-  const [text, setText] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0] ?? "");
-  const [parsed, setParsed] = useState<ParsedPlugin | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState("all");
-  const file = useRef<HTMLInputElement>(null);
-  const shown = plugins.filter((plugin) => filter === "all" || plugin.category === filter);
-
-  const inspect = (source: string) => {
-    try {
-      setParsed(parsePluginManifest(source));
-      setError(null);
-    } catch (cause) {
-      setParsed(null);
-      setError(cause instanceof SyntaxError ? "This is not valid JSON. Paste the whole plugin.json." : cause instanceof Error ? cause.message : "The manifest could not be read.");
+  async function importFile(file: File) {
+    if (file.name.endsWith(".md")) {
+      const text = await file.text();
+      const parsed = parseSkillMarkdown(file.name, text);
+      setInstructions(parsed.instructions);
+      toast.success(`Parsed ${parsed.name} — review and save`);
+    } else if (file.name.endsWith(".zip")) {
+      const result = await inspectSkillPackage(file);
+      if (result.ok) {
+        setInstructions(result.instructions);
+        toast.success(`Inspected ${result.name} — ${result.toolCount} tools, ${result.resourceCount} resources`);
+      } else {
+        toast.error(result.message);
+      }
+    } else {
+      toast.error("Unsupported file type — use .md or .zip");
     }
-  };
+  }
 
-  const install = () => {
-    if (!parsed) return;
-    const plugin: Plugin = {
-      id: newId("plugin"),
-      name: parsed.name,
-      description: parsed.description,
-      category,
-      version: parsed.version,
-      source: "Manifest",
-      author: parsed.author,
-      license: parsed.license,
-      adds: parsed.adds,
-      permissions: parsed.hasScripts ? ["Run hooks or commands (blocked until reviewed)"] : [],
-      needsCredentials: parsed.needsCredentials,
-      hasScripts: parsed.hasScripts,
-      compatibility: parsed.adds.hooks > 0 ? "partial" : "unknown",
-      installStatus: parsed.hasScripts ? "quarantined" : "disabled",
-      origin: "session",
+  async function saveDraft() {
+    if (!selected || !("name" in selected)) return;
+    const draft: SkillDraft = {
+      id: `draft-${Date.now()}`,
+      name: selected.name,
+      description: "description" in selected ? selected.description : "",
+      instructions,
+      triggers: [],
+      requiredTools: [],
+      permissions: [],
+      inputSchema: {},
+      outputSchema: {},
+      version: "0.1.0",
+      status: "draft",
+      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      origin: "user-created",
+      verification: "unverified",
     };
-    omni.add("plugins", plugin);
-    setParsed(null);
-    setText("");
-    toast("Plugin added", { description: parsed.hasScripts ? "It is quarantined because it contains hooks or commands." : "It is disabled until you enable it." });
-  };
+    useOmniStore.getState().add("skillDrafts", draft);
+    toast.success("Draft saved");
+    setEditing(false);
+  }
 
   return (
-    <>
-      <ScreenHeader section={section} />
-      <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:p-8">
-        <div className="grid content-start gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow">Installed · {plugins.length}</p>
-            <Select value={filter} onValueChange={setFilter}>
-              <SelectTrigger className="h-8 w-52 text-xs" aria-label="Filter by category"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
-                {CATEGORIES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          {shown.length === 0 ? (
-            <Panel>
-              <EmptyState icon={Puzzle} title="No plugins installed" body="A plugin bundles skills, agents, commands and servers. Add one from its manifest and review exactly what it brings. No marketplace is connected yet, so there is nothing to browse." />
-            </Panel>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {shown.map((plugin) => (
-                <li key={plugin.id} className="flex flex-col rounded-md border border-line bg-surface p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display text-base leading-tight font-extrabold">{plugin.name}</p>
-                    <OriginTag origin={plugin.origin} />
-                  </div>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{plugin.description || "No description."}</p>
-                  <p className="mt-3 flex flex-wrap gap-1.5">
-                    <Tag>{plugin.category}</Tag>
-                    <Tag>v{plugin.version}</Tag>
-                    <Tag>{plugin.license}</Tag>
-                    <Tag className={INSTALL_TONE[plugin.installStatus]}>{INSTALL_LABEL[plugin.installStatus]}</Tag>
-                    <Tag>{plugin.compatibility === "compatible" ? "Compatible" : plugin.compatibility === "partial" ? "Partly compatible" : "Compatibility unknown"}</Tag>
-                  </p>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Adds {plugin.adds.skills} skills · {plugin.adds.agents} agents · {plugin.adds.commands} commands · {plugin.adds.mcpServers} servers · {plugin.adds.hooks} hooks
-                    {plugin.needsCredentials ? " · needs credentials" : ""}
-                  </p>
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
-                    {plugin.installStatus === "quarantined" || plugin.installStatus === "awaiting-approval" ? (
-                      <Button size="sm" variant="outline" onClick={() => omni.patch("plugins", plugin.id, { installStatus: "disabled" })}>Reviewed — release</Button>
-                    ) : (
-                      <label className="flex items-center gap-2 text-sm">
-                        <Switch checked={plugin.installStatus === "enabled"} onCheckedChange={(checked) => omni.patch("plugins", plugin.id, { installStatus: checked ? "enabled" : "disabled" })} aria-label={`Enable ${plugin.name}`} />
-                        Enabled
-                      </label>
-                    )}
-                    <Button size="icon-sm" variant="ghost" aria-label={`Remove ${plugin.name}`} onClick={() => omni.remove("plugins", plugin.id)}><Trash2 /></Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <Panel title="Skills" aside={<Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}><FileUp className="size-4" />Import</Button>}>
+        <input ref={fileRef} type="file" accept=".md,.zip" className="hidden" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+        <div className="flex flex-col gap-1">
+          {[...skills, ...drafts].map((s) => (
+            <button key={s.id} onClick={() => { setSelected(s); setTab("overview"); setEditing(false); }}
+              className={cn("rounded-md px-3 py-2 text-left text-sm", selected?.id === s.id ? "bg-accent text-accent-foreground" : "hover:bg-muted")}>
+              <div className="font-medium">{s.name}</div>
+              <div className="text-xs text-muted-foreground">{s.version} · {"status" in s ? s.status : "active"}</div>
+            </button>
+          ))}
+          {skills.length === 0 && drafts.length === 0 && <EmptyState title="No skills yet" description="Import a SKILL.md or .zip to get started." />}
         </div>
+      </Panel>
 
-        <div className="grid content-start gap-4">
-          <Panel title="Add a plugin" eyebrow=".claude-plugin/plugin.json">
-            {parsed ? (
-              <div className="grid gap-4">
-                <PreviewRows
-                  rows={[
-                    ["Name", parsed.name],
-                    ["Description", parsed.description || "None"],
-                    ["Version", parsed.version],
-                    ["Author", parsed.author],
-                    ["License", parsed.license],
-                    ["Adds", `${parsed.adds.skills} skills, ${parsed.adds.agents} agents, ${parsed.adds.commands} commands, ${parsed.adds.mcpServers} servers, ${parsed.adds.hooks} hooks`],
-                    ["Credentials", parsed.needsCredentials ? "Requires external credentials" : "None found"],
-                    ["Scripts", parsed.hasScripts ? "Contains hooks or commands" : "None found"],
-                  ]}
-                />
-                {parsed.adds.hooks > 0 ? <p className="text-sm text-muted-foreground">Hooks written for Anthropic's products are not assumed to work here. They stay off until a compatibility layer supports them.</p> : null}
-                <Field label="Category">
-                  <Select value={category} onValueChange={setCategory}>
-                    <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
-                    <SelectContent>{CATEGORIES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                  </Select>
-                </Field>
-                <div className="flex justify-between gap-2">
-                  <Button variant="ghost" onClick={() => setParsed(null)}>Back</Button>
-                  <Button onClick={install}><Check /> Approve and add</Button>
-                </div>
+      <div className="flex flex-col gap-4">
+        {selected ? (
+          <>
+            <Panel title={selected.name} aside={<div className="flex gap-2">
+              <Tag tone={"status" in selected && selected.status === "published" ? "live" : "unknown"}>{"status" in selected ? selected.status : "active"}</Tag>
+              <Tag tone="outline">v{selected.version}</Tag>
+            </div>}>
+              <p className="text-sm text-muted-foreground">{selected.description}</p>
+              <div className="mt-3 flex gap-2">
+                {(["overview", "instructions", "tools", "permissions", "versions", "usage", "settings"] as const).map((t) => (
+                  <Button key={t} size="sm" variant={tab === t ? "secondary" : "ghost"} onClick={() => setTab(t)}>{t}</Button>
+                ))}
               </div>
-            ) : (
-              <div className="grid gap-3">
-                <label htmlFor="plugin-text" className="sr-only">Plugin manifest JSON</label>
-                <Textarea id="plugin-text" rows={9} value={text} onChange={(event) => setText(event.target.value)} className="font-mono text-xs" placeholder={'{\n  "name": "git-workflow",\n  "version": "1.0.0",\n  "description": "Commands for branches and pull requests",\n  "commands": ["./commands/commit.md"]\n}'} />
-                {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-                <input
-                  ref={file}
-                  type="file"
-                  accept=".json,application/json"
-                  className="sr-only"
-                  tabIndex={-1}
-                  aria-hidden
-                  onChange={async (event) => {
-                    const picked = event.target.files?.[0];
-                    event.target.value = "";
-                    if (picked) inspect(await picked.text());
-                  }}
-                />
-                <div className="flex flex-wrap gap-2">
-                  <Button disabled={!text.trim()} onClick={() => inspect(text)}>Inspect</Button>
-                  <Button variant="outline" onClick={() => file.current?.click()}><FileUp /> Upload manifest</Button>
-                </div>
-                <p className="text-xs text-muted-foreground">GitHub, marketplace and ZIP installs need the package inspector. Imported content is treated as untrusted until reviewed.</p>
+            </Panel>
+
+            {tab === "overview" && (
+              <div className="grid gap-4 md:grid-cols-3">
+                <Panel title="Effectiveness">
+                  <div className="text-3xl font-semibold">{score !== null ? `${score}%` : "—"}</div>
+                  <div className="text-xs text-muted-foreground">{selectedUsage.length} recorded uses</div>
+                </Panel>
+                <Panel title="Origin">
+                  <OriginTag origin={selected.origin} />
+                  <div className="mt-2 text-xs text-muted-foreground">{selected.verification}</div>
+                </Panel>
+                <Panel title="Actions">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={() => { setEditing(true); setInstructions("instructions" in selected ? selected.instructions : ""); }}><Pencil className="size-4" />Edit</Button>
+                    <Button size="sm" variant="outline" onClick={async () => { const r = await services.skills.duplicate(selected.id); explainUnavailable(r, "Duplicate"); }}><Copy className="size-4" />Duplicate</Button>
+                    <Button size="sm" variant="outline" onClick={async () => { const r = await services.skills.archive(selected.id); explainUnavailable(r, "Archive"); }}><Archive className="size-4" />Archive</Button>
+                  </div>
+                </Panel>
               </div>
             )}
-          </Panel>
-          <Panel title="Needed to go live"><RequirementList requires={section.requires} compact /></Panel>
-        </div>
+
+            {tab === "instructions" && (
+              <Panel title="Instructions" aside={<Button size="sm" onClick={saveDraft}>Save draft</Button>}>
+                <Textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={12} placeholder="Write or paste SKILL.md instructions…" />
+              </Panel>
+            )}
+
+            {tab === "tools" && (
+              <Panel title="Required tools">
+                <div className="flex flex-wrap gap-2">
+                  {tools.map((t) => (
+                    <Tag key={t.id} tone={selected.requiredTools.includes(t.id) ? "live" : "outline"}>{t.name}</Tag>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {tab === "permissions" && (
+              <Panel title="Permissions">
+                <div className="flex flex-col gap-2">
+                  {selected.permissions.map((p, i) => (
+                    <div key={i} className="flex items-center gap-2 text-sm">
+                      <ShieldAlert className="size-4 text-muted-foreground" />
+                      <span>{p}</span>
+                    </div>
+                  ))}
+                  {selected.permissions.length === 0 && <EmptyState title="No permissions declared" description="This skill declares no special permissions." />}
+                </div>
+              </Panel>
+            )}
+
+            {tab === "versions" && (
+              <Panel title="Version history">
+                <EmptyState title="No version history" description="Version tracking requires the skill runtime backend." />
+              </Panel>
+            )}
+
+            {tab === "usage" && (
+              <Panel title="Usage history">
+                {selectedUsage.length === 0 ? (
+                  <EmptyState title="No usage recorded" description="Usage is recorded when missions run with this skill." />
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {selectedUsage.slice(0, 20).map((u) => (
+                      <div key={u.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                        <div>
+                          <div className="font-medium">{u.intent}</div>
+                          <div className="text-xs text-muted-foreground">{formatWhen(u.at)}</div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Tag tone={u.outcome === "completed" ? "live" : u.outcome === "failed" ? "attention" : "unknown"}>{u.outcome}</Tag>
+                          {u.ownerRating && <span className="text-xs">★ {u.ownerRating}</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Panel>
+            )}
+
+            {tab === "settings" && (
+              <Panel title="Settings">
+                <div className="flex flex-col gap-4">
+                  <Field label="Name"><Input defaultValue={selected.name} /></Field>
+                  <Field label="Description"><Textarea defaultValue={selected.description} rows={3} /></Field>
+                  <Field label="Version"><Input defaultValue={selected.version} /></Field>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={saveDraft}>Save</Button>
+                    <Button size="sm" variant="outline" onClick={() => setEditing(false)}>Cancel</Button>
+                  </div>
+                </div>
+              </Panel>
+            )}
+          </>
+        ) : (
+          <EmptyState title="Select a skill" description="Choose a skill from the list or import a new one." />
+        )}
       </div>
-    </>
+    </div>
   );
 }
+
+export function SkillLibrary() {
+  const skills = useCollection("skills");
+  const drafts = useCollection("skillDrafts");
+  const skillUsage = useCollection("skillUsage");
+  const [filter, setFilter] = useState<"all" | "active" | "draft" | "archived">("all");
+  const [search, setSearch] = useState("");
+
+  const all = [...skills, ...drafts];
+  const filtered = all.filter((s) => {
+    const status = "status" in s ? s.status : "active";
+    if (filter === "active" && status !== "active" && status !== "published") return false;
+    if (filter === "draft" && status !== "draft") return false;
+    if (filter === "archived" && status !== "archived") return false;
+    if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.description.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input placeholder="Search skills…" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+        {(["all", "active", "draft", "archived"] as const).map((f) => (
+          <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => setFilter(f)}>{f}</Button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((s) => {
+          const usage = skillUsage.filter((u) => u.skillId === s.id);
+          const score = effectScore(usage);
+          return (
+            <Panel key={s.id} title={s.name} aside={<Tag tone={"status" in s && s.status === "published" ? "live" : "unknown"}>{"status" in s ? s.status : "active"}</Tag>}>
+              <p className="text-sm text-muted-foreground line-clamp-2">{s.description}</p>
+              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                <span>v{s.version}</span>
+                <span>{usage.length} uses{s.score !== null ? ` · ${score}%` : ""}</span>
+              </div>
+            </Panel>
+          );
+        })}
+      </div>
+      {filtered.length === 0 && <EmptyState title="No skills found" description="Try a different filter or import a skill." />}
+    </div>
+  );
+}
+
+export function SkillMarketplace() {
+  const catalog = useCollection("catalog");
+  const [filter, setFilter] = useState<"all" | "skill" | "plugin" | "template" | "pack">("all");
+  const [search, setSearch] = useState("");
+
+  const filtered = catalog.filter((c) => {
+    if (filter !== "all" && c.kind !== filter) return false;
+    if (search && !c.name.toLowerCase().includes(search.toLowerCase()) && !c.description.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input placeholder="Search marketplace…" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+        {(["all", "skill", "plugin", "template", "pack"] as const).map((f) => (
+          <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => setFilter(f)}>{f}</Button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((c) => (
+          <Panel key={c.id} title={c.name} aside={<Tag tone={COMPAT_TONE[c.compatibility]}>{COMPAT_LABEL[c.compatibility]}</Tag>}>
+            <p className="text-sm text-muted-foreground line-clamp-2">{c.description}</p>
+            <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+              <span>{KIND_LABEL[c.kind]} · v{c.version}</span>
+              <span>{c.author}</span>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <Button size="sm" variant="outline" onClick={async () => {
+                const r = await services.marketplace.install(c.id);
+                explainUnavailable(r, "Install");
+              }}><Download className="size-4" />Install</Button>
+              <Button size="sm" variant="ghost" onClick={async () => {
+                const r = await services.marketplace.preview(c.id);
+                explainUnavailable(r, "Preview");
+              }}>Preview</Button>
+            </div>
+          </Panel>
+        ))}
+      </div>
+      {filtered.length === 0 && <EmptyState title="No packages found" description="The marketplace catalog is empty or your filter excluded everything." />}
+    </div>
+  );
+}
+
+export function SkillPerformance() {
+  const skills = useCollection("skills");
+  const skillUsage = useCollection("skillUsage");
+
+  const rows = skills.map((s) => {
+    const usage = skillUsage.filter((u) => u.skillId === s.id);
+    const score = effectScore(usage);
+    const completed = usage.filter((u) => u.outcome === "completed").length;
+    const failed = usage.filter((u) => u.outcome === "failed").length;
+    return { skill: s, usage: usage.length, score, completed, failed };
+  }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+
+  return (
+    <Panel title="Skill performance" aside={<span className="text-xs text-muted-foreground">{rows.length} skills</span>}>
+      <div className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <div key={r.skill.id} className="flex items-center justify-between rounded-md border px-3 py-2">
+            <div>
+              <div className="text-sm font-medium">{r.skill.name}</div>
+              <div className="text-xs text-muted-foreground">{r.usage} uses · {r.completed} completed · {r.failed} failed</div>
+            </div>
+            <div className="text-sm font-semibold">{r.score !== null ? `${r.score}%` : "—"}</div>
+          </div>
+        ))}
+        {rows.length === 0 && <EmptyState title="No performance data" description="Run missions with skills to collect performance metrics." />}
+      </div>
+    </Panel>
+  );
+}
+
+export function SkillPermissions() {
+  const skills = useCollection("skills");
+  const [selected, setSelected] = useState<Skill | null>(skills[0] ?? null);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <Panel title="Skills">
+        <div className="flex flex-col gap-1">
+          {skills.map((s) => (
+            <button key={s.id} onClick={() => setSelected(s)} className={cn("rounded-md px-3 py-2 text-left text-sm", selected?.id === s.id ? "bg-accent" : "hover:bg-muted")}>
+              {s.name}
+            </button>
+          ))}
+        </div>
+      </Panel>
+      <Panel title={selected ? `${selected.name} permissions` : "Select a skill"}>
+        {selected ? (
+          <div className="flex flex-col gap-2">
+            {selected.permissions.map((p, i) => (
+              <div key={i} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+                <ShieldAlert className="size-4 text-muted-foreground" />
+                {p}
+              </div>
+            ))}
+            {selected.permissions.length === 0 && <EmptyState title="No permissions" description="This skill declares no special permissions." />}
+          </div>
+        ) : (
+          <EmptyState title="Select a skill" description="Choose a skill to view its permissions." />
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+export function PluginStudio() {
+  const plugins = useCollection("plugins");
+  const drafts = useCollection("pluginDrafts");
+  const [selected, setSelected] = useState<(typeof plugins)[0] | (typeof drafts)[0] | null>(plugins[0] ?? drafts[0] ?? null);
+  const [tab, setTab] = useState<"overview" | "components" | "permissions" | "versions" | "dependencies" | "settings">("overview");
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <Panel title="Plugins" aside={<Button size="sm" variant="outline"><Plus className="size-4" />New</Button>}>
+        <div className="flex flex-col gap-1">
+          {[...plugins, ...drafts].map((p) => (
+            <button key={p.id} onClick={() => setSelected(p)} className={cn("rounded-md px-3 py-2 text-left text-sm", selected?.id === p.id ? "bg-accent" : "hover:bg-muted")}>
+              <div className="font-medium">{p.name}</div>
+              <div className="text-xs text-muted-foreground">v{p.version}</div>
+            </button>
+          ))}
+          {plugins.length === 0 && drafts.length === 0 && <EmptyState title="No plugins yet" description="Create or import a plugin to get started." />}
+        </div>
+      </Panel>
+
+      <div className="flex flex-col gap-4">
+        {selected ? (
+          <>
+            <Panel title={selected.name} aside={<Tag tone="outline">v{selected.version}</Tag>}>
+              <p className="text-sm text-muted-foreground">{selected.description}</p>
+              <div className="mt-3 flex gap-2">
+                {(["overview", "components", "permissions", "versions", "dependencies", "settings"] as const).map((t) => (
+                  <Button key={t} size="sm" variant={tab === t ? "secondary" : "ghost"} onClick={() => setTab(t)}>{t}</Button>
+                ))}
+              </div>
+            </Panel>
+
+            {tab === "overview" && (
+              <div className="grid gap-4 md:grid-cols-3">
+                <Panel title="Components">
+                  <div className="text-3xl font-semibold">{selected.components?.length ?? 0}</div>
+                  <div className="text-xs text-muted-foreground">skills, tools, UI</div>
+                </Panel>
+                <Panel title="Status">
+                  <Tag tone={selected.status === "active" ? "live" : "unknown"}>{selected.status}</Tag>
+                </Panel>
+                <Panel title="Actions">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={async () => { const r = await services.plugins.duplicate(selected.id); explainUnavailable(r, "Duplicate"); }}><Copy className="size-4" />Duplicate</Button>
+                    <Button size="sm" variant="outline" onClick={async () => { const r = await services.plugins.archive(selected.id); explainUnavailable(r, "Archive"); }}><Archive className="size-4" />Archive</Button>
+                  </div>
+                </Panel>
+              </div>
+            )}
+
+            {tab === "components" && (
+              <Panel title="Plugin components">
+                <EmptyState title="No components" description="Plugin components are defined in the plugin manifest." />
+              </Panel>
+            )}
+
+            {tab === "permissions" && (
+              <Panel title="Permissions">
+                <div className="flex flex-col gap-2">
+                  {selected.permissions.map((p, i) => (
+                    <div key={i} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+                      <ShieldAlert className="size-4 text-muted-foreground" />
+                      {p}
+                    </div>
+                  ))}
+                  {selected.permissions.length === 0 && <EmptyState title="No permissions" description="This plugin declares no special permissions." />}
+                </div>
+              </Panel>
+            )}
+
+            {tab === "versions" && (
+              <Panel title="Version history">
+                <EmptyState title="No version history" description="Version tracking requires the plugin runtime backend." />
+              </Panel>
+            )}
+
+            {tab === "dependencies" && (
+              <Panel title="Dependencies">
+                <EmptyState title="No dependencies" description="Plugin dependencies are declared in the manifest." />
+              </Panel>
+            )}
+
+            {tab === "settings" && (
+              <Panel title="Settings">
+                <div className="flex flex-col gap-4">
+                  <Field label="Name"><Input defaultValue={selected.name} /></Field>
+                  <Field label="Description"><Textarea defaultValue={selected.description} rows={3} /></Field>
+                  <Field label="Version"><Input defaultValue={selected.version} /></Field>
+                  <div className="flex gap-2">
+                    <Button size="sm">Save</Button>
+                    <Button size="sm" variant="outline">Cancel</Button>
+                  </div>
+                </div>
+              </Panel>
+            )}
+          </>
+        ) : (
+          <EmptyState title="Select a plugin" description="Choose a plugin from the list." />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function PluginMarketplace() {
+  const catalog = useCollection("catalog");
+  const plugins = catalog.filter((c) => c.kind === "plugin");
+  const [search, setSearch] = useState("");
+
+  const filtered = plugins.filter((c) => {
+    if (search && !c.name.toLowerCase().includes(search.toLowerCase()) && !c.description.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input placeholder="Search plugins…" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((c) => (
+          <Panel key={c.id} title={c.name} aside={<Tag tone={COMPAT_TONE[c.compatibility]}>{COMPAT_LABEL[c.compatibility]}</Tag>}>
+            <p className="text-sm text-muted-foreground line-clamp-2">{c.description}</p>
+            <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+              <span>Plugin · v{c.version}</span>
+              <span>{c.author}</span>
+            </div>
+            {c.adds && (
+              <div className="mt-2 text-xs text-muted-foreground">
+                {c.adds.skills} skills · {c.adds.tools} tools · {c.adds.ui} UI
+              </div>
+            )}
+            <div className="mt-3 flex gap-2">
+              <Button size="sm" variant="outline" onClick={async () => {
+                const r = await services.marketplace.install(c.id);
+                explainUnavailable(r, "Install");
+              }}><Download className="size-4" />Install</Button>
+              <Button size="sm" variant="ghost" onClick={async () => {
+                const r = await services.marketplace.preview(c.id);
+                explainUnavailable(r, "Preview");
+              }}>Preview</Button>
+            </div>
+          </Panel>
+        ))}
+      </div>
+      {filtered.length === 0 && <EmptyState title="No plugins found" description="The plugin marketplace is empty." />}
+    </div>
+  );
+}
+
+export function PluginDependencies() {
+  const plugins = useCollection("plugins");
+  const [selected, setSelected] = useState<(typeof plugins)[0] | null>(plugins[0] ?? null);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <Panel title="Plugins">
+        <div className="flex flex-col gap-1">
+          {plugins.map((p) => (
+            <button key={p.id} onClick={() => setSelected(p)} className={cn("rounded-md px-3 py-2 text-left text-sm", selected?.id === p.id ? "bg-accent" : "hover:bg-muted")}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </Panel>
+      <Panel title={selected ? `${selected.name} dependencies` : "Select a plugin"}>
+        {selected ? (
+          <EmptyState title="No dependencies" description="Plugin dependencies are declared in the manifest and resolved at install time." />
+        ) : (
+          <EmptyState title="Select a plugin" description="Choose a plugin to view its dependencies." />
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+// Re-export for index.tsx CUSTOM_SCREENS
+export { SkillStudio as Skills, SkillLibrary as SkillLibraryScreen, SkillMarketplace as SkillMarketplaceScreen, SkillPerformance as SkillPerformanceScreen, SkillPermissions as SkillPermissionsScreen, PluginStudio as Plugins, PluginMarketplace as PluginMarketplaceScreen, PluginDependencies as PluginDependenciesScreen };

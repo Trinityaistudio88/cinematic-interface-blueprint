@@ -43,6 +43,26 @@ Evidence for each row: the route renders (browser tour, docs/TEST_MATRIX.md) and
 | DEV-009 | Environments | `/developer/environments` | Backend required | Encrypted credential vault, Hosting connection | remote |
 | DEV-010 | Project instructions | `/developer/instructions` | UI ready | Persistent storage | editor |
 | DEV-011 | Development missions | `/developer/history` | Backend required | Execution workers, GitHub connection | remote |
+| DEV-012 | Developer overview | `/developer/overview` | Backend required | GitHub connection, Execution workers | custom: developer-overview |
+| DEV-013 | Coding studio | `/developer/coding` | Backend required | Execution workers, GitHub connection | custom: coding-studio |
+| DEV-014 | Development missions | `/developer/missions` | Backend required | Execution workers, AI model provider | custom: development-missions |
+| DEV-015 | Code review | `/developer/review` | Backend required | Execution workers, AI model provider | custom: code-review |
+| DEV-016 | Testing lab | `/developer/testing` | Backend required | Execution workers | custom: testing-lab |
+| DEV-017 | Bug intelligence | `/developer/bugs` | Backend required | AI model provider, Persistent storage | custom: bug-intelligence |
+| DEV-018 | Deployments | `/developer/deploy` | Connection not configured | Hosting connection, GitHub connection | custom: deployments |
+| DEV-019 | Developer environments | `/developer/envs` | Backend required | Encrypted credential vault, Execution workers | custom: developer-environments |
+| DEV-020 | Software factory | `/developer/factory` | Backend required | Execution workers, AI model provider | custom: software-factory |
+| DEV-021 | Architecture explorer | `/developer/architecture` | Backend required | Execution workers, Persistent storage | custom: architecture-explorer |
+| DEV-022 | Terminal sessions | `/developer/terminals` | Backend required | Execution workers | custom: terminal-sessions |
+| DEV-023 | Execution environments | `/developer/exec-envs` | Backend required | Execution workers, Encrypted credential vault | custom: execution-environments |
+| DEV-024 | Recovery center | `/developer/recovery` | Backend required | Execution workers, Persistent storage | custom: recovery-center |
+| DEV-025 | Commercial readiness | `/developer/readiness` | Backend required | AI model provider, Execution workers | custom: commercial-readiness |
+| DEV-026 | Development activity | `/developer/activity` | Backend required | Execution workers, Persistent storage | custom: development-activity |
+| DEV-027 | Development memory | `/developer/memory` | Backend required | AI model provider, Persistent storage | custom: development-memory |
+| DEV-028 | Dependencies | `/developer/deps` | Connection not configured | GitHub connection | custom: dependencies |
+| DEV-029 | Developer documentation | `/developer/docs` | Backend required | AI model provider, Persistent storage | custom: developer-documentation |
+| DEV-030 | Infrastructure connections | `/developer/infra` | Connection not configured | Hosting connection, Execution workers | custom: infrastructure-connections |
+| DEV-031 | Developer settings | `/developer/settings` | UI ready | Nothing | custom: developer-settings |
 
 ## Omni Studio
 
