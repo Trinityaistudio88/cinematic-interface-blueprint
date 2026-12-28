@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { OmniProvider, useOmniStore } from "./omni-store";
+import { useOmniStore } from "./omni-store";
+import { DEMO_COLLECTIONS } from "./demo-collections";
 
 /**
  * Loads demo data on first mount. Demo data is illustrative: every entry is tagged
