@@ -319,3 +319,277 @@ export interface BoardCard {
   title: string;
   note: string;
 }
+
+/* ---------- Developer domain (Prompt 05) ---------- */
+
+export type RepoVisibility = "public" | "private" | "internal";
+export type RepoOnboardingStatus = "not-started" | "scanning" | "partial" | "complete" | "failed";
+export type DevMissionStatus = "draft" | "planned" | "awaiting-approval" | "queued" | "preparing" | "implementing" | "testing" | "reviewing" | "correcting" | "previewing" | "delivering" | "verifying" | "completed" | "completed-with-limitations" | "failed" | "cancelled";
+export type DevMissionStage = "understand" | "plan" | "prepare" | "implement" | "test" | "review" | "correct" | "preview" | "approve" | "deliver" | "verify" | "learn";
+export type ReviewSeverity = "critical" | "high" | "medium" | "low" | "info";
+export type ReviewCategory = "correctness" | "security" | "performance" | "maintainability" | "reliability" | "accessibility" | "type-safety" | "error-handling" | "data-integrity" | "authorization" | "integration" | "architecture" | "regression-risk";
+export type ReviewDecision = "approved" | "changes-requested" | "blocked" | "pending";
+export type DeploymentProvider = "vercel" | "netlify" | "cloudflare-pages" | "render" | "fly-io" | "railway" | "digitalocean" | "aws" | "gcp" | "azure" | "self-hosted" | "unknown";
+export type DeploymentStatus = "pending" | "building" | "deploying" | "success" | "failed" | "rolled-back" | "cancelled";
+export type EnvironmentKind = "development" | "staging" | "production" | "preview" | "test";
+export type ExecutionEnvironmentKind = "local" | "docker" | "cloud" | "container" | "vps" | "serverless";
+export type ExecutionEnvironmentStatus = "pending" | "provisioning" | "online" | "offline" | "error" | "stopped";
+export type WorkspaceStatus = "active" | "idle" | "paused" | "archived" | "deleted";
+export type TerminalStatus = "idle" | "running" | "blocked" | "completed" | "failed" | "timed-out";
+export type TestStatus = "pending" | "running" | "passed" | "failed" | "skipped";
+export type BuildStatus = "pending" | "running" | "success" | "failed" | "cancelled";
+export type PreviewStatus = "pending" | "building" | "ready" | "expired" | "failed";
+export type IssueStatus = "open" | "in-progress" | "resolved" | "closed" | "duplicate";
+export type IssueSeverity = "critical" | "high" | "medium" | "low" | "info";
+export type PullRequestStatus = "draft" | "open" | "merged" | "closed" | "conflicts";
+export type SecuritySeverity = "critical" | "high" | "medium" | "low" | "info";
+export type SecurityCategory = "vulnerability" | "secret" | "misconfiguration" | "dependency" | "code-quality" | "compliance";
+export type RecoveryKind = "rollback" | "restore" | "snapshot" | "backup" | "migration" | "cleanup";
+export type RecoveryStatus = "available" | "in-progress" | "completed" | "failed";
+export type EvidenceKind = "log" | "metric" | "artifact" | "screenshot" | "test-result" | "build-output" | "deployment-log" | "security-scan" | "performance-report";
+export type EvidenceStatus = "collecting" | "ready" | "failed" | "expired";
+export type ArchitectureNodeKind = "service" | "database" | "queue" | "cache" | "storage" | "external" | "component" | "module";
+export type ArchitectureEdgeKind = "depends-on" | "calls" | "reads" | "writes" | "publishes" | "subscribes" | "authenticates" | "contains";
+export type CommercialReadinessStatus = "not-started" | "in-progress" | "ready" | "blocked";
+export type DevelopmentActivityKind = "mission" | "commit" | "deployment" | "test" | "review" | "security" | "recovery" | "architecture" | "dependency" | "documentation";
+export type DevelopmentMemoryKind = "decision" | "pattern" | "fact" | "preference" | "constraint" | "lesson";
+export type DependencyStatus = "current" | "outdated" | "deprecated" | "vulnerable" | "unknown";
+export type DocumentationKind = "readme" | "api" | "architecture" | "guide" | "reference" | "changelog";
+export type InfrastructureType = "server" | "database" | "storage" | "queue" | "cache" | "cdn" | "dns" | "monitoring" | "logging" | "backup";
+export type InfrastructureStatus = "healthy" | "degraded" | "down" | "unknown";
+
+export interface Repository {
+  id: string;
+  name: string;
+  fullName: string;
+  description: string;
+  visibility: RepoVisibility;
+  defaultBranch: string;
+  language: string;
+  topics: string[];
+  url: string;
+  cloneUrl: string;
+  size: number;
+  isPrivate: boolean;
+  isFork: boolean;
+  isArchived: boolean;
+  status: "connected" | "disconnected" | "error";
+  lastPushedAt: string | null;
+  onboardingStatus: RepoOnboardingStatus;
+  onboardingCompletedAt: string | null;
+  projectId: string | null;
+  origin: Origin;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Branch {
+  id: string;
+  repositoryId: string;
+  name: string;
+  isDefault: boolean;
+  isProtected: boolean;
+  aheadBy: number;
+  behindBy: number;
+  lastCommitSha: string | null;
+  lastCommitMessage: string | null;
+  lastCommitAt: string | null;
+  origin: Origin;
+}
+
+export interface PullRequest {
+  id: string;
+  repositoryId: string;
+  number: number;
+  title: string;
+  description: string;
+  status: PullRequestStatus;
+  author: string;
+  baseBranch: string;
+  headBranch: string;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  reviewDecision: ReviewDecision | null;
+  mergeable: boolean;
+  draft: boolean;
+  createdAt: string;
+  updatedAt: string;
+  mergedAt: string | null;
+  closedAt: string | null;
+  origin: Origin;
+}
+
+export interface ReviewFinding {
+  id: string;
+  pullRequestId: string;
+  filePath: string;
+  lineStart: number | null;
+  lineEnd: number | null;
+  severity: ReviewSeverity;
+  category: ReviewCategory;
+  title: string;
+  description: string;
+  suggestion: string | null;
+  status: "open" | "resolved" | "wontfix" | "false-positive";
+  origin: Origin;
+  createdAt: string;
+}
+
+export interface Issue {
+  id: string;
+  repositoryId: string;
+  number: number;
+  title: string;
+  description: string;
+  status: IssueStatus;
+  severity: IssueSeverity;
+  labels: string[];
+  assignee: string | null;
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string | null;
+  origin: Origin;
+}
+
+export interface DevMission {
+  id: string;
+  title: string;
+  description: string;
+  repositoryId: string;
+  status: DevMissionStatus;
+  currentStage: DevMissionStage | null;
+  stageHistory: { stage: DevMissionStage; enteredAt: string; completedAt: string | null }[];
+  acceptanceCriteria: { id: string; description: string; status: "pending" | "passed" | "failed" | "waived" }[];
+  budgetLimitUsd: number | null;
+  budgetUsedUsd: number;
+  agentId: string | null;
+  pullRequestId: string | null;
+  previewId: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  failedAt: string | null;
+  cancelledAt: string | null;
+  failureReason: string | null;
+  origin: Origin;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DevMissionEvent {
+  id: string;
+  missionId: string;
+  stage: DevMissionStage | null;
+  kind: "stage-entered" | "stage-completed" | "stage-failed" | "criterion-passed" | "criterion-failed" | "budget-warning" | "budget-exceeded" | "approval-requested" | "approval-granted" | "approval-denied" | "retry" | "cancelled" | "completed" | "failed";
+  message: string;
+  metadata: Record<string, unknown>;
+  origin: Origin;
+  createdAt: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  repositoryId: string;
+  branch: string;
+  status: WorkspaceStatus;
+  environment: EnvironmentKind;
+  createdAt: string;
+  updatedAt: string;
+  lastActivityAt: string | null;
+  origin: Origin;
+}
+
+export interface TerminalSession {
+  id: string;
+  workspaceId: string;
+  name: string;
+  command: string | null;
+  status: TerminalStatus;
+  startedAt: string | null;
+  endedAt: string | null;
+  exitCode: number | null;
+  output: string;
+  error: string | null;
+  origin: Origin;
+}
+
+export interface TestResult {
+  id: string;
+  workspaceId: string;
+  suite: string;
+  name: string;
+  status: TestStatus;
+  duration: number;
+  output: string;
+  error: string | null;
+  stackTrace: string | null;
+  origin: Origin;
+  createdAt: string;
+}
+
+export interface BuildResult {
+  id: string;
+  workspaceId: string;
+  commitSha: string;
+  status: BuildStatus;
+  duration: number;
+  log: string;
+  artifacts: string[];
+  error: string | null;
+  origin: Origin;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface Preview {
+  id: string;
+  workspaceId: string;
+  url: string;
+  status: PreviewStatus;
+  device: "desktop" | "tablet" | "mobile";
+  expiresAt: string | null;
+  createdAt: string;
+  origin: Origin;
+}
+
+export interface Deployment {
+  id: string;
+  repositoryId: string;
+  environment: EnvironmentKind;
+  provider: DeploymentProvider;
+  status: DeploymentStatus;
+  commitSha: string;
+  branch: string;
+  url: string | null;
+  previousDeploymentId: string | null;
+  rollbackOf: string | null;
+  deployedBy: string;
+  duration: number | null;
+  logs: string;
+  error: string | null;
+  origin: Origin;
+  createdAt: string;
+  deployedAt: string | null;
+}
+
+export interface EnvVariable {
+  id: string;
+  name: string;
+  environment: EnvironmentKind;
+  kind: "secret" | "config" | "url" | "credential-ref";
+  status: "configured" | "missing" | "invalid" | "expired" | "unverified" | "rotated";
+  lastVerifiedAt: string | null;
+  projectId: string | null;
+  origin: Origin;
+}
+
+export interface Commit {
+  sha: string;
+  message: string;
+  author: string;
+  date: string;
+  filesChanged: number;
+  additions: number;
+  deletions: number;
+}
