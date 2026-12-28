@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798444595558,
+      "tag": "0000_omni_g1_secure_persistence",
+      "breakpoints": true
+    }
+  ]
 }

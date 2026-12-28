@@ -20,7 +20,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      omni_g1: { Args: { operation: string; payload: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
