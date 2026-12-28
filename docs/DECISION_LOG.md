@@ -17,3 +17,22 @@
 - Connection form reduced to one step; verification moved to a detail panel.
 - Provider addresses are prefilled only where well known; otherwise the owner enters them.
 - ZIP and public GitHub skill import run in the browser (read-only, nothing executed) instead of waiting for the server inspector.
+
+## 2026-12-27 — Prompt 04 (skill/plugin OS)
+
+- Catalog collection merges session + demo entries unconditionally so the marketplace is browsable without demo mode; other collections remain demo-gated.
+- Agent capability bindings are separate records (`agentBindings`) rather than fields on `Agent`, matching the contract shape and allowing multiple bindings per agent in future.
+- Skill effectiveness is computed client-side from `SkillUsageEvent` outcomes and owner ratings; no server scoring yet.
+- Marketplace install creates a `Skill` or `Plugin` record with `marketplaceId`, `pinnedVersion`, `format`, `expandedTiers`, `agentLoadable`, `effectiveness`, `useCount`, `lastUsedAt` populated honestly (null/0 until runtime data exists).
+- All new API surface (`searchCatalog`, `installFromCatalog`, `recordSkillUsage`, `computeSkillEffectiveness`, `agentRuntime.*`) returns typed `pending` results naming the missing backend requirement.
+- `marketplace` added to `REQUIREMENTS` so screens can reference it in "Needed to go live" panels.
+
+## 2026-12-27 — Prompt 05 (Omni Developer)
+
+- 21 new developer screens appended to the existing 11-section DEVELOPER registry; IDs remain positional and append-only.
+- New `developer-extended.tsx` module holds all Prompt 05 custom screens; existing `developer.tsx` Workbench remains the `index` screen.
+- 19 new store collections added for repositories, devMissions, pullRequests, issues, bugs, deployments, executionEnvironments, terminalSessions, testResults, buildResults, archComponents, archEdges, developmentEvents, jobs, envVariables, codeChanges, reviewFindings, commits.
+- `Commit` type uses `sha` as natural key; excluded from `IdentifiableCollectionKey` since it has no `id` field.
+- 18 new service groups added to `OmniServices` covering repositories, files, branches, commits, diffs, pullRequests, issues, devMissions, workspaces, terminals, tests, builds, previews, deployments, security, recovery, evidence — all return typed `pending` results.
+- 8 new requirement IDs added: `dev-runtime`, `git-provider`, `terminal-session`, `preview-hosting`, `ci-pipeline`, `database-dev`, `deployment-target`.
+- Demo data extended with 18 new collection arrays containing realistic synthetic records for all developer domain entities.

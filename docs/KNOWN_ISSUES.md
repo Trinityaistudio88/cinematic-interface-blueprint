@@ -7,6 +7,17 @@
 - Many list screens (repositories, pull requests, deployments, audit log and similar) show table structure and requirements only.
 - Voice dictation depends on the browser's speech recognition and was not checked with a real microphone.
 - Automatic skill selection, conflict resolution and effectiveness tracking have no interface beyond the per-skill activation setting.
+- Skill effectiveness is computed client-side from demo `SkillUsageEvent` records only; no real usage telemetry exists until the agent runtime records events.
+- Marketplace catalog entries are demo data; there is no real marketplace index, install verification, or update feed.
+- Agent capability bindings are drafts; the agent runtime does not enforce them.
+- Progressive disclosure tiers (`expandedTiers`) are stored but not yet used to lazy-load skill content in the UI.
+- GitHub extension import beyond public SKILL.md files is not implemented.
+- Executable skill sandboxing is not implemented; `hasScripts` still only triggers quarantine.
+- Developer environment: all 21 new screens are UI-only. Repository import, file operations, branch management, PR/issue sync, mission execution, terminal sessions, test/build runs, preview hosting, deployments, security scans, recovery execution, evidence collection, and infrastructure connections all require backend services that do not exist yet.
+- `Commit` type lacks `id` field; commits are stored by SHA and cannot be patched or removed via `omni.patch`/`omni.remove`.
+- Developer demo data is synthetic; no real repositories, missions, deployments, or execution environments exist.
+- Software factory generates blueprints only; no actual code generation or deployment.
+- Architecture explorer shows component metadata only; no live dependency graph or service mesh.
 - Conversation folders, favorites and branching actions are not built; pin, archive, search and export are.
 - Desktop and mobile companion apps do not exist.
 - No automated accessibility audit was run; keyboard and labels were built in but not exhaustively verified.
