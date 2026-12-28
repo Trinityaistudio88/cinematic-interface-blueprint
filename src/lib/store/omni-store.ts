@@ -1,228 +1,235 @@
-/**
- * Session store. Frontend-only phase: everything the owner creates lives in memory for
- * this visit and is labeled as such. Only interface preferences are kept in the browser.
- * Demo records are held separately and merged in only while Demo mode is on.
- */
-import { useMemo, useSyncExternalStore } from "react";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 import type {
-  ActivityEvent,
   Agent,
+  AgentCapabilityBinding,
   Approval,
+  ArchitectureEdge,
+  ArchitectureNode,
   Artifact,
-  BoardCard,
+  AuditEvent,
+  Automation,
+  BillingPlan,
+  Branch,
+  Build,
+  Bug,
+  CatalogEntry,
+  ChatMessage,
+  Commit,
   Connection,
-  Conversation,
-  MemoryRecord,
-  Mission,
-  ModelEntry,
-  Plugin,
-  Project,
+  Connector,
+  ContextItem,
+  Credential,
+  Deployment,
+  Dependency,
+  DevMission,
+  DeveloperDoc,
+  Evidence,
+  ExecutionEnvironment,
+  FileNode,
+  ImportRecord,
+  InfrastructureConnection,
+  Issue,
+  KnowledgeEntry,
+  ModelEndpoint,
+  Notification,
+  OmniProject,
+  PluginDraft,
+  Preview,
+  PullRequest,
+  RecoveryPoint,
+  Repository,
+  Routine,
+  SecurityFinding,
   Skill,
+  SkillDraft,
+  SkillUsageEvent,
+  Task,
+  Terminal,
+  TestRun,
+  Tool,
+  Workspace,
 } from "@/lib/contracts";
-import { DEFAULT_GATEWAY, type GatewaySettings } from "@/lib/registry/gateway";
-import { DEMO, EXAMPLE_PROJECTS } from "./demo-data";
 
 export interface Collections {
-  connections: Connection[];
-  models: ModelEntry[];
-  projects: Project[];
-  agents: Agent[];
-  missions: Mission[];
-  approvals: Approval[];
-  skills: Skill[];
-  plugins: Plugin[];
-  memory: MemoryRecord[];
+  projects: OmniProject[];
+  chats: ChatMessage[];
   artifacts: Artifact[];
-  conversations: Conversation[];
-  activity: ActivityEvent[];
-}
-export type CollectionKey = keyof Collections;
-
-export interface Preferences {
-  demo: boolean;
-  theme: "dark" | "light";
-  reducedMotion: boolean;
-  sidebarCollapsed: boolean;
-  inspectorOpen: boolean;
-  ownerName: string;
-}
-
-export type PolicyChoice = "ask" | "allow" | "block";
-
-export interface OmniState {
-  prefs: Preferences;
-  session: Collections;
-  demo: Collections;
-  docs: Record<string, string>;
-  boards: Record<string, BoardCard[]>;
-  policies: Record<string, PolicyChoice>;
-  gateway: GatewaySettings;
-  activeProjectId: string | null;
-  activeModelId: string | null;
-  paletteOpen: boolean;
-  /** Text handed to the composer from elsewhere (command center, voice, palette). */
-  draft: string;
-}
-
-const emptyCollections = (): Collections => ({
-  connections: [],
-  models: [],
-  projects: [],
-  agents: [],
-  missions: [],
-  approvals: [],
-  skills: [],
-  plugins: [],
-  memory: [],
-  artifacts: [],
-  conversations: [],
-  activity: [],
-});
-
-const DEFAULT_PREFS: Preferences = {
-  demo: false,
-  theme: "dark",
-  reducedMotion: false,
-  sidebarCollapsed: false,
-  inspectorOpen: false,
-  ownerName: "",
-};
-
-const initialState: OmniState = {
-  prefs: DEFAULT_PREFS,
-  session: emptyCollections(),
-  demo: { ...emptyCollections(), ...DEMO },
-  docs: {},
-  boards: {},
-  policies: {},
-  gateway: DEFAULT_GATEWAY,
-  activeProjectId: null,
-  activeModelId: null,
-  paletteOpen: false,
-  draft: "",
-};
-
-let state: OmniState = initialState;
-const listeners = new Set<() => void>();
-const PREFS_KEY = "trinity-omni.preferences";
-
-function set(next: OmniState): void {
-  state = next;
-  for (const listener of listeners) listener();
+  files: FileNode[];
+  tasks: Task[];
+  approvals: Approval[];
+  notifications: Notification[];
+  audit: AuditEvent[];
+  connectors: Connector[];
+  connections: Connection[];
+  credentials: Credential[];
+  models: ModelEndpoint[];
+  agents: Agent[];
+  skills: Skill[];
+  tools: Tool[];
+  automations: Automation[];
+  environments: ExecutionEnvironment[];
+  contexts: ContextItem[];
+  knowledge: KnowledgeEntry[];
+  routines: Routine[];
+  plans: BillingPlan[];
+  catalog: CatalogEntry[];
+  skillUsage: SkillUsageEvent[];
+  agentBindings: AgentCapabilityBinding[];
+  importedPackages: ImportRecord[];
+  skillDrafts: SkillDraft[];
+  pluginDrafts: PluginDraft[];
+  skillVersions: Skill[];
+  skillReviews: { id: string; skillId: string; reviewer: string; rating: number; comment: string; at: string }[];
+  skillMetrics: { id: string; skillId: string; metric: string; value: number; at: string }[];
+  skillPermissions: { id: string; skillId: string; permission: string; granted: boolean }[];
+  skillSchedules: { id: string; skillId: string; schedule: string; enabled: boolean }[];
+  skillTemplates: { id: string; name: string; description: string; category: string }[];
+  pluginComponents: { id: string; pluginId: string; component: string; version: string }[];
+  pluginVersions: { id: string; pluginId: string; version: string; changelog: string; at: string }[];
+  pluginReviews: { id: string; pluginId: string; reviewer: string; rating: number; comment: string; at: string }[];
+  pluginMetrics: { id: string; pluginId: string; metric: string; value: number; at: string }[];
+  pluginDependencies: { id: string; pluginId: string; dependency: string; version: string }[];
+  pluginInstallations: { id: string; pluginId: string; environmentId: string; installedAt: string }[];
+  pluginConflicts: { id: string; pluginId: string; conflictWith: string; description: string }[];
+  repositories: Repository[];
+  branches: Branch[];
+  commits: Commit[];
+  pullRequests: PullRequest[];
+  issues: Issue[];
+  devMissions: DevMission[];
+  workspaces: Workspace[];
+  terminals: Terminal[];
+  tests: TestRun[];
+  builds: Build[];
+  previews: Preview[];
+  deployments: Deployment[];
+  securityFindings: SecurityFinding[];
+  recoveryPoints: RecoveryPoint[];
+  evidence: Evidence[];
+  architectureNodes: ArchitectureNode[];
+  architectureEdges: ArchitectureEdge[];
+  dependencies: Dependency[];
+  developerDocs: DeveloperDoc[];
+  infrastructureConnections: InfrastructureConnection[];
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+export function emptyCollections(): Collections {
+  return {
+    projects: [],
+    chats: [],
+    artifacts: [],
+    files: [],
+    tasks: [],
+    approvals: [],
+    notifications: [],
+    audit: [],
+    connectors: [],
+    connections: [],
+    credentials: [],
+    models: [],
+    agents: [],
+    skills: [],
+    tools: [],
+    automations: [],
+    environments: [],
+    contexts: [],
+    knowledge: [],
+    routines: [],
+    plans: [],
+    catalog: [],
+    skillUsage: [],
+    agentBindings: [],
+    importedPackages: [],
+    skillDrafts: [],
+    pluginDrafts: [],
+    skillVersions: [],
+    skillReviews: [],
+    skillMetrics: [],
+    skillPermissions: [],
+    skillSchedules: [],
+    skillTemplates: [],
+    pluginComponents: [],
+    pluginVersions: [],
+    pluginReviews: [],
+    pluginMetrics: [],
+    pluginDependencies: [],
+    pluginInstallations: [],
+    pluginConflicts: [],
+    repositories: [],
+    branches: [],
+    commits: [],
+    pullRequests: [],
+    issues: [],
+    devMissions: [],
+    workspaces: [],
+    terminals: [],
+    tests: [],
+    builds: [],
+    previews: [],
+    deployments: [],
+    securityFindings: [],
+    recoveryPoints: [],
+    evidence: [],
+    architectureNodes: [],
+    architectureEdges: [],
+    dependencies: [],
+    developerDocs: [],
+    infrastructureConnections: [],
+  };
 }
 
-export function getOmniState(): OmniState {
-  return state;
+type CollectionKey = keyof Collections;
+type Item = { id: string };
+
+/** Collections whose entries are keyed by `id`. */
+export type IdentifiableCollectionKey = Exclude<CollectionKey, "archEdges" | "commits">;
+
+interface OmniState {
+  collections: Collections;
+  selectedProjectId: string | null;
+  add: <K extends CollectionKey>(key: K, item: Collections[K][number]) => void;
+  patch: <K extends CollectionKey>(key: K, id: string, patch: Partial<Collections[K][number]>) => void;
+  remove: <K extends CollectionKey>(key: K, id: string) => void;
+  reset: () => void;
 }
 
-export function useOmniState(): OmniState {
-  return useSyncExternalStore(subscribe, getOmniState, () => initialState);
-}
+export const useOmniStore = create<OmniState>()(
+  persist(
+    (set) => ({
+      collections: emptyCollections(),
+      selectedProjectId: null,
+      add: (key, item) =>
+        set((s) => ({ collections: { ...s.collections, [key]: [...s.collections[key], item] } })),
+      patch: (key, id, patch) =>
+        set((s) => ({
+          collections: {
+            ...s.collections,
+            [key]: s.collections[key].map((x) =>
+              (x as Item).id === id ? ({ ...(x as Item), ...patch } as never) : x,
+            ),
+          },
+        })),
+      remove: (key, id) =>
+        set((s) => ({
+          collections: {
+            ...s.collections,
+            [key]: s.collections[key].filter((x) => (x as Item).id !== id),
+          },
+        })),
+      reset: () => set({ collections: emptyCollections(), selectedProjectId: null }),
+    }),
+    { name: "omni-store" },
+  ),
+);
 
-/** Records the owner should see: example templates, demo records (Demo mode only), session records. */
+/** Read a collection for the current project (falls back to all records when ids are project-scoped). */
 export function useCollection<K extends CollectionKey>(key: K): Collections[K] {
-  const current = useOmniState();
-  const session = current.session[key];
-  const demo = current.demo[key];
-  const demoOn = current.prefs.demo;
-  return useMemo(() => {
-    const examples = key === "projects" ? (EXAMPLE_PROJECTS as Collections[K]) : [];
-    return [...examples, ...(demoOn ? demo : []), ...session] as Collections[K];
-  }, [key, session, demo, demoOn]);
+  const all = useOmniStore((s) => s.collections[key]);
+  const projectId = useOmniStore((s) => s.selectedProjectId);
+  return all.filter((x) => {
+    const p = (x as { projectId?: string | null }).projectId;
+    return !p || p === projectId;
+  }) as Collections[K];
 }
-
-export function usePrefs(): Preferences {
-  return useOmniState().prefs;
-}
-
-/** Client-only id. Call from event handlers or effects, never at module scope. */
-export function newId(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-export const omni = {
-  /** Load interface preferences saved in this browser. Call once after hydration. */
-  hydratePrefs(): void {
-    try {
-      const raw = window.localStorage.getItem(PREFS_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as Partial<Preferences>;
-      set({ ...state, prefs: { ...DEFAULT_PREFS, ...saved } });
-    } catch {
-      /* unreadable preferences are ignored */
-    }
-  },
-  setPrefs(patch: Partial<Preferences>): void {
-    const prefs = { ...state.prefs, ...patch };
-    set({ ...state, prefs });
-    try {
-      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch {
-      /* storage unavailable: preference applies for this visit only */
-    }
-  },
-  setPalette(open: boolean): void {
-    set({ ...state, paletteOpen: open });
-  },
-  setDraft(draft: string): void {
-    set({ ...state, draft });
-  },
-  setActiveProject(id: string | null): void {
-    set({ ...state, activeProjectId: id });
-  },
-  setActiveModel(id: string | null): void {
-    set({ ...state, activeModelId: id });
-  },
-  add<K extends CollectionKey>(key: K, item: Collections[K][number]): void {
-    const list = [...state.session[key], item] as Collections[K];
-    set({ ...state, session: { ...state.session, [key]: list } });
-  },
-  /** Patch a record wherever it lives (session or demo). */
-  patch<K extends CollectionKey>(key: K, id: string, patch: Partial<Collections[K][number]>): void {
-    const apply = (list: Collections[K]): Collections[K] =>
-      list.map((item) => (item.id === id ? { ...item, ...patch } : item)) as Collections[K];
-    set({
-      ...state,
-      session: { ...state.session, [key]: apply(state.session[key]) },
-      demo: { ...state.demo, [key]: apply(state.demo[key]) },
-    });
-  },
-  remove<K extends CollectionKey>(key: K, id: string): void {
-    const drop = (list: Collections[K]): Collections[K] =>
-      list.filter((item) => item.id !== id) as Collections[K];
-    set({
-      ...state,
-      session: { ...state.session, [key]: drop(state.session[key]) },
-      demo: { ...state.demo, [key]: drop(state.demo[key]) },
-    });
-  },
-  setDoc(key: string, value: string): void {
-    set({ ...state, docs: { ...state.docs, [key]: value } });
-  },
-  addCard(boardKey: string, card: BoardCard): void {
-    const cards = [...(state.boards[boardKey] ?? []), card];
-    set({ ...state, boards: { ...state.boards, [boardKey]: cards } });
-  },
-  moveCard(boardKey: string, id: string, column: string): void {
-    const cards = (state.boards[boardKey] ?? []).map((card) =>
-      card.id === id ? { ...card, column } : card,
-    );
-    set({ ...state, boards: { ...state.boards, [boardKey]: cards } });
-  },
-  removeCard(boardKey: string, id: string): void {
-    const cards = (state.boards[boardKey] ?? []).filter((card) => card.id !== id);
-    set({ ...state, boards: { ...state.boards, [boardKey]: cards } });
-  },
-  setGateway(patch: Partial<GatewaySettings>): void {
-    set({ ...state, gateway: { ...state.gateway, ...patch } });
-  },
-  setPolicy(key: string, choice: PolicyChoice): void {
-    set({ ...state, policies: { ...state.policies, [key]: choice } });
-  },
-};
