@@ -1,3 +1,8 @@
+## Recovery audit (2026-12-27)
+- Restored one coherent store, package management and route registry.
+- Consolidated incompatible developer views with explicit backend blockers, retained service contracts.
+- Added bounded extension input handling, negative tests and production implementation gates.
+
 # CHANGELOG
 
 All notable changes to the Trinity Omni project will be documented in this file.

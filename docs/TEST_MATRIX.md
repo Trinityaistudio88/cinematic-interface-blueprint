@@ -14,3 +14,6 @@
 | Gateway routing, capability evidence, checks per protocol, named providers, navigation limit, GitHub link reading, script detection | `src/test/gateway-rules.test.ts` | 9 passed |
 | Catalog compatibility labels, agent binding shape, skill effectiveness scoring, marketplace install flow | `src/test/prompt04.test.ts` | 9 passed |
 | Developer environment sections, custom view keys, requirements, service groups, store collections, demo data | `src/test/prompt05.test.ts` | 8 passed |
+
+## Recovery audit
+Local strict typecheck, 38 tests across 6 suites, and build passed on the reconstructed source with locally resolved npm dependencies. Frozen Bun install, remote CI, browser QA, security and every live connector remain separate pending gates.

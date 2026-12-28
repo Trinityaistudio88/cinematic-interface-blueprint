@@ -35,7 +35,8 @@ export function parseSkillMarkdown(text: string): ParsedSkill {
     body = (match[2] ?? "").trim();
     for (const line of (match[1] ?? "").split(/\r?\n/)) {
       const pair = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line);
-      if (pair?.[1]) meta[pair[1].toLowerCase()] = (pair[2] ?? "").trim().replace(/^["']|["']$/g, "");
+      if (pair?.[1])
+        meta[pair[1].toLowerCase()] = (pair[2] ?? "").trim().replace(/^["']|["']$/g, "");
     }
   } else {
     warnings.push("No frontmatter found. Name and description were taken from the text.");
@@ -55,7 +56,9 @@ export function parseSkillMarkdown(text: string): ParsedSkill {
   const hasScripts =
     /(^|\s|\/)scripts\//.test(text) || /```(bash|sh|shell|python|node|js)\b/i.test(text);
   if (hasScripts) {
-    warnings.push("References executable scripts. These need separate review and are never run automatically.");
+    warnings.push(
+      "References executable scripts. These need separate review and are never run automatically.",
+    );
   }
 
   return {
@@ -149,15 +152,32 @@ export function parseClaudeConfig(text: string): ImportedServer[] {
     const url = entry["url"];
     const command = entry["command"];
     const env = entry["env"];
-    const args = Array.isArray(entry["args"])
-      ? entry["args"].map((arg) =>
-          String(arg).replace(/((?:key|token|secret|password)[a-z_-]*[=:]).+/i, "$1[hidden]"),
-        )
-      : [];
+    // Positional arguments may contain bare credentials. Never copy them into a draft.
+    const args =
+      Array.isArray(entry["args"]) && entry["args"].length
+        ? ["[arguments omitted — configure securely]"]
+        : [];
+    let target = "unknown";
+    if (typeof url === "string") {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          // Query, userinfo and fragment may carry tokens.
+          target = parsed.origin + parsed.pathname;
+        }
+      } catch {
+        /* invalid target remains unknown */
+      }
+    } else if (typeof command === "string") {
+      // Only import a plain executable token, never an embedded command line.
+      target = /^[a-zA-Z0-9._-]+$/.test(command)
+        ? command
+        : "[command omitted — configure securely]";
+    }
     out.push({
       name,
       kind: typeof url === "string" ? "remote" : "local",
-      target: typeof url === "string" ? url : typeof command === "string" ? command : "unknown",
+      target,
       args,
       envNames: env && typeof env === "object" ? Object.keys(env) : [],
     });
