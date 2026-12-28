@@ -1,5 +1,5 @@
 import { FlaskConical } from "lucide-react";
-import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 
@@ -12,9 +12,11 @@ import { TopBar } from "./top-bar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const prefs = usePrefs();
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     omni.hydratePrefs();
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [prefs.theme, prefs.reducedMotion]);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background text-foreground" style={{ "--chrome-extra": prefs.demo ? "1.75rem" : "0rem" } as CSSProperties}>
+    <div data-omni-hydrated={hydrated ? "true" : "false"} className="flex h-dvh overflow-hidden bg-background text-foreground" style={{ "--chrome-extra": prefs.demo ? "1.75rem" : "0rem" } as CSSProperties}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground">
         Skip to content
       </a>
@@ -41,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
         <TopBar />
         <div className="flex min-h-0 flex-1">
-          <main id="main" className="min-w-0 flex-1 overflow-y-auto pb-16 md:pb-0">
+          <main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto pb-16 md:pb-0">
             {children}
           </main>
           <Inspector />

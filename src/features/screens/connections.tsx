@@ -344,9 +344,10 @@ export function McpServers({ section }: Props) {
           <Panel title="What servers add">
             <dl className="grid gap-3 text-sm">
               {[["Tools", "Actions an agent can take."], ["Resources", "Files and data it can read."], ["Prompts", "Ready-made instructions."]].map(([term, detail]) => (
-                <div key={term} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                  <div><dt className="font-medium">{term}</dt><dd className="text-xs text-muted-foreground">{detail}</dd></div>
-                  <span className="text-xs text-muted-foreground">None discovered</span>
+                <div key={term} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+                  <dt className="font-medium">{term}</dt>
+                  <dd className="col-start-1 row-start-2 text-xs text-muted-foreground">{detail}</dd>
+                  <dd className="col-start-2 row-start-1 row-span-2 text-xs text-muted-foreground">None discovered</dd>
                 </div>
               ))}
             </dl>

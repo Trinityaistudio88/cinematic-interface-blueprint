@@ -64,10 +64,10 @@ export function Memory({ section }: { section: Section }) {
     <>
       <ScreenHeader section={section} />
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:p-8">
-        <div className="grid content-start gap-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="grid min-w-0 content-start gap-4">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
             <Input aria-label="Search memory" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search memory" className="sm:max-w-xs" />
-            <ul className="flex gap-1.5 overflow-x-auto" aria-label="Filter by kind">
+            <ul className="flex min-w-0 gap-1.5 overflow-x-auto" aria-label="Filter by kind">
               {(["all", ...MEMORY_SCOPES] as const).map((scope) => (
                 <li key={scope} className="shrink-0">
                   <button

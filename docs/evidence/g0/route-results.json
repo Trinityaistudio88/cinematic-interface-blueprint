@@ -1,0 +1,1532 @@
+[
+  {
+    "route": "/command/activity",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/proactive",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/approvals",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/jarvis",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/projects",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/branches",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/artifacts",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/memory",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/compare",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/pull-requests",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/repositories",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/issues",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/terminal",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/builds",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/preview",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/deployments",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/environments",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/instructions",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/history",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/studio",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/overview",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/missions",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/review",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/bugs",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/factory",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/testing",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/workers",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/architecture",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/recovery",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/commercial",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/activity",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/memory",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/dependencies",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/documentation",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/infrastructure",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/settings",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/brands",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/campaigns",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/brief",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/storyboard",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/shots",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/script",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/image",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/video",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/audio",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/voice",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/reels",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/timeline",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/subtitles",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/review",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/carousels",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/export",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/assets",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/channels",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/calendar",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/schedules",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/missions",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/library",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/triggers",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/history",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/phone",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/recovery",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/computer",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/browser",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/muse",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/import",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/mcp",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/connections",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/skills",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/plugins",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/models",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/credentials",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/security",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/permissions",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/usage",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/audit",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/infrastructure",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/settings",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/jarvis",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/gateway",
+    "viewport": "desktop",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/proactive",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/projects",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/approvals",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/command/activity",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/compare",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/artifacts",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/branches",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/intelligence/memory",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/pull-requests",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/repositories",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/issues",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/terminal",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/builds",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/deployments",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/environments",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/preview",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/instructions",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/history",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/overview",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/studio",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/missions",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/review",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/testing",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/factory",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/bugs",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/architecture",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/recovery",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/workers",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/commercial",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/activity",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/memory",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/dependencies",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/documentation",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/infrastructure",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/developer/settings",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/campaigns",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/brands",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/brief",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/storyboard",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/shots",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/video",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/image",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/script",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/audio",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/voice",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/reels",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/carousels",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/timeline",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/subtitles",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/assets",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/review",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/export",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/channels",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/studio/calendar",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/schedules",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/missions",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/library",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/history",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/triggers",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/recovery",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/browser",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/phone",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/computer",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/automation/muse",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/connections",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/mcp",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/skills",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/import",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/plugins",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/credentials",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/models",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/usage",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/audit",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/security",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/permissions",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/infrastructure",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/settings",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  },
+  {
+    "route": "/control/gateway",
+    "viewport": "mobile",
+    "errors": [],
+    "status": 200,
+    "overflow": 0,
+    "violations": [],
+    "bodyError": false
+  }
+]

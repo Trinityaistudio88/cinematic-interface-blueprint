@@ -126,11 +126,11 @@ export function DevelopmentMissions({ section }: Props) {
     <DeveloperPanel section={section}>
       <Panel title="Prepare a mission brief">
         <div className="grid gap-3">
-          <Field label="Mission title">
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Field label="Mission title" htmlFor="mission-title">
+            <Input id="mission-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
-          <Field label="Objective and acceptance criteria">
-            <Textarea rows={6} value={objective} onChange={(e) => setObjective(e.target.value)} />
+          <Field label="Objective and acceptance criteria" htmlFor="mission-objective">
+            <Textarea id="mission-objective" rows={6} value={objective} onChange={(e) => setObjective(e.target.value)} />
           </Field>
           <p className="text-xs text-muted-foreground">
             Local draft only. Select and authorize repositories in the backend before creating or
