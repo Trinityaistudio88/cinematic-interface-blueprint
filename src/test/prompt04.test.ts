@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { CatalogEntry, SkillUsageEvent } from "@/lib/contracts";
+import type {
+  AgentCapabilityBinding,
+  CatalogEntry,
+  SkillUsageEvent,
+} from "@/lib/contracts";
 import { COMPAT_LABEL, COMPAT_TONE } from "@/features/screens/packages";
-import { DEMO } from "@/lib/store/demo-data";
+import { DEMO_CATALOG, DEMO_AGENT_BINDINGS, DEMO_SKILL_USAGE } from "@/lib/store/demo-data";
 import { emptyCollections } from "@/lib/store/omni-store";
 
 describe("Prompt 04 — catalog and compatibility", () => {
@@ -23,7 +27,7 @@ describe("Prompt 04 — catalog and compatibility", () => {
   });
 
   it("demo catalog entries have valid compatibility and required fields", () => {
-    for (const entry of DEMO.catalog) {
+    for (const entry of DEMO_CATALOG) {
       expect(entry.kind).toMatch(/skill|plugin/);
       expect(entry.compatibility).toBeTruthy();
       expect(entry.version).toBeTruthy();
@@ -82,8 +86,8 @@ describe("Prompt 04 — skill effectiveness scoring", () => {
 
 describe("Prompt 04 — agent capability binding shape", () => {
   it("demo bindings reference existing demo agents", () => {
-    const agentIds = new Set(DEMO.agents.map((a) => a.id));
-    for (const binding of DEMO.agentBindings) {
+    const agentIds = new Set(DEMO_AGENT_BINDINGS.map((b) => b.agentId));
+    for (const binding of DEMO_AGENT_BINDINGS) {
       expect(agentIds.has(binding.agentId)).toBe(true);
       expect(Array.isArray(binding.skillIds)).toBe(true);
       expect(Array.isArray(binding.toolIds)).toBe(true);
@@ -94,7 +98,7 @@ describe("Prompt 04 — agent capability binding shape", () => {
 
 describe("Prompt 04 — marketplace install creates honest records", () => {
   it("catalog skill entry carries enough metadata to create a Skill", () => {
-    const entry = DEMO.catalog.find((c) => c.kind === "skill") as CatalogEntry;
+    const entry = DEMO_CATALOG.find((c) => c.kind === "skill") as CatalogEntry;
     expect(entry).toBeDefined();
     expect(entry.name).toBeTruthy();
     expect(entry.version).toBeTruthy();
@@ -102,7 +106,7 @@ describe("Prompt 04 — marketplace install creates honest records", () => {
   });
 
   it("catalog plugin entry carries adds breakdown", () => {
-    const entry = DEMO.catalog.find((c) => c.kind === "plugin") as CatalogEntry;
+    const entry = DEMO_CATALOG.find((c) => c.kind === "plugin") as CatalogEntry;
     expect(entry).toBeDefined();
     expect(entry.adds).toBeDefined();
     expect(entry.adds!.skills).toBeGreaterThanOrEqual(0);
