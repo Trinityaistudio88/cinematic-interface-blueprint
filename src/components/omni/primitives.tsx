@@ -43,6 +43,7 @@ export function StatusBadge({ status, className }: { status: FeatureStatus; clas
 
 /** Marks records that are not the owner's real data. */
 export function OriginTag({ origin }: { origin: Origin }) {
+  if (origin === "persisted") return <span className="rounded-sm border border-success px-1.5 py-0.5 text-[10px] font-medium text-success uppercase">Saved</span>;
   if (origin === "session") {
     return (
       <span className="rounded-sm border border-line-strong px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">

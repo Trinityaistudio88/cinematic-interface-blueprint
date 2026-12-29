@@ -2,7 +2,7 @@
 
 Private, owner-first AI workspace. Six environments: Command, Intelligence, Developer, Studio, Automation and Control.
 
-**Status:** frontend only; no authenticated backend, live model routing, agent runtime, credential vault or live developer execution has been commissioned. Prompts 01–05 have partial UI/contracts; Prompt 06 and subsequent work require implementation. See [audit and roadmap](docs/REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md) and [implementation ledger](docs/IMPLEMENTATION_LEDGER.md).
+**Status:** G0 recovery and CI passed; G1 database schema applied and 85 synthetic SQL probes passed. Owner-authentication and project/memory application code is being reconciled. Live owner access stays inactive until commissioning and security acceptance; preview data is session-only. Model routing, agent runtime, credential vault and live developer execution are not commissioned. See [G1 commissioning](docs/G1_COMMISSIONING.md) and [implementation ledger](docs/IMPLEMENTATION_LEDGER.md).
 
 ## Development
 

@@ -1,6 +1,7 @@
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
+import { foundationBoundary } from "./lib/server/foundation";
 import { renderErrorPage } from "./lib/error-page";
 
 type ServerEntry = {
@@ -50,9 +51,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const runtime = typeof process !== "undefined" ? process.env : {};
+      const boundary = await foundationBoundary(request, { ...runtime, ...(typeof env === "object" && env !== null ? env : {}) });
+      if (boundary) return boundary;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      if (normalized.headers.get("content-type")?.includes("text/html")) {
+        const headers = new Headers(normalized.headers);
+        headers.set("Cache-Control", "private, no-store");
+        return new Response(normalized.body, { status: normalized.status, headers });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

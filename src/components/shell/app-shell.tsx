@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 
+import { useFoundationProjects } from "@/hooks/use-foundation";
 import { omni, usePrefs } from "@/lib/store/omni-store";
 import { CommandPalette } from "./command-palette";
 import { Inspector } from "./inspector";
@@ -12,6 +13,7 @@ import { TopBar } from "./top-bar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const prefs = usePrefs();
+  const { session } = useFoundationProjects();
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -32,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
+        {session.data?.ok === true && session.data.data.mode === "preview" ? <div role="status" className="shrink-0 bg-surface px-3 py-1 text-center text-xs text-muted-foreground">Local preview — session drafts only.</div> : null}
         {prefs.demo ? (
           <div role="status" className="flex shrink-0 items-center justify-center gap-2 bg-primary h-7 px-3 text-center text-xs font-semibold text-primary-foreground">
             <FlaskConical className="size-3.5 shrink-0" aria-hidden />

@@ -1,3 +1,4 @@
+import { useOwnerSession } from "@/hooks/use-foundation";
 import { BrainCircuit, Check, CircleDashed, Minus } from "lucide-react";
 import { useState } from "react";
 
@@ -220,20 +221,22 @@ const POSTURE: Array<{ label: string; detail: string; state: "on" | "off" }> = [
   { label: "Imported credentials are never displayed", detail: "The configuration importer keeps only the names of environment variables and discards their values.", state: "on" },
   { label: "Web page previews are isolated", detail: "Artifact previews run with scripts switched off and cannot reach the app.", state: "on" },
   { label: "Nothing unverified is shown as live", detail: "Verified live appears only after a real check succeeds.", state: "on" },
-  { label: "Owner sign-in", detail: "Not enabled yet. Anyone with the link to the published app can open it, so keep private information out until sign-in exists.", state: "off" },
+  { label: "Owner sign-in", detail: "Owner session is not verified. Private workspace access requires server configuration; local preview is session-only.", state: "off" },
   { label: "Encrypted credential vault", detail: "Not built yet.", state: "off" },
   { label: "Audit log", detail: "Not built yet.", state: "off" },
   { label: "Permission enforcement for agents", detail: "Policies can be drafted now and are enforced once the agent runtime exists.", state: "off" },
 ];
 
 export function Security({ section }: Props) {
+  const session = useOwnerSession();
+  const authenticated = session.data?.ok === true && session.data.data.mode === "owner";
   return (
     <>
       <ScreenHeader section={section} />
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:p-8">
         <Panel title="Security posture" bodyClassName="p-0">
           <ul className="divide-y divide-line">
-            {POSTURE.map((item) => (
+            {POSTURE.map((original) => original.label === "Owner sign-in" && authenticated ? {...original,state:"on" as const,detail:"Server verified this owner session. Access expires automatically."} : original).map((item) => (
               <li key={item.label} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 px-4 py-3.5">
                 <span className={cn("mt-0.5 flex size-5 items-center justify-center rounded-full border", item.state === "on" ? "border-success text-success" : "border-warning text-warning")} aria-hidden>
                   {item.state === "on" ? <Check className="size-3" /> : <Minus className="size-3" />}
@@ -264,6 +267,7 @@ export function Security({ section }: Props) {
 /* ================= Settings ================= */
 
 export function SettingsScreen({ section }: Props) {
+  const session = useOwnerSession();
   const { prefs } = useOmniState();
   const row = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4";
   return (
@@ -271,6 +275,7 @@ export function SettingsScreen({ section }: Props) {
       <ScreenHeader section={section} />
       <div className="grid max-w-3xl gap-4 p-4 sm:p-6 lg:p-8">
         <Panel title="Owner">
+          {session.data?.ok === true && session.data.data.mode === "owner" ? <form method="post" action="/api/omni/v1/auth/logout" className="mb-4 flex flex-wrap items-center gap-3"><span className="text-sm text-success">Owner session verified</span><Button type="submit" variant="outline">Sign out</Button></form> : <p className="mb-4 text-sm text-muted-foreground">Owner account not connected in this preview.</p>}
           <Field label="Your name" htmlFor="owner-name" hint="Used in the Command center greeting. Kept in this browser only.">
             <Input id="owner-name" value={prefs.ownerName} onChange={(event) => omni.setPrefs({ ownerName: event.target.value })} placeholder="Your name" className="max-w-sm" />
           </Field>
