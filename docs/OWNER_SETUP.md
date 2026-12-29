@@ -4,7 +4,8 @@ Nothing here has been run against a live Supabase project, model provider or Git
 Local checks use a disposable database and synthetic providers.
 
 ## Steps, in order
-1. Supabase SQL editor: apply the foundation migration (0000) if it is not applied, then
+1. The database is managed by Lovable Cloud (only 0000 is applied there, checked 2026-12-29).
+   In the SQL editor of that database, apply the foundation migration (0000) if it is not applied, then
    `docs/evidence/g1/proposed/0001_*.sql`, then `docs/evidence/g1/proposed/0002_omni_chat.sql`
    and `0003_omni_projects.sql` (project edit and delete).
 2. Supabase Auth: create the single owner user and keep public sign-up off.
