@@ -103,3 +103,7 @@ Managed stack variables found in generated setup: `SUPABASE_URL`, `SUPABASE_PUBL
 6. Backup/restore retention and restore drill, disaster recovery and audit retention procedures remain unverified. Use Lovable database export/settings and an isolated restore exercise; no production dump or destructive test.
 7. Persistent conversations, artifacts, missions, agents, skills and plugins are not part of this migration. Current session-only UI is deliberately unchanged. Add future versioned tables with explicit owner/project authorization and audit only when commissioned.
 8. Code-security review completed with no findings; supply-chain result was stale. Maintain G0 preview availability and unpublished state throughout commissioning.
+
+## Session assurance (2026-12-29)
+
+Second-factor sign-in, the one-hour rule and revocation are implemented in the server boundary behind the inactive gate; the matching database migration 0001 is proposed and **not applied**. Until it is applied the database does not know `session_status`, so an activated boundary would refuse every owner request (fail closed). Details, rehearsal evidence and the approval steps: [G1 session assurance](G1_SESSION_ASSURANCE.md).

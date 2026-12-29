@@ -9,3 +9,6 @@
 - [ ] Direct HTTP owner/non-owner/anonymous tests; waits on functioning JSON API access and provisioned owner.
 - [ ] Candidate one-hour sessions, MFA, immediate revocation, vault/gateway and backup/restore; outside this commissioning-only change, needs candidate review/authorization and owner access.
 - [x] Read completed deep security review: no code/MCP findings; supply-chain result stale (not a fresh dependency audit).
+- [x] Session assurance code and tests behind the inactive gate (second factor, one-hour rule, database session check, revoking sign-out).
+- [ ] Apply proposed migration 0001 and run v2 + session probes; waits on owner approval.
+- [ ] Authenticator enrolment for the real owner and live verification of sign-in, expiry and revocation; waits on the secure owner account.
