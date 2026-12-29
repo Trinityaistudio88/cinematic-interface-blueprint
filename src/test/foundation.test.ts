@@ -31,8 +31,8 @@ describe("G1 owner boundary",()=>{
     const f = fake(row);
     expect(await foundationBoundary(new Request(preview+"/"),staging,f)).toBeNull();
     expect(await (await foundationBoundary(new Request(preview+base+"/auth/session"),staging,f))?.json()).toEqual({mode:"preview"});
-    for (const [path,method] of [[base+"/projects","GET"],[base+"/memory","POST"],[base+"/auth/login","POST"]]) {
-      expect((await foundationBoundary(new Request(preview+path!,{method}),staging,f))?.status).toBe(503);
+    for (const [path,method] of [[base+"/projects","GET"],[base+"/memory","POST"],[base+"/auth/login","POST"]] as const) {
+      expect((await foundationBoundary(new Request(preview+path,{method}),staging,f))?.status).toBe(503);
     }
     expect((await foundationBoundary(new Request("https://another.lovable.app/"),staging,f))?.status).toBe(503);
     expect((await foundationBoundary(new Request(preview+"/"),{...staging,OMNI_OWNER_ACCESS_ENABLED:"1",OMNI_OWNER_ID:""},f))?.status).toBe(503);
