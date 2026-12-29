@@ -111,7 +111,7 @@ export function DeveloperOverview({ section }: Props) {
         </div>
       </Panel>
       <Panel title="Repository availability">
-        <ReadOnlyCheck action={() => services.repositories.list()} />
+        <ReadOnlyCheck action={() => services.github.repos()} />
       </Panel>
     </DeveloperPanel>
   );
@@ -206,7 +206,7 @@ export function ArchitectureExplorer({ section }: Props) {
   return (
     <DeveloperPanel section={section}>
       <Panel title="Repository evidence">
-        <ReadOnlyCheck action={() => services.repositories.list()} />
+        <ReadOnlyCheck action={() => services.github.repos()} />
       </Panel>
     </DeveloperPanel>
   );

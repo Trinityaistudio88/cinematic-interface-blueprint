@@ -9,7 +9,6 @@ import type {
   Capability,
   CatalogEntry,
   CheckResult,
-  Commit,
   Connection,
   Deployment,
   DevMission,
@@ -19,48 +18,29 @@ import type {
   DeploymentProvider,
   EvidenceKind,
   EvidenceRef,
-  Issue,
   Message,
   ModelEntry,
-  OnboardingStep,
-  PullRequest,
-  RepoFile,
-  Repository,
   ReviewFinding,
   TerminalSession,
   TestResult,
   BuildResult,
 } from "@/lib/contracts";
+import { chatService } from "./chat";
+import { githubService } from "./github";
+import { apiRequest, type ServiceResult } from "./request";
 import { ownerSession, projectRow, memoryRow, type OwnerSession, type ProjectInput, type ProjectRow, type MemoryInput, type MemoryRow } from "@/lib/contracts/foundation";
 import { z } from "zod";
 import type { RequirementId } from "@/lib/registry/requirements";
 
-export type ServiceResult<T> =
-  | { ok: true; data: T }
-  | {
-      ok: false;
-      reason: "backend-required" | "not-configured" | "permission-denied" | "failed";
-      message: string;
-      requires: RequirementId[];
-    };
+export type { ServiceResult };
 
 function pending<T>(message: string, requires: RequirementId[]): Promise<ServiceResult<T>> {
   return Promise.resolve({ ok: false, reason: "backend-required", message, requires });
 }
 
-async function foundationRequest<T>(path: string, schema: z.ZodType<T>, method = "GET", data?: unknown): Promise<ServiceResult<T>> {
-  try {
-    const response = await fetch("/api/omni/v1" + path, {
-      method, credentials: "same-origin", cache: "no-store", redirect: "error",
-      signal: AbortSignal.timeout(15000),
-      ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
-    });
-    if (!response.ok) return { ok:false, reason:response.status === 401 || response.status === 403 ? "permission-denied" : response.status === 503 ? "not-configured" : "failed", message:response.status === 409 ? "This record changed elsewhere. Refresh before editing." : response.status === 401 ? "Your owner session expired. Sign in again." : "The secure workspace operation could not be completed.", requires:["sign-in","storage"] };
-    const result = schema.safeParse(await response.json());
-    if (result.success) return { ok:true, data:result.data };
-  } catch { /* no provider payloads or tokens in errors */ }
-  return { ok:false, reason:"failed", message:"The secure workspace is unavailable.", requires:["sign-in","storage"] };
-}
+const owned = ["sign-in", "storage"] as const;
+const foundationRequest = <T>(path: string, schema: z.ZodType<T>, method = "GET", data?: unknown) =>
+  apiRequest(path, schema, [...owned], method, data);
 export interface OmniServices {
   foundation: {
     session(): Promise<ServiceResult<OwnerSession>>;
@@ -71,6 +51,8 @@ export interface OmniServices {
     updateMemory(id: string, revision: number, data: MemoryInput): Promise<ServiceResult<MemoryRow>>;
     deleteMemory(id: string, revision: number, projectId: string | null): Promise<ServiceResult<{deleted:true}>>;
   };
+  chat: typeof chatService;
+  github: typeof githubService;
   intelligence: {
     send(input: { conversationId: string; message: Message; modelId: string | null }): Promise<
       ServiceResult<Message>
@@ -117,25 +99,6 @@ export interface OmniServices {
     startConversation(): Promise<ServiceResult<{ sessionId: string }>>;
   };
   /* ---------- Developer domain (Prompt 05) ---------- */
-  repositories: {
-    list(projectId?: string): Promise<ServiceResult<Repository[]>>;
-    get(id: string): Promise<ServiceResult<Repository>>;
-    importFromGitHub(url: string, projectId?: string): Promise<ServiceResult<Repository>>;
-    sync(id: string): Promise<ServiceResult<Repository>>;
-    inspect(id: string): Promise<ServiceResult<{ steps: OnboardingStep[] }>>;
-    onboard(id: string): Promise<ServiceResult<{ steps: OnboardingStep[] }>>;
-    assignAgents(id: string, agentIds: string[]): Promise<ServiceResult<{ assignedAt: string }>>;
-    linkProject(id: string, projectId: string): Promise<ServiceResult<{ linkedAt: string }>>;
-  };
-  files: {
-    list(repoId: string, branch: string, path?: string): Promise<ServiceResult<RepoFile[]>>;
-    read(repoId: string, branch: string, path: string): Promise<ServiceResult<{ content: string; language?: string }>>;
-    write(repoId: string, branch: string, path: string, content: string): Promise<ServiceResult<{ committed: boolean }>>;
-    create(repoId: string, branch: string, path: string, content: string): Promise<ServiceResult<{ committed: boolean }>>;
-    delete(repoId: string, branch: string, path: string): Promise<ServiceResult<{ committed: boolean }>>;
-    rename(repoId: string, branch: string, from: string, to: string): Promise<ServiceResult<{ committed: boolean }>>;
-    search(repoId: string, branch: string, query: string): Promise<ServiceResult<{ results: Array<{ path: string; line: number; text: string }> }>>;
-  };
   branches: {
     list(repoId: string): Promise<ServiceResult<string[]>>;
     create(repoId: string, name: string, from: string): Promise<ServiceResult<{ branch: string }>>;
@@ -143,35 +106,9 @@ export interface OmniServices {
     delete(repoId: string, branch: string): Promise<ServiceResult<{ deletedAt: string }>>;
     compare(repoId: string, from: string, to: string): Promise<ServiceResult<{ files: string[]; commits: number }>>;
   };
-  commits: {
-    list(repoId: string, branch: string, limit?: number): Promise<ServiceResult<Commit[]>>;
-    get(repoId: string, sha: string): Promise<ServiceResult<Commit>>;
-    diff(repoId: string, sha: string): Promise<ServiceResult<{ files: string[]; additions: number; deletions: number }>>;
-  };
   diffs: {
     get(repoId: string, base: string, head: string): Promise<ServiceResult<{ files: Array<{ path: string; status: string; additions: number; deletions: number; patch: string }> }>>;
     getFile(repoId: string, base: string, head: string, path: string): Promise<ServiceResult<{ patch: string }>>;
-  };
-  pullRequests: {
-    list(repoId: string, state?: "open" | "closed" | "all"): Promise<ServiceResult<PullRequest[]>>;
-    get(repoId: string, number: number): Promise<ServiceResult<PullRequest>>;
-    create(repoId: string, input: { title: string; body: string; head: string; base: string }): Promise<ServiceResult<PullRequest>>;
-    update(repoId: string, number: number, input: Partial<PullRequest>): Promise<ServiceResult<PullRequest>>;
-    merge(repoId: string, number: number): Promise<ServiceResult<{ merged: boolean; sha: string }>>;
-    requestReview(repoId: string, number: number, reviewers: string[]): Promise<ServiceResult<{ requested: boolean }>>;
-    addComment(repoId: string, number: number, body: string): Promise<ServiceResult<{ commentId: string }>>;
-    getDiff(repoId: string, number: number): Promise<ServiceResult<{ files: string[]; additions: number; deletions: number }>>;
-  };
-  issues: {
-    list(repoId: string, state?: "open" | "closed" | "all"): Promise<ServiceResult<Issue[]>>;
-    get(repoId: string, number: number): Promise<ServiceResult<Issue>>;
-    create(repoId: string, input: { title: string; body: string; labels?: string[] }): Promise<ServiceResult<Issue>>;
-    update(repoId: string, number: number, input: Partial<Issue>): Promise<ServiceResult<Issue>>;
-    close(repoId: string, number: number): Promise<ServiceResult<{ closed: boolean }>>;
-    reopen(repoId: string, number: number): Promise<ServiceResult<{ reopened: boolean }>>;
-    assign(repoId: string, number: number, assignee: string): Promise<ServiceResult<{ assigned: boolean }>>;
-    addLabel(repoId: string, number: number, label: string): Promise<ServiceResult<{ added: boolean }>>;
-    removeLabel(repoId: string, number: number, label: string): Promise<ServiceResult<{ removed: boolean }>>;
   };
   devMissions: {
     list(projectId?: string, status?: DevMissionStatus): Promise<ServiceResult<DevMission[]>>;
@@ -252,6 +189,8 @@ export const services: OmniServices = {
     updateMemory: (id, revision, data) => foundationRequest("/memory", memoryRow, "PATCH", {id, revision, data}),
     deleteMemory: (id, revision, projectId) => foundationRequest("/memory", z.object({deleted:z.literal(true)}).strict(), "DELETE", {id, revision, projectId}),
   },
+  chat: chatService,
+  github: githubService,
   intelligence: {
     send: ({ modelId }) =>
       modelId
@@ -390,83 +329,6 @@ export const services: OmniServices = {
       ]),
   },
   /* ---------- Developer domain (Prompt 05) ---------- */
-  repositories: {
-    list: () =>
-      pending("Repository listing requires GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    get: () =>
-      pending("Repository details require GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    importFromGitHub: () =>
-      pending("Repository import requires GitHub OAuth and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    sync: () =>
-      pending("Repository sync requires GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    inspect: () =>
-      pending("Repository inspection requires dev-runtime service.", [
-        "dev-runtime",
-        "github",
-      ]),
-    onboard: () =>
-      pending("Repository onboarding requires dev-runtime service.", [
-        "dev-runtime",
-        "github",
-      ]),
-    assignAgents: () =>
-      pending("Agent assignment requires agent-runtime service.", [
-        "agent-runtime",
-      ]),
-    linkProject: () =>
-      pending("Project linking requires storage service.", [
-        "storage",
-      ]),
-  },
-  files: {
-    list: () =>
-      pending("File listing requires GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    read: () =>
-      pending("File reading requires GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-    write: () =>
-      pending("File writing requires GitHub connection and execution environment.", [
-        "github",
-        "execution-worker",
-      ]),
-    create: () =>
-      pending("File creation requires GitHub connection and execution environment.", [
-        "github",
-        "execution-worker",
-      ]),
-    delete: () =>
-      pending("File deletion requires GitHub connection and execution environment.", [
-        "github",
-        "execution-worker",
-      ]),
-    rename: () =>
-      pending("File rename requires GitHub connection and execution environment.", [
-        "github",
-        "execution-worker",
-      ]),
-    search: () =>
-      pending("Code search requires GitHub connection and backend service.", [
-        "github",
-        "dev-runtime",
-      ]),
-  },
   branches: {
     list: () =>
       pending("Branch listing requires GitHub connection.", ["github"]),
@@ -485,63 +347,11 @@ export const services: OmniServices = {
         "dev-runtime",
       ]),
   },
-  commits: {
-    list: () =>
-      pending("Commit listing requires GitHub connection.", ["github"]),
-    get: () =>
-      pending("Commit details require GitHub connection.", ["github"]),
-    diff: () =>
-      pending("Commit diff requires GitHub connection.", ["github"]),
-  },
   diffs: {
     get: () =>
       pending("Diff generation requires GitHub connection.", ["github"]),
     getFile: () =>
       pending("File diff requires GitHub connection.", ["github"]),
-  },
-  pullRequests: {
-    list: () =>
-      pending("PR listing requires GitHub connection.", ["github"]),
-    get: () =>
-      pending("PR details require GitHub connection.", ["github"]),
-    create: () =>
-      pending("PR creation requires GitHub connection and execution environment.", [
-        "github",
-        "execution-worker",
-      ]),
-    update: () =>
-      pending("PR update requires GitHub connection.", ["github"]),
-    merge: () =>
-      pending("PR merge requires GitHub connection and approval.", [
-        "github",
-        "execution-worker",
-      ]),
-    requestReview: () =>
-      pending("Review request requires GitHub connection.", ["github"]),
-    addComment: () =>
-      pending("Comment addition requires GitHub connection.", ["github"]),
-    getDiff: () =>
-      pending("PR diff requires GitHub connection.", ["github"]),
-  },
-  issues: {
-    list: () =>
-      pending("Issue listing requires GitHub connection.", ["github"]),
-    get: () =>
-      pending("Issue details require GitHub connection.", ["github"]),
-    create: () =>
-      pending("Issue creation requires GitHub connection.", ["github"]),
-    update: () =>
-      pending("Issue update requires GitHub connection.", ["github"]),
-    close: () =>
-      pending("Issue close requires GitHub connection.", ["github"]),
-    reopen: () =>
-      pending("Issue reopen requires GitHub connection.", ["github"]),
-    assign: () =>
-      pending("Issue assignment requires GitHub connection.", ["github"]),
-    addLabel: () =>
-      pending("Label addition requires GitHub connection.", ["github"]),
-    removeLabel: () =>
-      pending("Label removal requires GitHub connection.", ["github"]),
   },
   devMissions: {
     list: () =>

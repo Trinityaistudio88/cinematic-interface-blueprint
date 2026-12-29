@@ -17,8 +17,8 @@ export function useFoundationProjects() {
   const projects = useQuery({queryKey:["foundation","projects"], queryFn:services.foundation.listProjects, enabled:owner, retry:false});
   const client = useQueryClient();
   useEffect(() => {
-    if (owner && projects.data?.ok) omni.replacePersistedProjects(projects.data.data.map(p=>({...p,origin:"persisted"})));
-    else if ((session.data !== undefined && !owner) || projects.data?.ok === false) omni.replacePersistedProjects([]);
+    if (owner && projects.data?.ok) omni.replacePersisted("projects", projects.data.data.map(p=>({...p,origin:"persisted" as const})));
+    else if ((session.data !== undefined && !owner) || projects.data?.ok === false) omni.replacePersisted("projects", []);
   }, [owner,projects.data,session.data]);
   useEffect(() => {
     if (session.data?.ok === false && session.data.reason === "permission-denied") {

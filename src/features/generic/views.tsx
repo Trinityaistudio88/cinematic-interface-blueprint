@@ -1,3 +1,6 @@
+import { GITHUB_ROWS } from "@/features/developer/github-rows";
+import { useGithubLive } from "@/hooks/use-github";
+import { useQuery } from "@tanstack/react-query";
 import { Markdown } from "@/components/omni/markdown";
 import { ArrowRight, Download, Eye, Pencil, Plus, Trash2, Unplug } from "lucide-react";
 import { useState } from "react";
@@ -44,7 +47,14 @@ function Aside({ section }: { section: Section }) {
 
 export function RemoteView({ section, view }: { section: Section; view: ViewOf<"remote"> }) {
   const { prefs } = useOmniState();
-  const rows = prefs.demo ? (view.demoRows ?? []) : [];
+  const githubLive = useGithubLive();
+  const source = view.source;
+  const live = useQuery({
+    queryKey: ["github", "rows", source],
+    queryFn: () => GITHUB_ROWS[source!](),
+    enabled: githubLive && source !== undefined && !prefs.demo,
+  });
+  const rows = prefs.demo ? (view.demoRows ?? []) : live.data?.ok ? live.data.data : [];
   const connectable = section.requires.find((id) => REQUIREMENTS[id].template !== null);
 
   const action = connectable ? (
@@ -80,7 +90,7 @@ export function RemoteView({ section, view }: { section: Section; view: ViewOf<"
                       <td key={cellIndex} className={cn("px-4 py-3", cellIndex === 0 ? "font-medium" : "text-muted-foreground")}>
                         <span className="flex items-center gap-2">
                           {cell}
-                          {cellIndex === 0 ? <OriginTag origin="demo" /> : null}
+                          {cellIndex === 0 && prefs.demo ? <OriginTag origin="demo" /> : null}
                         </span>
                       </td>
                     ))}
@@ -94,7 +104,9 @@ export function RemoteView({ section, view }: { section: Section; view: ViewOf<"
               icon={Unplug}
               title="Nothing to show yet"
               body={
-                prefs.demo
+                live.data && !live.data.ok
+                  ? live.data.message
+                  : prefs.demo
                   ? "There is no demo content for this screen. It fills with real records once its requirements are met."
                   : "This list fills with real records once its requirements are met. Nothing is shown until it is real."
               }

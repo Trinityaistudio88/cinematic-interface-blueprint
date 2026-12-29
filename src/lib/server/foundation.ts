@@ -1,14 +1,13 @@
 // Server-only entry. Never import this module from a browser component.
 import { z } from "zod";
 import { memoryDelete, memoryInput, memoryRow, memoryUpdate, projectInput, projectRow, uuid } from "../contracts/foundation";
+import { chatRoute } from "./chat";
+import { githubRoute } from "./github";
+import { type Env, type Fetcher, get, json, NO_STORE, readBody, readJson, redirect } from "./http";
+import { COOKIE, cookie, type FoundationConfig, rpc, rpcFailure, upstream } from "./supabase";
 
-type Env = Record<string, unknown>;
-export interface FoundationConfig { origin: string; supabase: string; publishableKey: string; ownerId: string; ownerEmail: string }
-const COOKIE = "__Host-omni-access";
 const BASE = "/api/omni/v1";
-const BODY_LIMIT = 100_000;
-const NO_STORE = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" };
-const get = (env: Env, key: string) => typeof env[key] === "string" ? env[key] as string : "";
+export type { FoundationConfig };
 export function readFoundationConfig(env: Env): FoundationConfig | null {
   try {
     const origin = new URL(get(env, "OMNI_APP_ORIGIN"));
@@ -30,15 +29,6 @@ export function readFoundationConfig(env: Env): FoundationConfig | null {
     return { origin: origin.origin, supabase: supabase.origin, ownerId, ownerEmail, publishableKey };
   } catch { return null; }
 }
-function json(status: number, value: unknown, headers: HeadersInit = {}) {
-  return new Response(JSON.stringify(value), { status, headers: { ...NO_STORE, "Content-Type": "application/json", ...headers } });
-}
-function redirect(location: string, headers: HeadersInit = {}) {
-  return new Response(null, { status: 303, headers: { ...NO_STORE, Location: location, ...headers } });
-}
-function cookie(value: string, age: number) {
-  return `${COOKIE}=${value}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${age}`;
-}
 function accessToken(request: Request): string | null {
   const matches = (request.headers.get("Cookie") ?? "").split(";").map(s => s.trim()).filter(s => s.startsWith(COOKIE + "="));
   if (matches.length !== 1) return null;
@@ -49,24 +39,6 @@ function sameOrigin(request: Request, config: FoundationConfig) {
   // Browsers that send Sec-Fetch-Site must report same-origin; same-site and cross-site are refused.
   const site = request.headers.get("Sec-Fetch-Site");
   return request.headers.get("Origin") === config.origin && (site === null || site === "same-origin");
-}
-async function readBody(request: Request): Promise<string> {
-  const reader = request.body?.getReader();
-  if (!reader) throw new Error("body");
-  if (Number(request.headers.get("Content-Length") ?? 0) > BODY_LIMIT) throw new Error("size");
-  const chunks: Uint8Array[] = []; let size = 0;
-  try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      size += part.value.byteLength;
-      if (size > BODY_LIMIT) { await reader.cancel(); throw new Error("size"); }
-      chunks.push(part.value);
-    }
-    const joined = new Uint8Array(size); let offset = 0;
-    for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.length; }
-    return new TextDecoder("utf-8", { fatal: true }).decode(joined);
-  } finally { reader.releaseLock(); }
 }
 const factorShape = z.object({ id: uuid, factor_type: z.string(), status: z.string() });
 const userShape = z.object({ id: uuid, email: z.string().email(), email_confirmed_at: z.string().min(1), role: z.literal("authenticated"), factors: z.array(factorShape).max(50).nullish() });
@@ -101,24 +73,24 @@ export function assuredSeconds(token: string, config: FoundationConfig, nowMs = 
 }
 const statusShape = z.object({ active: z.literal(true), expiresAt: z.string().datetime({ offset: true }) }).strict();
 const revokedShape = z.object({ revoked: z.literal(true) }).strict();
+function page(title: string, content: string, status: number) {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRINITY OMNI — ${title}</title><style> *{box-sizing:border-box}body{margin:0;background:#000;color:#f4f3ef;font:16px system-ui;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,420px);padding:32px;border:1px solid #393939;border-radius:12px;background:#101010}p{line-height:1.6;color:#b3b3b3}h1{font-size:28px;margin:12px 0}label{display:block;margin:18px 0 6px}input,button{width:100%;font:inherit;padding:12px;border-radius:6px}input{background:#000;color:#fff;border:1px solid #777}button{background:#ff6a00;color:#000;border:0;font-weight:700;margin-top:24px}a{color:#ff9e55}strong{color:#ff8a33} :focus-visible{outline:3px solid #ffb47b;outline-offset:3px}img{display:block;width:200px;height:200px;background:#fff;margin:12px auto}code{word-break:break-all;color:#ff9e55}</style><main><strong>TRINITY OMNI</strong><h1>${title}</h1>${content}</main></html>`;
+  return new Response(html, { status, headers: { ...NO_STORE, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
+}
+const credentialFields = `<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">`;
+const codeField = `<label for="code">Authenticator code</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6">`;
 function loginPage(status = 200, failed = false, configured = true) {
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRINITY OMNI — Owner access</title><style> *{box-sizing:border-box}body{margin:0;background:#000;color:#f4f3ef;font:16px system-ui;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,420px);padding:32px;border:1px solid #393939;border-radius:12px;background:#101010}p{line-height:1.6;color:#b3b3b3}h1{font-size:28px;margin:12px 0}label{display:block;margin:18px 0 6px}input,button{width:100%;font:inherit;padding:12px;border-radius:6px}input{background:#000;color:#fff;border:1px solid #777}button{background:#ff6a00;color:#000;border:0;font-weight:700;margin-top:24px}a{color:#ff9e55}strong{color:#ff8a33} :focus-visible{outline:3px solid #ffb47b;outline-offset:3px}</style><main><strong>TRINITY OMNI</strong><h1>Private owner access</h1>${configured ? `<p>Sign in with your provisioned owner account. Registration is not available here.</p>${failed ? '<p role="alert">Unable to sign in. Check your credentials or try again later.</p>' : ''}<form method="post" action="${BASE}/auth/login"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256"><label for="code">Authenticator code</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6"><button>Sign in securely</button></form>` : '<p role="alert">Owner access has not been provisioned. Configure the authorized Lovable backend before using private data.</p>'}</main></html>`;
-  return new Response(html, { status, headers: { ...NO_STORE, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
+  return page("Private owner access", configured ? `<p>Sign in with your provisioned owner account. Registration is not available here.</p>${failed ? '<p role="alert">Unable to sign in. Check your credentials or try again later.</p>' : ''}<form method="post" action="${BASE}/auth/login">${credentialFields}${codeField}<button>Sign in securely</button></form>` : '<p role="alert">Owner access has not been provisioned. Configure the authorized backend before using private data.</p>', status);
 }
-type Fetcher = typeof fetch;
-async function upstream(config: FoundationConfig, f: Fetcher, path: string, token?: string, body?: unknown) {
-  const headers: Record<string,string> = { apikey: config.publishableKey, Accept: "application/json" };
-  if (token) headers["Authorization"] = "Bearer " + token;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  return f(config.supabase + path, {
-    method: body === undefined ? "GET" : "POST", headers, redirect: "error", cache: "no-store",
-    signal: AbortSignal.timeout(12000), ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+function enrolPage(status: number, failed = false, factor?: z.infer<typeof enrolShape>) {
+  const svg = factor?.totp.qr_code ?? "";
+  const image = svg.startsWith("data:") ? svg : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const setup = factor ? `<p>Scan with your authenticator app, or type the key. Then confirm with your password and the code.</p><img alt="Authenticator QR code" src="${escapeHtml(image)}"><p><code>${factor.totp.secret}</code></p>` : "<p>Set up the authenticator for the owner account. This works once.</p>";
+  return page("Authenticator setup", `${setup}${failed ? '<p role="alert">Setup was not accepted. Start again.</p>' : ''}<form method="post" action="${BASE}/auth/enrol">${factor ? `<input type="hidden" name="factor" value="${factor.id}">` : ''}${credentialFields}${factor ? codeField : ''}<button>${factor ? "Confirm code" : "Show setup key"}</button></form>`, status);
 }
-const RPC = "/rest/v1/rpc/omni_g1";
 /** Asks the database, as the caller, whether this exact session is an assured, unrevoked owner session. */
 async function sessionActive(config: FoundationConfig, f: Fetcher, token: string): Promise<boolean> {
-  const res = await upstream(config, f, RPC, token, { operation: "session_status", payload: {} });
+  const res = await rpc(config, f, token, "omni_g1", "session_status", {});
   if (res.status === 401 || res.status === 403) return false;
   // Any other answer (including a database that does not know the operation yet) is uncertainty.
   if (!res.ok) throw new Error("auth-unavailable");
@@ -138,12 +110,66 @@ async function verified(request: Request, config: FoundationConfig, f: Fetcher, 
   if (checkSession && !(await sessionActive(config, f, token))) return null;
   return token;
 }
+async function abandon(config: FoundationConfig, f: Fetcher, token: string) {
+  try { await upstream(config, f, "/auth/v1/logout?scope=local", token, {}); } catch { /* expires within one hour */ }
+}
+async function secondFactor(config: FoundationConfig, f: Fetcher, aal1: string, factorId: string, code: string) {
+  try {
+    const challenge = await upstream(config, f, `/auth/v1/factors/${factorId}/challenge`, aal1, {});
+    const issued = challenge.ok ? z.object({ id: uuid }).safeParse(await challenge.json()) : null;
+    if (!issued?.success) return null;
+    const verify = await upstream(config, f, `/auth/v1/factors/${factorId}/verify`, aal1, { challenge_id: issued.data.id, code });
+    const parsed = verify.ok ? authShape.safeParse(await verify.json()) : null;
+    return parsed?.success ? parsed.data : null;
+  } catch { return null; /* treated as a failed second factor */ }
+}
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const enrolShape = z.object({ id: uuid, totp: z.object({ secret: z.string().regex(/^[A-Z2-7]{16,128}$/), qr_code: z.string().max(100_000) }) });
+/**
+ * One-time authenticator setup for the owner. Off unless OMNI_MFA_ENROLMENT=1, refused once a
+ * verified factor exists, and the password is asked again so no password-only token is ever stored.
+ */
+async function enrol(request: Request, config: FoundationConfig, f: Fetcher): Promise<Response> {
+  if (request.method === "GET") return enrolPage(200);
+  if (request.method !== "POST") return json(405, { error: "method" });
+  if (!sameOrigin(request, config)) return json(403, { error: "origin-denied" });
+  if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return json(415, { error: "content-type" });
+  const body = new URLSearchParams(await readBody(request));
+  const email = body.get("email")?.trim().toLowerCase(), password = body.get("password");
+  const factorId = body.get("factor"), code = body.get("code")?.trim() ?? "";
+  if (email !== config.ownerEmail || !password || password.length > 256) return enrolPage(401, true);
+  const res = await upstream(config, f, "/auth/v1/token?grant_type=password", undefined, { email, password });
+  const first = res.ok ? authShape.safeParse(await res.json()) : null;
+  if (!first?.success || !owner(first.data.user, config)) return enrolPage(401, true);
+  const aal1 = first.data.access_token;
+  try {
+    const factors = first.data.user.factors ?? [];
+    if (factors.some(x => x.status === "verified")) return enrolPage(409, true);
+    if (factorId !== null) {
+      if (!uuid.safeParse(factorId).success || !/^\d{6}$/.test(code)) return enrolPage(401, true);
+      const verified = await secondFactor(config, f, aal1, factorId, code);
+      if (!verified) return enrolPage(401, true);
+      await abandon(config, f, verified.access_token);
+      return redirect(BASE + "/auth/login");
+    }
+    // An abandoned earlier attempt would block a new one.
+    for (const stale of factors) await upstream(config, f, `/auth/v1/factors/${stale.id}`, aal1, undefined, "DELETE");
+    const created = await upstream(config, f, "/auth/v1/factors", aal1, { factor_type: "totp", friendly_name: "Omni owner" });
+    const factor = created.ok ? enrolShape.safeParse(await created.json()) : null;
+    if (!factor?.success) return enrolPage(503, true);
+    return enrolPage(200, false, factor.data);
+  } finally {
+    await abandon(config, f, aal1);
+  }
+}
 const isAppRoute = (path: string) => path === "/" || /^\/(command|intelligence|developer|studio|automation|control)(\/|$)/.test(path);
 /** null delegates static assets and framework routes; all foundation endpoints fail closed. */
 export async function foundationBoundary(request: Request, env: Env, f: Fetcher = fetch): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
   const api = path === BASE || path.startsWith(BASE + "/");
+  // Default deny: no other API or server-function surface exists, so none may appear by accident.
+  if (!api && (path === "/api" || path.startsWith("/api/") || path.startsWith("/_serverFn"))) return json(404, { error: "not-found" });
   const app = isAppRoute(path) || (request.method === "GET" && request.headers.get("Accept")?.includes("text/html"));
   if (!api && !app) return null;
   // Merging code is not activation. Owner access stays disabled until commissioning is signed off.
@@ -163,6 +189,10 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
   // Do not trust Host/forwarding headers to set the allowed mutation origin.
   if (url.origin !== config.origin) return json(403, { error: "origin-denied" });
   try {
+    if (path === BASE + "/auth/enrol") {
+      if (get(env, "OMNI_MFA_ENROLMENT") !== "1") return json(404, { error: "not-found" });
+      return await enrol(request, config, f);
+    }
     if (path === BASE + "/auth/login") {
       if (request.method === "GET") return loginPage();
       if (request.method !== "POST") return json(405, { error: "method" });
@@ -177,22 +207,12 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       const first = authShape.safeParse(await res.json());
       if (!first.success || !owner(first.data.user, config)) return loginPage(401, true);
       // The password-only (aal1) token never reaches the browser. On any failure below its session is ended.
-      const abandon = async (token: string) => { try { await upstream(config, f, "/auth/v1/logout?scope=local", token, {}); } catch { /* expires within one hour */ } };
-      const deny = async (token: string) => { await abandon(token); return loginPage(401, true); };
+      const deny = async (token: string) => { await abandon(config, f, token); return loginPage(401, true); };
       const aal1 = first.data.access_token;
-      // Enrolment is never started here: the owner's factor must already exist and be verified.
       const factor = first.data.user.factors?.find(x => x.factor_type === "totp" && x.status === "verified");
+      // Enrolment happens only on its own route, and only while the server switch is on.
       if (!factor) return deny(aal1);
-      let aal2: z.infer<typeof authShape> | null = null;
-      try {
-        const challenge = await upstream(config, f, `/auth/v1/factors/${factor.id}/challenge`, aal1, {});
-        const issued = challenge.ok ? z.object({ id: uuid }).safeParse(await challenge.json()) : null;
-        if (issued?.success) {
-          const verify = await upstream(config, f, `/auth/v1/factors/${factor.id}/verify`, aal1, { challenge_id: issued.data.id, code });
-          const parsed = verify.ok ? authShape.safeParse(await verify.json()) : null;
-          if (parsed?.success) aal2 = parsed.data;
-        }
-      } catch { /* treated as a failed second factor */ }
+      const aal2 = await secondFactor(config, f, aal1, factor.id, code);
       if (!aal2 || !owner(aal2.user, config)) return deny(aal1);
       const left = assuredSeconds(aal2.access_token, config);
       let active = false;
@@ -201,7 +221,9 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       return redirect("/", { "Set-Cookie": cookie(aal2.access_token, Math.min(aal2.expires_in, left)) });
     }
     if (api && !["GET", "HEAD"].includes(request.method) && !sameOrigin(request, config)) return json(403, { error: "origin-denied" });
-    const dataOperation = api && !path.startsWith(BASE + "/auth/");
+    // These routes are re-checked by the database inside the operation itself; all others ask it here.
+    const resource = path.slice(BASE.length);
+    const dataOperation = api && (/^\/(projects|memory)$/.test(resource) || (/^\/chat\//.test(resource) && resource !== "/chat/status"));
     const token = await verified(request, config, f, !dataOperation);
     if (!token) return api ? json(401, { error: "unauthorized" }, { "Set-Cookie": cookie("", 0) }) : redirect(BASE + "/auth/login", { "Set-Cookie": cookie("", 0) });
     if (!api) return null;
@@ -211,7 +233,7 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       //    by the application and by direct RPC alike. 2) End the provider sessions everywhere.
       let revoked = false;
       try {
-        const res = await upstream(config, f, RPC, token, { operation: "revoke_sessions", payload: {} });
+        const res = await rpc(config, f, token, "omni_g1", "revoke_sessions", {});
         revoked = res.ok && revokedShape.safeParse(await res.json()).success;
       } catch { /* reported below */ }
       try { await upstream(config, f, "/auth/v1/logout?scope=global", token, {}); } catch { /* database revocation is authoritative */ }
@@ -219,30 +241,23 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       return revoked ? redirect(BASE + "/auth/login", { "Set-Cookie": cookie("", 0) }) : json(503, { error: "revocation-unconfirmed" }, { "Set-Cookie": cookie("", 0) });
     }
     const method = request.method;
-    const resource = path.slice(BASE.length);
+    if (resource.startsWith("/chat/")) return await chatRoute(resource, request, env, config, token, f);
+    if (resource.startsWith("/github/")) return await githubRoute(resource, request, env, f);
     const projectFilter = () => {
       const value = url.searchParams.get("projectId");
       return value === null ? null : uuid.parse(value);
     };
-    const payload = async () => {
-      if (!request.headers.get("Content-Type")?.startsWith("application/json")) throw new Error("content-type");
-      return JSON.parse(await readBody(request)) as unknown;
-    };
     // RPCs must run as the authenticated caller, enforcing RLS, scope, optimistic revisions and audit in one transaction.
     let operation: string, args: unknown, output: z.ZodType;
     if (resource === "/projects" && method === "GET") { operation = "list_projects"; args = {}; output = z.array(projectRow).max(500); }
-    else if (resource === "/projects" && method === "POST") { operation = "create_project"; args = projectInput.parse(await payload()); output = projectRow; }
+    else if (resource === "/projects" && method === "POST") { operation = "create_project"; args = projectInput.parse(await readJson(request)); output = projectRow; }
     else if (resource === "/memory" && method === "GET") { operation = "list_memory"; args = { projectId: projectFilter() }; output = z.array(memoryRow).max(500); }
-    else if (resource === "/memory" && method === "POST") { operation = "create_memory"; args = memoryInput.parse(await payload()); output = memoryRow; }
-    else if (resource === "/memory" && method === "PATCH") { operation = "update_memory"; args = memoryUpdate.parse(await payload()); output = memoryRow; }
-    else if (resource === "/memory" && method === "DELETE") { operation = "delete_memory"; args = memoryDelete.parse(await payload()); output = z.object({ deleted: z.literal(true) }).strict(); }
+    else if (resource === "/memory" && method === "POST") { operation = "create_memory"; args = memoryInput.parse(await readJson(request)); output = memoryRow; }
+    else if (resource === "/memory" && method === "PATCH") { operation = "update_memory"; args = memoryUpdate.parse(await readJson(request)); output = memoryRow; }
+    else if (resource === "/memory" && method === "DELETE") { operation = "delete_memory"; args = memoryDelete.parse(await readJson(request)); output = z.object({ deleted: z.literal(true) }).strict(); }
     else return json(404, { error: "not-found" });
-    const res = await upstream(config, f, RPC, token, { operation, payload: args });
-    if (!res.ok) {
-      const status = res.status === 409 ? 409 : res.status === 403 ? 403 : 503;
-      // A database refusal means this session is no longer an assured owner session: drop the cookie.
-      return json(status, { error: status === 409 ? "conflict" : status === 403 ? "permission-denied" : "storage-unavailable" }, status === 403 ? { "Set-Cookie": cookie("", 0) } : {});
-    }
+    const res = await rpc(config, f, token, "omni_g1", operation, args);
+    if (!res.ok) return rpcFailure(res.status);
     const parsed = output.safeParse(await res.json());
     if (!parsed.success) return json(502, { error: "invalid-storage-response" });
     // Verify scope on the output even if a future RPC adapter is faulty.

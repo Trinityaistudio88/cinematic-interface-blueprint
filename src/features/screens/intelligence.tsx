@@ -1,6 +1,7 @@
 import { Markdown } from "@/components/omni/markdown";
 import { Archive, ArchiveRestore, Bot, Download, FolderKanban, GalleryHorizontalEnd, Maximize2, MessagesSquare, Minimize2, PanelLeft, PanelRight, Pin, PinOff, Plus, Search, Target, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { EmptyState, explainUnavailable, OriginTag, Panel, RequirementList, SessionNote, Tag } from "@/components/omni/primitives";
 import { SectionLink } from "@/components/omni/section-link";
@@ -13,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
 import { Composer, type ComposerSubmit } from "@/features/intelligence/composer";
+import { useChat } from "@/hooks/use-chat";
 import { useLayout } from "@/hooks/use-layout";
 import { services } from "@/lib/api/client";
 import type { Conversation, Message } from "@/lib/contracts";
@@ -43,11 +45,15 @@ function ConversationNav({
   activeId,
   onSelect,
   onNew,
+  onUpdate,
+  onDelete,
 }: {
   conversations: Conversation[];
   activeId: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
+  onUpdate: (conversation: Conversation, change: { pinned?: boolean; archived?: boolean }) => void;
+  onDelete: (conversation: Conversation) => void;
 }) {
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -76,13 +82,13 @@ function ConversationNav({
         {conversation.origin === "demo" ? <span className="text-[10px] tracking-wider text-primary uppercase">Demo</span> : null}
       </button>
       <span className="absolute top-1.5 right-1 hidden gap-0.5 group-focus-within:flex group-hover:flex">
-        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-foreground" aria-label={conversation.pinned ? "Unpin conversation" : "Pin conversation"} onClick={() => omni.patch("conversations", conversation.id, { pinned: !conversation.pinned })}>
+        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-foreground" aria-label={conversation.pinned ? "Unpin conversation" : "Pin conversation"} onClick={() => onUpdate(conversation, { pinned: !conversation.pinned })}>
           {conversation.pinned ? <PinOff className="size-3.5" aria-hidden /> : <Pin className="size-3.5" aria-hidden />}
         </button>
-        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-foreground" aria-label={conversation.archived ? "Restore conversation" : "Archive conversation"} onClick={() => omni.patch("conversations", conversation.id, { archived: !conversation.archived })}>
+        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-foreground" aria-label={conversation.archived ? "Restore conversation" : "Archive conversation"} onClick={() => onUpdate(conversation, { archived: !conversation.archived })}>
           {conversation.archived ? <ArchiveRestore className="size-3.5" aria-hidden /> : <Archive className="size-3.5" aria-hidden />}
         </button>
-        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-destructive" aria-label="Delete conversation" onClick={() => omni.remove("conversations", conversation.id)}>
+        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-destructive" aria-label="Delete conversation" onClick={() => onDelete(conversation)}>
           <Trash2 className="size-3.5" aria-hidden />
         </button>
       </span>
@@ -316,23 +322,35 @@ export function Workspace(_: Props) {
   const end = useRef<HTMLDivElement>(null);
   const conversation = conversations.find((item) => item.id === activeId);
   const messageCount = conversation?.messages.length ?? 0;
+  const lastLength = conversation?.messages.at(-1)?.content.length ?? 0;
+  const chat = useChat(activeId);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messageCount, activeId]);
+  }, [messageCount, lastLength, activeId]);
 
   const send = async (input: ComposerSubmit) => {
+    if (chat.busy) {
+      omni.setDraft(input.text);
+      toast("Wait for the current reply to finish.");
+      return;
+    }
     const now = new Date().toISOString();
     const message: Message = { id: newId("msg"), role: "user", content: input.text, attachments: input.attachments, mode: input.mode, at: now };
-    let id = conversation?.id ?? null;
-    let history = conversation?.messages ?? [];
-    if (!id) {
-      id = newId("conv");
-      omni.add("conversations", { id, title: input.text.replace(/^\/\S+\s*/, "").slice(0, 48) || input.text.slice(0, 48), projectId: activeProjectId, pinned: false, archived: false, messages: [], origin: "session", updatedAt: now });
+    let target = conversation;
+    if (!target) {
+      const id = crypto.randomUUID();
+      target = { id, title: input.text.replace(/^\/\S+\s*/, "").slice(0, 48) || input.text.slice(0, 48), projectId: activeProjectId, pinned: false, archived: false, messages: [], origin: "session", updatedAt: now };
+      omni.add("conversations", target);
       setActiveId(id);
-      history = [];
     }
-    history = [...history, message];
+    if (chat.live && target.origin !== "demo") {
+      if (input.attachments.length > 0) toast("Files are not sent to the model yet. Only your text was sent.");
+      await chat.send(target, message);
+      return;
+    }
+    const id = target.id;
+    const history = [...target.messages, message];
     omni.patch("conversations", id, { messages: history, updatedAt: now });
     const result = await services.intelligence.send({ conversationId: id, message, modelId: activeModelId });
     if (!result.ok) {
@@ -357,6 +375,8 @@ export function Workspace(_: Props) {
       activeId={activeId}
       onSelect={(id) => { setActiveId(id); setSheet(null); }}
       onNew={() => { setActiveId(null); setSheet(null); }}
+      onUpdate={(item, change) => void chat.update(item, change)}
+      onDelete={(item) => void chat.remove(item)}
     />
   );
   const panel = <AdaptivePanel conversation={conversation} full={rightFull} onFull={() => setRightFull((current) => !current)} onClose={() => { setRightOpen(false); setRightFull(false); }} />;
@@ -398,7 +418,7 @@ export function Workspace(_: Props) {
       <div className="shrink-0 border-t border-line p-3 sm:p-4">
         <div className="mx-auto max-w-3xl">
           <Composer onSubmit={(input) => void send(input)} />
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Conversations are kept for this visit only.</p>
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">{chat.live ? `Saved to your private workspace · ${chat.model}` : "Conversations are kept for this visit only."}</p>
         </div>
       </div>
     </div>

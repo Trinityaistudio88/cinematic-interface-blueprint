@@ -7,8 +7,11 @@ import { SectionLink } from "@/components/omni/section-link";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RepoExplorer } from "@/features/developer/repo-explorer";
+import { useGithubLive } from "@/hooks/use-github";
 import { useLayout } from "@/hooks/use-layout";
 import { services } from "@/lib/api/client";
+import type { GitHubFile } from "@/lib/contracts/github";
 import type { Section } from "@/lib/registry/environments";
 import { omni, useOmniState } from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
@@ -57,6 +60,8 @@ export function Workbench({ section }: { section: Section }) {
   const [terminal, setTerminal] = useState<string[]>([]);
   const [command, setCommand] = useState("");
   const demo = prefs.demo;
+  const githubLive = useGithubLive() && !demo;
+  const [opened, setOpened] = useState<GitHubFile | null>(null);
   const scratch = docs["dev-scratch"] ?? "";
 
   const run = async () => {
@@ -86,11 +91,13 @@ export function Workbench({ section }: { section: Section }) {
             ))}
           </ul>
         </div>
+      ) : githubLive ? (
+        <RepoExplorer onOpen={setOpened} />
       ) : (
         <EmptyState icon={FolderGit2} title="No repository" body="Connect GitHub and import a repository to browse its files here." action={<SectionLink env="control" section="connections" className="inline-flex h-8 items-center rounded-sm bg-primary px-3 text-xs font-semibold text-primary-foreground">Connect GitHub</SectionLink>} className="flex-1 px-4" />
       )}
       <div className="flex h-10 shrink-0 items-center gap-2 border-t border-line px-3 text-xs text-muted-foreground">
-        <GitBranch className="size-3.5" aria-hidden /> {demo ? "feature/order-summary" : "No branch"}
+        <GitBranch className="size-3.5" aria-hidden /> {demo ? "feature/order-summary" : githubLive ? "Default branch · read only" : "No branch"}
       </div>
     </div>
   );
@@ -99,6 +106,8 @@ export function Workbench({ section }: { section: Section }) {
     <div className="h-full overflow-auto">
       {demo ? (
         <CodeArea label={`Contents of ${file}`} value={DEMO_FILES[file] ?? ""} />
+      ) : githubLive && opened ? (
+        <CodeArea label={`Contents of ${opened.path}`} value={opened.content} />
       ) : (
         <CodeArea label="Scratch file" value={scratch} onChange={(value) => omni.setDoc("dev-scratch", value)} />
       )}
@@ -149,7 +158,7 @@ export function Workbench({ section }: { section: Section }) {
       <h1 className="sr-only">{section.title}</h1>
       <p className="min-w-0 truncate text-sm">
         <span className="font-mono text-xs text-muted-foreground">{section.featureId}</span>
-        <span className="ml-3 font-medium">{demo ? file : "Scratch file — not saved to any repository"}</span>
+        <span className="ml-3 font-medium">{demo ? file : githubLive && opened ? opened.path : "Scratch file — not saved to any repository"}</span>
       </p>
       <StatusBadge status={demo ? "demo-preview" : section.status} />
     </div>
