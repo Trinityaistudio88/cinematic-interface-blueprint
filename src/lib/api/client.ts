@@ -27,6 +27,7 @@ import type {
 } from "@/lib/contracts";
 import { chatService } from "./chat";
 import { githubService } from "./github";
+import { missionService } from "./missions";
 import { apiRequest, type ServiceResult } from "./request";
 import {
   ownerSession,
@@ -73,6 +74,7 @@ export interface OmniServices {
   };
   chat: typeof chatService;
   github: typeof githubService;
+  liveMissions: typeof missionService;
   intelligence: {
     send(input: {
       conversationId: string;
@@ -332,6 +334,7 @@ export const services: OmniServices = {
   },
   chat: chatService,
   github: githubService,
+  liveMissions: missionService,
   intelligence: {
     send: ({ modelId }) =>
       modelId

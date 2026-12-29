@@ -16,6 +16,28 @@ Local checks use a disposable database and synthetic providers.
 5. GitHub token: fine-grained, selected repositories, read-only Contents, Issues,
    Pull requests and Metadata.
 
+## Background missions
+A Cloudflare Worker (`workers/mission-runner`) runs every minute, claims open missions and
+advances them. It can only read (GitHub and saved memory) and returns a draft.
+
+1. Apply `docs/evidence/g1/proposed/0004_omni_missions.sql`.
+2. Make a key: `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`.
+3. In the SQL editor, register its hash (replace both placeholders):
+   `insert into omni_private.worker_keys(key_sha256, owner_id) values (sha256(convert_to('<key>','UTF8')), '<owner user id>');`
+4. In `workers/mission-runner`, run `npx wrangler secret put <NAME> --config wrangler.jsonc` for
+   `OMNI_SUPABASE_URL`, `OMNI_SUPABASE_PUBLISHABLE_KEY`, `OMNI_WORKER_KEY`, `OMNI_AI_BASE_URL`,
+   `OMNI_AI_API_KEY`, `OMNI_AI_MODEL`, `OMNI_AI_MONTHLY_TOKEN_LIMIT` and `OMNI_GITHUB_TOKEN`,
+   then `npx wrangler deploy --config wrangler.jsonc`.
+5. Set `OMNI_MISSIONS_ENABLED=1` on the app.
+
+Missions and chat share one monthly token budget. Signing out everywhere does not stop queued
+missions: cancel them, or set `revoked_at` on the worker key.
+
+**Design choice.** Cloudflare Workflows would have held a second copy of progress outside the
+database. A leased step machine in Postgres keeps one source of truth and is testable locally;
+the cost is up to a minute before a mission starts. There are no approvals yet because no
+mission tool can change anything.
+
 ## Data flow
 Browser -> `/api/omni/v1` (owner cookie, second factor, same origin) ->
 Supabase RPC `omni_chat` (history, memory, budget) -> model provider (server-sent events) ->
@@ -49,5 +71,5 @@ and upstream duration measures time to first response, not a whole streamed repl
 - Only the default branch is browsable. Attached files are not sent to the model.
 
 ## Not built
-Agents, missions and workers; code execution and terminal; browser, computer and phone
+Custom agents, mission schedules and approvals; write actions; code execution and terminal; browser, computer and phone
 companions; media generation; dashboards and alerts. Those screens are unchanged.

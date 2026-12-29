@@ -13,6 +13,7 @@ import {
 } from "../contracts/foundation";
 import { chatRoute } from "./chat";
 import { githubRoute } from "./github";
+import { missionRoute } from "./missions";
 import { type Env, type Fetcher, get, json, NO_STORE, readBody, readJson, redirect } from "./http";
 import { COOKIE, cookie, type FoundationConfig, rpc, rpcFailure, upstream } from "./supabase";
 
@@ -402,7 +403,8 @@ export async function foundationBoundary(
     const dataOperation =
       api &&
       (/^\/(projects|memory)$/.test(resource) ||
-        (/^\/chat\//.test(resource) && resource !== "/chat/status"));
+        (/^\/chat\//.test(resource) && resource !== "/chat/status") ||
+        resource === "/missions");
     const token = await verified(request, config, f, !dataOperation);
     if (!token)
       return api
@@ -434,6 +436,8 @@ export async function foundationBoundary(
     const method = request.method;
     if (resource.startsWith("/chat/"))
       return await chatRoute(resource, request, env, config, token, f);
+    if (resource === "/missions" || resource === "/missions/status")
+      return await missionRoute(resource, request, env, config, token, f);
     if (resource.startsWith("/github/")) return await githubRoute(resource, request, env, f);
     const projectFilter = () => {
       const value = url.searchParams.get("projectId");

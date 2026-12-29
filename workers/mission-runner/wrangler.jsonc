@@ -1,0 +1,10 @@
+// Deploy from this folder with `npx wrangler deploy`. Secrets are set with `wrangler secret put`.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "omni-mission-runner",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+}

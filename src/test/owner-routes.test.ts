@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { foundationBoundary } from "@/lib/server/foundation";
-import { buildMessages, readAiConfig } from "@/lib/server/chat";
+import { buildMessages } from "@/lib/server/chat";
+import { readAiConfig } from "@/lib/server/model";
 import { securityHeaders } from "@/lib/server/security-headers";
 import { readSse } from "@/lib/sse";
 

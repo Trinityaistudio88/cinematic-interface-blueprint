@@ -12,39 +12,14 @@ import {
 } from "../contracts/chat";
 import { uuid } from "../contracts/foundation";
 import { readSse } from "../sse";
-import { type Env, type Fetcher, get, json, NO_STORE, readJson } from "./http";
+import { type Env, type Fetcher, json, NO_STORE, readJson } from "./http";
+import { callModel, estimateTokens, MAX_OUTPUT_TOKENS, readAiConfig } from "./model";
 import { type FoundationConfig, rpc, rpcFailure } from "./supabase";
 
-const MAX_OUTPUT_TOKENS = 4096;
 const CONTEXT_RESERVE_TOKENS = 8000;
 const MEMORY_CHARS = 12_000;
 const HISTORY_CHARS = 40_000;
 const ANSWER_CHARS = 200_000;
-const DEFAULT_MONTHLY_TOKENS = 2_000_000;
-
-export interface AiConfig {
-  url: string;
-  key: string;
-  model: string;
-  monthlyTokens: number;
-}
-
-export function readAiConfig(env: Env): AiConfig | null {
-  try {
-    const base = new URL(get(env, "OMNI_AI_BASE_URL"));
-    const key = get(env, "OMNI_AI_API_KEY");
-    const model = get(env, "OMNI_AI_MODEL");
-    const limit = get(env, "OMNI_AI_MONTHLY_TOKEN_LIMIT");
-    const monthlyTokens = limit === "" ? DEFAULT_MONTHLY_TOKENS : Number(limit);
-    if (base.protocol !== "https:" || base.username || base.password || base.search) return null;
-    if (!key || !model || model.length > 200) return null;
-    if (!Number.isInteger(monthlyTokens) || monthlyTokens < 1 || monthlyTokens > 2_000_000_000)
-      return null;
-    return { url: base.href.replace(/\/$/, "") + "/chat/completions", key, model, monthlyTokens };
-  } catch {
-    return null;
-  }
-}
 
 const context = z.object({
   history: z.array(z.object({ question: z.string(), answer: z.string() })),
@@ -90,7 +65,6 @@ const chunk = z.object({
     .nullish(),
   usage: z.object({ total_tokens: z.number().int().positive() }).nullish(),
 });
-const estimate = (chars: number) => Math.max(1, Math.ceil(chars / 4));
 
 async function send(
   request: Request,
@@ -108,7 +82,7 @@ async function send(
     projectId: input.projectId,
     title: input.message.slice(0, 48).trim(),
     question: input.message,
-    reserve: estimate(input.message.length) + CONTEXT_RESERVE_TOKENS + MAX_OUTPUT_TOKENS,
+    reserve: estimateTokens(input.message.length) + CONTEXT_RESERVE_TOKENS + MAX_OUTPUT_TOKENS,
     monthlyLimit: ai.monthlyTokens,
   });
   if (!begun.ok) return rpcFailure(begun.status);
@@ -131,19 +105,12 @@ async function send(
       let reached = false;
       let failed = false;
       try {
-        const res = await f(ai.url, {
-          method: "POST",
-          redirect: "error",
-          headers: { Authorization: "Bearer " + ai.key, "Content-Type": "application/json" },
-          signal: AbortSignal.any([abort.signal, AbortSignal.timeout(120_000)]),
-          body: JSON.stringify({
-            model: ai.model,
-            messages,
-            stream: true,
-            stream_options: { include_usage: true },
-            max_tokens: MAX_OUTPUT_TOKENS,
-          }),
-        });
+        const res = await callModel(
+          ai,
+          f,
+          { messages, stream: true, stream_options: { include_usage: true } },
+          AbortSignal.any([abort.signal, AbortSignal.timeout(120_000)]),
+        );
         if (!res.ok || !res.body) throw new Error("provider");
         reached = true;
         for await (const line of readSse(res.body)) {
@@ -168,7 +135,7 @@ async function send(
           turnId: input.turnId,
           answer,
           model: ai.model,
-          tokens: reached ? (used ?? estimate(prompt + answer.length)) : 1,
+          tokens: reached ? (used ?? estimateTokens(prompt + answer.length)) : 1,
         });
         saved = done.ok;
       } catch {

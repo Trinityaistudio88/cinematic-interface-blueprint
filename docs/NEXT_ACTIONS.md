@@ -1,4 +1,5 @@
 # Next actions
+0a. Background missions (read and draft only): apply proposed 0004 and deploy `workers/mission-runner` per [owner setup](OWNER_SETUP.md). Not verified on live services.
 0. Owner chat, read-only GitHub, project edit/delete and request logging are in PR #3. Apply proposed migrations 0001, 0002 and 0003 in order and follow [owner setup](OWNER_SETUP.md); nothing is verified against live services.
 1. Recovery diff reconciled, frozen installation verified and 170 hydrated desktop/mobile checks and four browser interactions passed. Verify remote CI on exact recovery commit. Never rewrite main history.
 2. Complete the remaining G0 acceptance checklist in [repository audit and plan](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md).
