@@ -46,3 +46,5 @@ Read `docs/NEXT_ACTIONS.md` and `docs/IMPLEMENTATION_LEDGER.md` before changing 
 - Routing order, capability evidence and verification checks are pure rules in `src/lib/registry/gateway.ts`; requests may only route to verified, unpaused connections. Why: one gateway rule set, testable without a backend.
 - Forms show only what is required; optional settings go under a collapsed "More options" with defaults. Why: zero-friction setup.
 
+
+- G1 persistence uses only public.omni_g1 with admin-controlled owner membership, private tables and atomic audit; never expose private mutation helpers or integrate a second auth stack. Why: one owner-only persistence boundary.

@@ -1,0 +1,11 @@
+# Current commissioning tasks
+
+- [x] Verify dedicated database/schema; apply additive G1 migration and restrictive grants/RLS.
+- [x] Run synthetic rollback-only authorization, contract, audit, version and 500-row probes (85 passed).
+- [x] Disable public signup/anonymous sign-in; store verified preview/Cloud connection server aliases.
+- [x] Preserve and check the existing G0 preview; record commissioning evidence.
+- [ ] Secure owner provisioning, confirmation and live login; waits on owner address confirmation and secure Users editor.
+- [ ] Verified owner membership and owner server configuration; waits on confirmed actual Auth UUID/account.
+- [ ] Direct HTTP owner/non-owner/anonymous tests; waits on functioning JSON API access and provisioned owner.
+- [ ] Candidate one-hour sessions, MFA, immediate revocation, vault/gateway and backup/restore; outside this commissioning-only change, needs candidate review/authorization and owner access.
+- [x] Read completed deep security review: no code/MCP findings; supply-chain result stale (not a fresh dependency audit).
