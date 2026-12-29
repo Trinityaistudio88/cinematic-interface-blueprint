@@ -1,15 +1,70 @@
 {
-  "database_probes": {"passed": 72, "failed": 0, "method": "Synthetic owner and other UUIDs, simulated JWT claims, SET LOCAL ROLE, actual managed database; final deliberate exception rolls back all rows"},
-  "limit_probes": {"passed": 13, "failed": 0, "method": "500/501-row capacity, malformed input and audit checks; rollback-only"},
-  "existing_tests": {"passed": 38, "failed": 0, "files": 6, "command": "bun run test --maxWorkers=2"},
-  "http_checks": {"verified": 0, "blocked_unverified": 6, "response": "non-JSON HTTP 403; expected auth/PostgREST JSON not reached"},
+  "database_probes": {
+    "passed": 72,
+    "failed": 0,
+    "method": "Synthetic owner and other UUIDs, simulated JWT claims, SET LOCAL ROLE, actual managed database; final deliberate exception rolls back all rows"
+  },
+  "limit_probes": {
+    "passed": 13,
+    "failed": 0,
+    "method": "500/501-row capacity, malformed input and audit checks; rollback-only"
+  },
+  "existing_tests": {
+    "passed": 38,
+    "failed": 0,
+    "files": 6,
+    "command": "bun run test --maxWorkers=2"
+  },
+  "http_checks": {
+    "verified": 0,
+    "blocked_unverified": 6,
+    "response": "non-JSON HTTP 403; expected auth/PostgREST JSON not reached"
+  },
   "owner_login": "not performed; no Auth accounts exist",
-  "auth_configuration_tool": {"disable_signup": true, "external_anonymous_users_enabled": false, "result": "updated successfully; independent HTTP read blocked"},
-  "catalog": {"tables": 5, "rls_enabled": 5, "constraints": 32, "indexes": 13, "policies": 2, "enabled_triggers": 6, "private_functions": 21, "public_rpc_scalar_jsonb_security_invoker": true, "rpc_authenticated_execute": true, "rpc_anon_execute": false, "rpc_public_execute": false, "rpc_service_role_execute": false},
-  "rows_after_rollback": {"owner_members": 0, "projects": 0, "memory": 0, "audit_events": 0, "credential_refs": 0},
-  "preview": {"http": 200, "hydrated": true, "locked": false, "page_errors": 0, "handwritten_g0_ui_diff": false},
+  "auth_configuration_tool": {
+    "disable_signup": true,
+    "external_anonymous_users_enabled": false,
+    "result": "updated successfully; independent HTTP read blocked",
+    "email_password_sign_in": true,
+    "email_password_result": "enabled for owner provisioning; signup restrictions, anonymous access and email confirmation left unchanged"
+  },
+  "catalog": {
+    "tables": 5,
+    "rls_enabled": 5,
+    "constraints": 32,
+    "indexes": 13,
+    "policies": 2,
+    "enabled_triggers": 6,
+    "private_functions": 21,
+    "public_rpc_scalar_jsonb_security_invoker": true,
+    "rpc_authenticated_execute": true,
+    "rpc_anon_execute": false,
+    "rpc_public_execute": false,
+    "rpc_service_role_execute": false
+  },
+  "rows_after_rollback": {
+    "owner_members": 0,
+    "projects": 0,
+    "memory": 0,
+    "audit_events": 0,
+    "credential_refs": 0
+  },
+  "preview": {
+    "http": 200,
+    "hydrated": true,
+    "locked": false,
+    "page_errors": 0,
+    "handwritten_g0_ui_diff": false
+  },
   "publication": "unpublished; no PR merged",
   "basic_scan": "no findings",
   "deep_scan": "completed: current code-security and MCP scans have no findings; supply-chain result stale",
-  "g1_complete": false
+  "g1_complete": false,
+  "owner_invitation": {
+    "email": "daniela@trinityai.studio",
+    "address_confirmed": true,
+    "account_exists": false,
+    "invitation_sent": false,
+    "reason": "Documented classic invitation flow requires a published project; publishing is forbidden in this commissioning task"
+  }
 }

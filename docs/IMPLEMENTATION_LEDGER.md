@@ -9,9 +9,8 @@
 | 05 | Existing workbench plus registered developer views, typed services, honest pending panels | Partial UI; remote operations pending |
 | 06 | Universal Brain | Prompt delivered; no implementation verified |
 | 07–15 | Remaining roadmap | Planned |
-| Audit | Restore coherent frontend architecture, fix type errors, guard imports, add checks and implementation plan | Frozen install, local build, 170 hydrated route checks and four browser interactions passed; branch, PR and main post-merge CI passed; live QA pending |
-| G1 commissioning | Dedicated private schema, single owner RPC, versioned project/memory persistence, immutable audit, credential-reference metadata; auth registration restrictions and server aliases | Applied; 85 synthetic rollback SQL probes passed; 6 direct HTTP checks blocked; owner provisioning/login, MFA/session/revocation, vault/gateway and restore incomplete; G0 UI unchanged |
-| G1 application integration | Owner-only boundary, project/memory typed API and route UI; explicit inactive commissioning mode | Candidate reconciliation; live activation remains disabled pending owner enrollment, MFA/revocation and HTTP/restore tests. |
+| Audit | Restore coherent frontend architecture, fix type errors, guard imports, add checks and implementation plan | Frozen install, local build, 170 hydrated route checks and four browser interactions passed; remote CI/live QA pending |
+| G1 commissioning | Dedicated private schema, single owner RPC, versioned project/memory persistence, immutable audit, credential-reference metadata; auth registration restrictions and server aliases | Applied; 85 synthetic rollback SQL probes passed; 6 direct HTTP checks blocked; owner invitation address confirmed and email sign-in enabled, but no owner account/login yet; MFA/session/revocation, vault/gateway and restore incomplete; G0 UI unchanged |
 See [G1 commissioning](G1_COMMISSIONING.md) for evidence and secure owner steps.
 
 See [repository audit and roadmap](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md) for authoritative readiness gates.

@@ -1,5 +1,6 @@
 # Next actions
-1. G0 recovery merged and post-merge CI passed; retain physical-device and manual accessibility acceptance for release.
-2. G1 database migration applied; 85 rollback-only SQL probes passed. Reconcile PR #2 without changing managed files; re-run frozen install, typecheck, tests, build and browser matrix on the reconciled candidate. The existing Lovable preview is session-only; all private APIs remain closed while OMNI_OWNER_ACCESS_ENABLED is unset or 0. Do not activate or publish.
-3. Securely provision confirmed owner, membership, actual immutable owner ID and email; verify invitation acceptance, custom Cloud origin, direct HTTP authorization, one-hour sessions, MFA/revocation, rate limits, vault and restore. See [G1 commissioning](G1_COMMISSIONING.md). Only enable owner access after independent acceptance.
-4. Commission model/provider gateway (G2), then Universal Brain (G3), then extension runtime and workforce. Complete in dependency order. Never rewrite history or promote unverified security.
+1. Recovery diff reconciled, frozen installation verified and 170 hydrated desktop/mobile checks and four browser interactions passed. Verify remote CI on exact recovery commit. Never rewrite main history.
+2. Complete the remaining G0 acceptance checklist in [repository audit and plan](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md).
+3. G1 schema and RPC applied; 85 rollback-only SQL probes passed. Complete secure owner provisioning (invitation address confirmed; no account yet), confirmed login/membership, owner server configuration, direct HTTP verification, one-hour sessions/MFA/revocation and backup/restore before certification. See [G1 commissioning](G1_COMMISSIONING.md). Keep G0 UI unlocked and unchanged; do not merge PR #2 or publish.
+4. Commission model/provider and connector gateway (G2), then Universal Brain (G3), then extension runtime and workforce.
+5. Complete the remaining gates in order. Do not send new features into production before P0 security and evidence.
