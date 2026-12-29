@@ -12,3 +12,4 @@
 - [x] Session assurance code and tests behind the inactive gate (second factor, one-hour rule, database session check, revoking sign-out).
 - [ ] Apply proposed migration 0001 and run v2 + session probes; waits on owner approval.
 - [ ] Authenticator enrolment for the real owner and live verification of sign-in, expiry and revocation; waits on the secure owner account.
+- [ ] Apply approved migration 0001, run 131 rollback-only probes, validate catalog before/after and record evidence.
