@@ -12,7 +12,12 @@ export function OmniMark({ className }: { className?: string }) {
 
 export function OmniWordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-display text-[15px] leading-none font-extrabold tracking-tight uppercase", className)}>
+    <span
+      className={cn(
+        "font-display text-[15px] leading-none font-extrabold tracking-tight uppercase",
+        className,
+      )}
+    >
       Trinity <span className="text-primary">Omni</span>
     </span>
   );

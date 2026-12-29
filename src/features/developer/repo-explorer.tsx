@@ -45,7 +45,11 @@ export function RepoExplorer({ onOpen }: { onOpen: (file: GitHubFile) => void })
           : null}
       </select>
       {path ? (
-        <button type="button" className={row} onClick={() => setPath(path.split("/").slice(0, -1).join("/"))}>
+        <button
+          type="button"
+          className={row}
+          onClick={() => setPath(path.split("/").slice(0, -1).join("/"))}
+        >
           <ChevronLeft className="size-3.5" aria-hidden /> Up
         </button>
       ) : null}
@@ -61,7 +65,9 @@ export function RepoExplorer({ onOpen }: { onOpen: (file: GitHubFile) => void })
                 <button
                   type="button"
                   className={row}
-                  onClick={() => (item.kind === "directory" ? setPath(item.path) : void open(item.path))}
+                  onClick={() =>
+                    item.kind === "directory" ? setPath(item.path) : void open(item.path)
+                  }
                 >
                   {item.kind === "directory" ? (
                     <Folder className="size-3.5 shrink-0" aria-hidden />

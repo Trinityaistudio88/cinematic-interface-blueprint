@@ -62,7 +62,6 @@ export function rpcFailure(status: number): Response {
               ? [429, "limit-reached"]
               : [503, "storage-unavailable"];
   // A refused identity means this is no longer an assured owner session: drop the cookie.
-  const headers: HeadersInit =
-    code === 401 || code === 403 ? { "Set-Cookie": cookie("", 0) } : {};
+  const headers: HeadersInit = code === 401 || code === 403 ? { "Set-Cookie": cookie("", 0) } : {};
   return json(code as number, { error }, headers);
 }

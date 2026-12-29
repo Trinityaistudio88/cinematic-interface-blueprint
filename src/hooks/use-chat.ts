@@ -26,7 +26,12 @@ export function turnMessages(turn: TurnRow): Message[] {
     ];
   return [
     question,
-    { ...base, id: turn.id + ":n", role: "notice", content: "No reply was saved for this message." },
+    {
+      ...base,
+      id: turn.id + ":n",
+      role: "notice",
+      content: "No reply was saved for this message.",
+    },
   ];
 }
 
@@ -149,7 +154,9 @@ export function useChat(activeId: string | null) {
         });
       show([
         ...answered,
-        ...(warning ? [{ ...reply, id: turnId + ":n", role: "notice" as const, content: warning }] : []),
+        ...(warning
+          ? [{ ...reply, id: turnId + ":n", role: "notice" as const, content: warning }]
+          : []),
       ]);
       // Only a turn the server accepted makes this a saved conversation.
       if (result.ok || text) omni.patch("conversations", conversation.id, { origin: "persisted" });
@@ -161,5 +168,12 @@ export function useChat(activeId: string | null) {
   );
 
   // A reply must not be appended before the earlier turns have arrived.
-  return { live, busy: busy || needsTurns, model: status.data?.ok ? status.data.data.model : null, send, update, remove };
+  return {
+    live,
+    busy: busy || needsTurns,
+    model: status.data?.ok ? status.data.data.model : null,
+    send,
+    update,
+    remove,
+  };
 }

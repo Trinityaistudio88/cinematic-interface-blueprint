@@ -1,4 +1,18 @@
-import { ArrowUp, AtSign, Bot, ChevronDown, Maximize2, Mic, Minimize2, Paperclip, Slash, Square, Wrench, X, Zap } from "lucide-react";
+import {
+  ArrowUp,
+  AtSign,
+  Bot,
+  ChevronDown,
+  Maximize2,
+  Mic,
+  Minimize2,
+  Paperclip,
+  Slash,
+  Square,
+  Wrench,
+  X,
+  Zap,
+} from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -47,7 +61,10 @@ function MultiPicker({
 }) {
   return (
     <Popover>
-      <PopoverTrigger className={cn(chip, selected.length > 0 && "border-primary text-primary")} aria-label={`Select ${label.toLowerCase()}`}>
+      <PopoverTrigger
+        className={cn(chip, selected.length > 0 && "border-primary text-primary")}
+        aria-label={`Select ${label.toLowerCase()}`}
+      >
         <Icon className="size-3.5" aria-hidden />
         {label}
         {selected.length > 0 ? <span className="font-mono">{selected.length}</span> : null}
@@ -65,12 +82,20 @@ function MultiPicker({
                   <label className="flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-2 hover:bg-accent">
                     <Checkbox
                       checked={checked}
-                      onCheckedChange={() => onChange(checked ? selected.filter((name) => name !== option.name) : [...selected, option.name])}
+                      onCheckedChange={() =>
+                        onChange(
+                          checked
+                            ? selected.filter((name) => name !== option.name)
+                            : [...selected, option.name],
+                        )
+                      }
                       className="mt-0.5"
                     />
                     <span className="min-w-0">
                       <span className="block truncate text-sm">{option.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{option.note}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {option.note}
+                      </span>
                     </span>
                   </label>
                 </li>
@@ -78,14 +103,22 @@ function MultiPicker({
             })}
           </ul>
         )}
-        <p className="border-t border-line px-3 py-2 text-xs text-muted-foreground">Left empty, the system chooses automatically.</p>
+        <p className="border-t border-line px-3 py-2 text-xs text-muted-foreground">
+          Left empty, the system chooses automatically.
+        </p>
       </PopoverContent>
     </Popover>
   );
 }
 
 /** The universal intelligence composer: minimal by default, expandable on demand. */
-export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSubmit) => void; autoFocus?: boolean }) {
+export function Composer({
+  onSubmit,
+  autoFocus,
+}: {
+  onSubmit: (input: ComposerSubmit) => void;
+  autoFocus?: boolean;
+}) {
   const { draft, activeModelId } = useOmniState();
   const models = useCollection("models");
   const skills = useCollection("skills");
@@ -108,7 +141,9 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
   const [dismissed, setDismissed] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const dictation = useDictation((phrase) => setText((current) => (current ? `${current} ${phrase}` : phrase)));
+  const dictation = useDictation((phrase) =>
+    setText((current) => (current ? `${current} ${phrase}` : phrase)),
+  );
 
   useEffect(() => {
     if (draft) {
@@ -149,16 +184,35 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
     for (const [group, names] of pool) {
       for (const name of names) {
         if (name.toLowerCase().includes(needle)) {
-          out.push({ key: `${group}:${name}`, insert: `@${name.replace(/\s+/g, "-")} `, label: name, detail: group, group });
+          out.push({
+            key: `${group}:${name}`,
+            insert: `@${name.replace(/\s+/g, "-")} `,
+            label: name,
+            detail: group,
+            group,
+          });
         }
       }
     }
     return out.slice(0, 8);
-  }, [text, dismissed, agents, projects, skills, plugins, artifacts, conversations, connections, memory]);
+  }, [
+    text,
+    dismissed,
+    agents,
+    projects,
+    skills,
+    plugins,
+    artifacts,
+    conversations,
+    connections,
+    memory,
+  ]);
 
   const apply = (suggestion: Suggestion) => {
     setText((current) =>
-      suggestion.group === "Commands" ? suggestion.insert : current.replace(/@([^\s@]*)$/, suggestion.insert),
+      suggestion.group === "Commands"
+        ? suggestion.insert
+        : current.replace(/@([^\s@]*)$/, suggestion.insert),
     );
     setHighlight(0);
     input.current?.focus();
@@ -214,17 +268,35 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
   return (
     <div className="relative">
       {suggestions.length > 0 ? (
-        <ul role="listbox" aria-label="Suggestions" className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-72 overflow-y-auto rounded-md border border-line-strong bg-popover p-1.5 shadow-2xl">
+        <ul
+          role="listbox"
+          aria-label="Suggestions"
+          className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-72 overflow-y-auto rounded-md border border-line-strong bg-popover p-1.5 shadow-2xl"
+        >
           {suggestions.map((suggestion, index) => (
             <li key={suggestion.key} role="option" aria-selected={index === highlight}>
               <button
                 type="button"
                 onMouseEnter={() => setHighlight(index)}
                 onClick={() => apply(suggestion)}
-                className={cn("flex w-full items-center gap-3 rounded-sm px-2.5 py-2 text-left text-sm", index === highlight && "bg-accent")}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-sm px-2.5 py-2 text-left text-sm",
+                  index === highlight && "bg-accent",
+                )}
               >
-                <span className={cn("shrink-0", suggestion.group === "Commands" ? "w-24 font-mono text-xs text-primary" : "max-w-48 truncate font-medium")}>{suggestion.label}</span>
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">{suggestion.detail}</span>
+                <span
+                  className={cn(
+                    "shrink-0",
+                    suggestion.group === "Commands"
+                      ? "w-24 font-mono text-xs text-primary"
+                      : "max-w-48 truncate font-medium",
+                  )}
+                >
+                  {suggestion.label}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                  {suggestion.detail}
+                </span>
               </button>
             </li>
           ))}
@@ -235,17 +307,28 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
         {attachments.length > 0 ? (
           <ul className="flex flex-wrap gap-1.5 px-3 pt-3">
             {attachments.map((name) => (
-              <li key={name} className="inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-1 text-xs">
+              <li
+                key={name}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-1 text-xs"
+              >
                 <Paperclip className="size-3" aria-hidden />
                 <span className="max-w-40 truncate">{name}</span>
-                <button type="button" onClick={() => setAttachments((current) => current.filter((item) => item !== name))} aria-label={`Remove ${name}`}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAttachments((current) => current.filter((item) => item !== name))
+                  }
+                  aria-label={`Remove ${name}`}
+                >
                   <X className="size-3" aria-hidden />
                 </button>
               </li>
             ))}
           </ul>
         ) : null}
-        <label htmlFor="composer-input" className="sr-only">Message</label>
+        <label htmlFor="composer-input" className="sr-only">
+          Message
+        </label>
         <textarea
           id="composer-input"
           ref={input}
@@ -259,7 +342,11 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
           onKeyDown={onKeyDown}
           onPaste={(event) => {
             const files = Array.from(event.clipboardData.files);
-            if (files.length > 0) setAttachments((current) => [...current, ...files.map((file) => file.name || "Pasted image")]);
+            if (files.length > 0)
+              setAttachments((current) => [
+                ...current,
+                ...files.map((file) => file.name || "Pasted image"),
+              ]);
           }}
           rows={expanded ? 10 : 2}
           placeholder="Ask, or type / for commands and @ to reference something"
@@ -267,7 +354,10 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
         />
         <div className="flex items-center gap-1.5 overflow-x-auto px-3 pt-1 pb-3">
           <Popover>
-            <PopoverTrigger className={cn(chip, "border-line-strong text-foreground")} aria-label="Operating mode">
+            <PopoverTrigger
+              className={cn(chip, "border-line-strong text-foreground")}
+              aria-label="Operating mode"
+            >
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
               {mode === "auto" ? `Auto · ${effectiveLabel}` : modeMeta?.label}
               <ChevronDown className="size-3" aria-hidden />
@@ -280,9 +370,19 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
                       type="button"
                       onClick={() => setMode(entry.id)}
                       aria-pressed={mode === entry.id}
-                      className={cn("flex w-full items-baseline gap-3 rounded-sm px-2.5 py-2 text-left hover:bg-accent", mode === entry.id && "bg-accent")}
+                      className={cn(
+                        "flex w-full items-baseline gap-3 rounded-sm px-2.5 py-2 text-left hover:bg-accent",
+                        mode === entry.id && "bg-accent",
+                      )}
                     >
-                      <span className={cn("w-20 shrink-0 text-sm font-medium", mode === entry.id && "text-primary")}>{entry.label}</span>
+                      <span
+                        className={cn(
+                          "w-20 shrink-0 text-sm font-medium",
+                          mode === entry.id && "text-primary",
+                        )}
+                      >
+                        {entry.label}
+                      </span>
                       <span className="text-xs text-muted-foreground">{entry.hint}</span>
                     </button>
                   </li>
@@ -291,25 +391,65 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
             </PopoverContent>
           </Popover>
 
-          <MultiPicker icon={Zap} label="Skills" empty="No skills installed yet. Add one in Control." options={skills.map((skill) => ({ id: skill.id, name: skill.name, note: skill.description }))} selected={pickedSkills} onChange={setPickedSkills} />
-          <MultiPicker icon={Wrench} label="Tools" empty="No services connected yet. Tools come from connections." options={connections.map((connection) => ({ id: connection.id, name: connection.name, note: connection.protocol }))} selected={pickedTools} onChange={setPickedTools} />
+          <MultiPicker
+            icon={Zap}
+            label="Skills"
+            empty="No skills installed yet. Add one in Control."
+            options={skills.map((skill) => ({
+              id: skill.id,
+              name: skill.name,
+              note: skill.description,
+            }))}
+            selected={pickedSkills}
+            onChange={setPickedSkills}
+          />
+          <MultiPicker
+            icon={Wrench}
+            label="Tools"
+            empty="No services connected yet. Tools come from connections."
+            options={connections.map((connection) => ({
+              id: connection.id,
+              name: connection.name,
+              note: connection.protocol,
+            }))}
+            selected={pickedTools}
+            onChange={setPickedTools}
+          />
 
           <Popover>
-            <PopoverTrigger className={cn(chip, agent && "border-primary text-primary")} aria-label="Select agent">
+            <PopoverTrigger
+              className={cn(chip, agent && "border-primary text-primary")}
+              aria-label="Select agent"
+            >
               <Bot className="size-3.5" aria-hidden />
               {agent ?? "Agent"}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-64 p-1.5">
               {agents.length === 0 ? (
-                <p className="px-2 py-3 text-sm text-muted-foreground">No AI employees yet. Create one in Automation.</p>
+                <p className="px-2 py-3 text-sm text-muted-foreground">
+                  No AI employees yet. Create one in Automation.
+                </p>
               ) : (
                 <ul>
                   <li>
-                    <button type="button" onClick={() => setAgent(null)} className="w-full rounded-sm px-2.5 py-2 text-left text-sm hover:bg-accent">No agent</button>
+                    <button
+                      type="button"
+                      onClick={() => setAgent(null)}
+                      className="w-full rounded-sm px-2.5 py-2 text-left text-sm hover:bg-accent"
+                    >
+                      No agent
+                    </button>
                   </li>
                   {agents.map((item) => (
                     <li key={item.id}>
-                      <button type="button" onClick={() => setAgent(item.name)} className={cn("w-full rounded-sm px-2.5 py-2 text-left text-sm hover:bg-accent", agent === item.name && "text-primary")}>
+                      <button
+                        type="button"
+                        onClick={() => setAgent(item.name)}
+                        className={cn(
+                          "w-full rounded-sm px-2.5 py-2 text-left text-sm hover:bg-accent",
+                          agent === item.name && "text-primary",
+                        )}
+                      >
                         {item.name}
                       </button>
                     </li>
@@ -319,13 +459,35 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
             </PopoverContent>
           </Popover>
 
-          <span className="hidden truncate px-1 text-xs text-muted-foreground lg:inline">{activeModel ? activeModel.name : "No model connected"}</span>
+          <span className="hidden truncate px-1 text-xs text-muted-foreground lg:inline">
+            {activeModel ? activeModel.name : "No model connected"}
+          </span>
 
           <div className="ml-auto flex shrink-0 items-center gap-0.5">
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Insert command" onClick={() => { setText("/"); setDismissed(false); input.current?.focus(); }}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Insert command"
+              onClick={() => {
+                setText("/");
+                setDismissed(false);
+                input.current?.focus();
+              }}
+            >
               <Slash />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Reference something" onClick={() => { setText((current) => `${current}${current && !current.endsWith(" ") ? " " : ""}@`); setDismissed(false); input.current?.focus(); }}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Reference something"
+              onClick={() => {
+                setText((current) => `${current}${current && !current.endsWith(" ") ? " " : ""}@`);
+                setDismissed(false);
+                input.current?.focus();
+              }}
+            >
               <AtSign />
             </Button>
             <input
@@ -341,7 +503,13 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
                 event.target.value = "";
               }}
             />
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Attach files" onClick={() => fileInput.current?.click()}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Attach files"
+              onClick={() => fileInput.current?.click()}
+            >
               <Paperclip />
             </Button>
             <Button
@@ -356,10 +524,23 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
             >
               {dictation.listening ? <Square /> : <Mic />}
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={expanded ? "Shrink composer" : "Expand composer"} onClick={() => setExpanded((current) => !current)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={expanded ? "Shrink composer" : "Expand composer"}
+              onClick={() => setExpanded((current) => !current)}
+            >
               {expanded ? <Minimize2 /> : <Maximize2 />}
             </Button>
-            <Button type="button" size="icon-sm" className="ml-1" disabled={!text.trim()} onClick={submit} aria-label="Send">
+            <Button
+              type="button"
+              size="icon-sm"
+              className="ml-1"
+              disabled={!text.trim()}
+              onClick={submit}
+              aria-label="Send"
+            >
               <ArrowUp />
             </Button>
           </div>

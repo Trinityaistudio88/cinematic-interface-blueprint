@@ -53,7 +53,10 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const runtime = typeof process !== "undefined" ? process.env : {};
-      const settings: Record<string, unknown> = { ...runtime, ...(typeof env === "object" && env !== null ? env : {}) };
+      const settings: Record<string, unknown> = {
+        ...runtime,
+        ...(typeof env === "object" && env !== null ? env : {}),
+      };
       const boundary = await foundationBoundary(request, settings);
       if (boundary) return boundary;
       const handler = await getServerEntry();
@@ -62,7 +65,8 @@ export default {
       if (normalized.headers.get("content-type")?.includes("text/html")) {
         const headers = new Headers(normalized.headers);
         headers.set("Cache-Control", "private, no-store");
-        for (const [name, value] of Object.entries(securityHeaders(settings))) headers.set(name, value);
+        for (const [name, value] of Object.entries(securityHeaders(settings)))
+          headers.set(name, value);
         return new Response(normalized.body, { status: normalized.status, headers });
       }
       return normalized;

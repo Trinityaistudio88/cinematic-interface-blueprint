@@ -36,7 +36,13 @@ import {
 import { SectionLink } from "@/components/omni/section-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +52,13 @@ import { useDictation } from "@/hooks/use-dictation";
 import { services } from "@/lib/api/client";
 import { connectionStatus, type Project } from "@/lib/contracts";
 import type { Section } from "@/lib/registry/environments";
-import { newId, omni, type PolicyChoice, useCollection, useOmniState } from "@/lib/store/omni-store";
+import {
+  newId,
+  omni,
+  type PolicyChoice,
+  useCollection,
+  useOmniState,
+} from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
 
 type Props = { section: Section };
@@ -62,7 +74,14 @@ function useGreeting(): { greeting: string; date: string } {
     const now = new Date();
     const hour = now.getHours();
     setValue({
-      greeting: hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      greeting:
+        hour < 5
+          ? "Good night"
+          : hour < 12
+            ? "Good morning"
+            : hour < 18
+              ? "Good afternoon"
+              : "Good evening",
       date: now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }),
     });
   }, []);
@@ -83,9 +102,13 @@ export function CommandHome(_: Props) {
   const conversations = useCollection("conversations");
 
   const pending = approvals.filter((approval) => approval.status === "pending");
-  const active = missions.filter((mission) => mission.status === "running" || mission.status === "waiting-approval");
+  const active = missions.filter(
+    (mission) => mission.status === "running" || mission.status === "waiting-approval",
+  );
   const failed = missions.filter((mission) => mission.status === "failed");
-  const live = connections.filter((connection) => connectionStatus(connection) === "verified-live").length;
+  const live = connections.filter(
+    (connection) => connectionStatus(connection) === "verified-live",
+  ).length;
   const lastConversation = conversations.at(-1);
 
   const submit = (event: FormEvent) => {
@@ -96,9 +119,28 @@ export function CommandHome(_: Props) {
   };
 
   const setup = [
-    ...(connections.length === 0 ? [{ label: "Connect an AI provider", detail: "RelayModels is ready as a template.", env: "control", section: "connections" }] : []),
-    { label: "Add your first skill", detail: "Paste or upload a SKILL.md file.", env: "control", section: "skills" },
-    { label: "Review the security posture", detail: "See which protections exist today.", env: "control", section: "security" },
+    ...(connections.length === 0
+      ? [
+          {
+            label: "Connect an AI provider",
+            detail: "RelayModels is ready as a template.",
+            env: "control",
+            section: "connections",
+          },
+        ]
+      : []),
+    {
+      label: "Add your first skill",
+      detail: "Paste or upload a SKILL.md file.",
+      env: "control",
+      section: "skills",
+    },
+    {
+      label: "Review the security posture",
+      detail: "See which protections exist today.",
+      env: "control",
+      section: "security",
+    },
   ];
 
   return (
@@ -116,10 +158,17 @@ export function CommandHome(_: Props) {
             ) : null}
             .
           </h1>
-          <p className="statement rise-in mt-4 text-2xl text-muted-foreground sm:text-3xl">What would you like to move forward?</p>
+          <p className="statement rise-in mt-4 text-2xl text-muted-foreground sm:text-3xl">
+            What would you like to move forward?
+          </p>
 
-          <form onSubmit={submit} className="rise-in mt-8 rounded-md border border-line-strong bg-surface transition-colors focus-within:border-primary">
-            <label htmlFor="command-input" className="sr-only">Tell Trinity Omni what you want</label>
+          <form
+            onSubmit={submit}
+            className="rise-in mt-8 rounded-md border border-line-strong bg-surface transition-colors focus-within:border-primary"
+          >
+            <label htmlFor="command-input" className="sr-only">
+              Tell Trinity Omni what you want
+            </label>
             <textarea
               id="command-input"
               value={text}
@@ -132,20 +181,39 @@ export function CommandHome(_: Props) {
               className="block w-full resize-none bg-transparent px-4 pt-4 text-base outline-hidden placeholder:text-muted-foreground sm:text-lg"
             />
             <div className="flex items-center justify-between gap-2 px-3 pb-3">
-              <p className="truncate text-xs text-muted-foreground">Opens in Intelligence, where you choose mode, model, skills and tools.</p>
-              <Button type="submit" size="icon" disabled={!text.trim()} aria-label="Continue in Intelligence">
+              <p className="truncate text-xs text-muted-foreground">
+                Opens in Intelligence, where you choose mode, model, skills and tools.
+              </p>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!text.trim()}
+                aria-label="Continue in Intelligence"
+              >
                 <ArrowUp />
               </Button>
             </div>
           </form>
 
           <div className="rise-in mt-4 flex flex-wrap gap-2">
-            <SectionLink env="intelligence" className={linkButton}>New conversation</SectionLink>
-            <SectionLink env="automation" section="missions" className={linkButton}>New mission</SectionLink>
-            <SectionLink env="command" section="jarvis" className={linkButton}>JARVIS</SectionLink>
-            <SectionLink env="control" section="skills" className={linkButton}>Add a skill</SectionLink>
-            <SectionLink env="control" section="connections" className={linkButton}>Connect a service</SectionLink>
-            <SectionLink env="studio" className={linkButton}>Open Studio</SectionLink>
+            <SectionLink env="intelligence" className={linkButton}>
+              New conversation
+            </SectionLink>
+            <SectionLink env="automation" section="missions" className={linkButton}>
+              New mission
+            </SectionLink>
+            <SectionLink env="command" section="jarvis" className={linkButton}>
+              JARVIS
+            </SectionLink>
+            <SectionLink env="control" section="skills" className={linkButton}>
+              Add a skill
+            </SectionLink>
+            <SectionLink env="control" section="connections" className={linkButton}>
+              Connect a service
+            </SectionLink>
+            <SectionLink env="studio" className={linkButton}>
+              Open Studio
+            </SectionLink>
           </div>
         </div>
       </section>
@@ -154,13 +222,24 @@ export function CommandHome(_: Props) {
         <Panel
           title="Needs your attention"
           className="lg:col-span-2"
-          action={<SectionLink env="command" section="approvals" className="text-xs text-primary hover:underline">All approvals</SectionLink>}
+          action={
+            <SectionLink
+              env="command"
+              section="approvals"
+              className="text-xs text-primary hover:underline"
+            >
+              All approvals
+            </SectionLink>
+          }
           bodyClassName="p-0"
         >
           {pending.length + failed.length > 0 ? (
             <ul className="divide-y divide-line">
               {pending.map((approval) => (
-                <li key={approval.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+                <li
+                  key={approval.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
+                >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <span className="truncate">{approval.title}</span>
@@ -170,34 +249,60 @@ export function CommandHome(_: Props) {
                       {approval.requestedBy} · {approval.action} · {approval.risk} risk
                     </p>
                   </div>
-                  <SectionLink env="command" section="approvals" className="shrink-0 text-xs font-medium text-primary hover:underline">Review</SectionLink>
+                  <SectionLink
+                    env="command"
+                    section="approvals"
+                    className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  >
+                    Review
+                  </SectionLink>
                 </li>
               ))}
               {failed.map((mission) => (
-                <li key={mission.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+                <li
+                  key={mission.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
+                >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <span className="truncate">{mission.title} failed</span>
                       <OriginTag origin={mission.origin} />
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{mission.objective}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {mission.objective}
+                    </p>
                   </div>
-                  <SectionLink env="automation" section="recovery" className="shrink-0 text-xs font-medium text-primary hover:underline">Recover</SectionLink>
+                  <SectionLink
+                    env="automation"
+                    section="recovery"
+                    className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  >
+                    Recover
+                  </SectionLink>
                 </li>
               ))}
             </ul>
           ) : (
             <div className="p-4">
-              <p className="text-sm text-muted-foreground">No approvals are waiting and nothing has failed. To get the system ready:</p>
+              <p className="text-sm text-muted-foreground">
+                No approvals are waiting and nothing has failed. To get the system ready:
+              </p>
               <ul className="mt-3 divide-y divide-line">
                 {setup.map((item) => (
                   <li key={item.label}>
-                    <SectionLink env={item.env} section={item.section} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+                    <SectionLink
+                      env={item.env}
+                      section={item.section}
+                      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3"
+                    >
                       <span className="min-w-0">
                         <span className="block text-sm font-medium">{item.label}</span>
                         <span className="block text-xs text-muted-foreground">{item.detail}</span>
                       </span>
-                      <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
+                      <ArrowRight
+                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                        aria-hidden
+                      />
                     </SectionLink>
                   </li>
                 ))}
@@ -221,18 +326,32 @@ export function CommandHome(_: Props) {
             ))}
           </dl>
           <p className="mt-5 border-t border-line pt-3 text-xs text-muted-foreground">
-            {prefs.demo ? "Counts include demo records." : "Counts are real."} A written morning briefing needs a connected AI provider.
+            {prefs.demo ? "Counts include demo records." : "Counts are real."} A written morning
+            briefing needs a connected AI provider.
           </p>
         </Panel>
 
         <Panel
           title="In motion"
           className="lg:col-span-2"
-          action={<SectionLink env="automation" section="missions" className="text-xs text-primary hover:underline">Mission control</SectionLink>}
+          action={
+            <SectionLink
+              env="automation"
+              section="missions"
+              className="text-xs text-primary hover:underline"
+            >
+              Mission control
+            </SectionLink>
+          }
           bodyClassName="p-0"
         >
           {active.length === 0 ? (
-            <EmptyState icon={Target} title="Nothing is running" body="Missions appear here while they execute. Running them needs execution workers." className="py-8" />
+            <EmptyState
+              icon={Target}
+              title="Nothing is running"
+              body="Missions appear here while they execute. Running them needs execution workers."
+              className="py-8"
+            />
           ) : (
             <ul className="divide-y divide-line">
               {active.map((mission) => {
@@ -241,7 +360,13 @@ export function CommandHome(_: Props) {
                   <li key={mission.id} className="px-4 py-3.5">
                     <div className="flex items-center justify-between gap-3">
                       <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                        <span className={cn("size-1.5 shrink-0 rounded-full", mission.status === "running" ? "pulse-dot bg-primary" : "bg-warning")} aria-hidden />
+                        <span
+                          className={cn(
+                            "size-1.5 shrink-0 rounded-full",
+                            mission.status === "running" ? "pulse-dot bg-primary" : "bg-warning",
+                          )}
+                          aria-hidden
+                        />
                         <span className="truncate">{mission.title}</span>
                         <OriginTag origin={mission.origin} />
                       </p>
@@ -251,11 +376,26 @@ export function CommandHome(_: Props) {
                     </div>
                     <div className="mt-2.5 flex gap-1" aria-hidden>
                       {mission.steps.map((step, index) => (
-                        <span key={index} className={cn("h-1 flex-1", step.status === "done" ? "bg-foreground" : step.status === "running" ? "bg-primary" : step.status === "waiting-approval" ? "bg-warning" : "bg-line-strong")} />
+                        <span
+                          key={index}
+                          className={cn(
+                            "h-1 flex-1",
+                            step.status === "done"
+                              ? "bg-foreground"
+                              : step.status === "running"
+                                ? "bg-primary"
+                                : step.status === "waiting-approval"
+                                  ? "bg-warning"
+                                  : "bg-line-strong",
+                          )}
+                        />
                       ))}
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      {mission.status === "waiting-approval" ? "Waiting for your approval" : (mission.steps.find((step) => step.status === "running")?.title ?? "Working")}
+                      {mission.status === "waiting-approval"
+                        ? "Waiting for your approval"
+                        : (mission.steps.find((step) => step.status === "running")?.title ??
+                          "Working")}
                     </p>
                   </li>
                 );
@@ -271,17 +411,33 @@ export function CommandHome(_: Props) {
                 <span className="truncate">{lastConversation.title}</span>
                 <OriginTag origin={lastConversation.origin} />
               </p>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{lastConversation.messages.at(-1)?.content.slice(0, 140)}</p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                {lastConversation.messages.at(-1)?.content.slice(0, 140)}
+              </p>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
                 Continue <ArrowRight className="size-3" aria-hidden />
               </span>
             </SectionLink>
           ) : (
-            <p className="text-sm text-muted-foreground">Your most recent conversation appears here so you can pick up where you left off.</p>
+            <p className="text-sm text-muted-foreground">
+              Your most recent conversation appears here so you can pick up where you left off.
+            </p>
           )}
         </Panel>
 
-        <Panel title="Projects" action={<SectionLink env="command" section="projects" className="text-xs text-primary hover:underline">All projects</SectionLink>} bodyClassName="p-0">
+        <Panel
+          title="Projects"
+          action={
+            <SectionLink
+              env="command"
+              section="projects"
+              className="text-xs text-primary hover:underline"
+            >
+              All projects
+            </SectionLink>
+          }
+          bodyClassName="p-0"
+        >
           <ul className="divide-y divide-line">
             {projects.slice(0, 4).map((project) => (
               <li key={project.id} className="flex items-center gap-3 px-4 py-2.5">
@@ -293,9 +449,19 @@ export function CommandHome(_: Props) {
           </ul>
         </Panel>
 
-        <Panel title="AI employees" action={<SectionLink env="automation" className="text-xs text-primary hover:underline">Directory</SectionLink>} bodyClassName="p-0">
+        <Panel
+          title="AI employees"
+          action={
+            <SectionLink env="automation" className="text-xs text-primary hover:underline">
+              Directory
+            </SectionLink>
+          }
+          bodyClassName="p-0"
+        >
           {agents.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">No AI employees yet. Create one in Automation.</p>
+            <p className="p-4 text-sm text-muted-foreground">
+              No AI employees yet. Create one in Automation.
+            </p>
           ) : (
             <ul className="divide-y divide-line">
               {agents.map((agent) => (
@@ -303,7 +469,11 @@ export function CommandHome(_: Props) {
                   <Monogram name={agent.name} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{agent.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{agent.kind === "external" ? "External · not connected" : "Draft · not running"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {agent.kind === "external"
+                        ? "External · not connected"
+                        : "Draft · not running"}
+                    </span>
                   </span>
                   <OriginTag origin={agent.origin} />
                 </li>
@@ -312,9 +482,23 @@ export function CommandHome(_: Props) {
           )}
         </Panel>
 
-        <Panel title="Recent activity" action={<SectionLink env="command" section="activity" className="text-xs text-primary hover:underline">Full record</SectionLink>} bodyClassName="p-0">
+        <Panel
+          title="Recent activity"
+          action={
+            <SectionLink
+              env="command"
+              section="activity"
+              className="text-xs text-primary hover:underline"
+            >
+              Full record
+            </SectionLink>
+          }
+          bodyClassName="p-0"
+        >
           {activity.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">Nothing has executed yet. Real actions are recorded here as they happen.</p>
+            <p className="p-4 text-sm text-muted-foreground">
+              Nothing has executed yet. Real actions are recorded here as they happen.
+            </p>
           ) : (
             <ul className="divide-y divide-line">
               {activity.slice(0, 4).map((event) => (
@@ -333,13 +517,21 @@ export function CommandHome(_: Props) {
 
 /* ================= JARVIS ================= */
 
-const BRIEFING_ITEMS = ["Missions and approvals", "Calendar and reminders", "Project changes", "Usage and budget", "Suggested next actions"];
+const BRIEFING_ITEMS = [
+  "Missions and approvals",
+  "Calendar and reminders",
+  "Project changes",
+  "Usage and budget",
+  "Suggested next actions",
+];
 
 export function Jarvis({ section }: Props) {
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [briefing, setBriefing] = useState<Record<string, boolean>>({});
-  const dictation = useDictation((phrase) => setText((current) => (current ? `${current} ${phrase}` : phrase)));
+  const dictation = useDictation((phrase) =>
+    setText((current) => (current ? `${current} ${phrase}` : phrase)),
+  );
 
   const handOff = () => {
     dictation.stop();
@@ -359,10 +551,16 @@ export function Jarvis({ section }: Props) {
             aria-label={dictation.listening ? "Stop dictation" : "Start dictation"}
             className={cn(
               "flex size-28 items-center justify-center rounded-full border transition-colors disabled:opacity-40",
-              dictation.listening ? "border-primary bg-primary text-primary-foreground shadow-[0_0_64px_var(--glow)]" : "border-line-strong hover:border-primary hover:text-primary",
+              dictation.listening
+                ? "border-primary bg-primary text-primary-foreground shadow-[0_0_64px_var(--glow)]"
+                : "border-line-strong hover:border-primary hover:text-primary",
             )}
           >
-            {dictation.listening ? <Square className="size-8" aria-hidden /> : <Mic className="size-9" aria-hidden />}
+            {dictation.listening ? (
+              <Square className="size-8" aria-hidden />
+            ) : (
+              <Mic className="size-9" aria-hidden />
+            )}
           </button>
           <p className="statement mt-6 max-w-xl text-2xl sm:text-3xl">
             {text || (dictation.listening ? "Listening…" : "At your service.")}
@@ -372,9 +570,16 @@ export function Jarvis({ section }: Props) {
               ? "Dictation uses this browser's own speech recognition. Spoken replies and live conversation need a speech-capable provider."
               : "This browser has no built-in dictation. Type below instead."}
           </p>
-          {dictation.error ? <p className="mt-2 text-sm text-destructive">{dictation.error}</p> : null}
+          {dictation.error ? (
+            <p className="mt-2 text-sm text-destructive">{dictation.error}</p>
+          ) : null}
           <div className="mt-6 flex w-full max-w-xl flex-col gap-2 sm:flex-row">
-            <Input aria-label="Message for JARVIS" value={text} onChange={(event) => setText(event.target.value)} placeholder="Or type what you need" />
+            <Input
+              aria-label="Message for JARVIS"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="Or type what you need"
+            />
             <Button disabled={!text.trim()} onClick={handOff}>
               Continue in Intelligence <ArrowRight />
             </Button>
@@ -382,7 +587,12 @@ export function Jarvis({ section }: Props) {
           <Button
             variant="link"
             className="mt-3 text-muted-foreground"
-            onClick={async () => explainUnavailable(await services.voice.startConversation(), "Live voice is not available yet")}
+            onClick={async () =>
+              explainUnavailable(
+                await services.voice.startConversation(),
+                "Live voice is not available yet",
+              )
+            }
           >
             Start a live voice conversation
           </Button>
@@ -394,7 +604,13 @@ export function Jarvis({ section }: Props) {
               {BRIEFING_ITEMS.map((item) => (
                 <li key={item} className="flex items-center justify-between gap-3 text-sm">
                   <label htmlFor={`brief-${item}`}>{item}</label>
-                  <Switch id={`brief-${item}`} checked={briefing[item] ?? true} onCheckedChange={(checked) => setBriefing((current) => ({ ...current, [item]: checked }))} />
+                  <Switch
+                    id={`brief-${item}`}
+                    checked={briefing[item] ?? true}
+                    onCheckedChange={(checked) =>
+                      setBriefing((current) => ({ ...current, [item]: checked }))
+                    }
+                  />
                 </li>
               ))}
             </ul>
@@ -415,8 +631,14 @@ export function Jarvis({ section }: Props) {
 
 const LEVELS = ["Suggest only", "Start with approval", "Start automatically"];
 const DEMO_SUGGESTIONS = [
-  { title: "Two pull requests have waited over a day", detail: "Ask Builder to summarize them for a quick review?" },
-  { title: "The autumn reel is approved but not scheduled", detail: "Add it to the publishing calendar for Thursday?" },
+  {
+    title: "Two pull requests have waited over a day",
+    detail: "Ask Builder to summarize them for a quick review?",
+  },
+  {
+    title: "The autumn reel is approved but not scheduled",
+    detail: "Add it to the publishing calendar for Thursday?",
+  },
 ];
 
 export function Proactive({ section }: Props) {
@@ -428,7 +650,12 @@ export function Proactive({ section }: Props) {
   const add = (event: FormEvent) => {
     event.preventDefault();
     if (!watch.trim()) return;
-    omni.addCard("proactive-rules", { id: newId("rule"), column: level, title: watch.trim(), note: "" });
+    omni.addCard("proactive-rules", {
+      id: newId("rule"),
+      column: level,
+      title: watch.trim(),
+      note: "",
+    });
     setWatch("");
   };
 
@@ -439,14 +666,26 @@ export function Proactive({ section }: Props) {
         <Panel title="Watch rules" eyebrow="What the system may keep an eye on" bodyClassName="p-0">
           <form onSubmit={add} className="grid gap-3 border-b border-line p-4">
             <Field label="Watch for" htmlFor="rule-watch">
-              <Input id="rule-watch" value={watch} onChange={(event) => setWatch(event.target.value)} placeholder="A pull request waits more than a day" />
+              <Input
+                id="rule-watch"
+                value={watch}
+                onChange={(event) => setWatch(event.target.value)}
+                placeholder="A pull request waits more than a day"
+              />
             </Field>
-            <Field label="When it happens" hint="Automatic starts still obey your approval policies.">
+            <Field
+              label="When it happens"
+              hint="Automatic starts still obey your approval policies."
+            >
               <Select value={level} onValueChange={setLevel}>
-                <SelectTrigger aria-label="Permission level"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Permission level">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {LEVELS.map((option) => (
-                    <SelectItem key={option} value={option}>{option}</SelectItem>
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -456,18 +695,31 @@ export function Proactive({ section }: Props) {
             </Button>
           </form>
           {rules.length === 0 ? (
-            <EmptyState icon={Radar} title="No watch rules" body="Rules you add are saved as drafts. They start watching once execution workers exist." className="py-8" />
+            <EmptyState
+              icon={Radar}
+              title="No watch rules"
+              body="Rules you add are saved as drafts. They start watching once execution workers exist."
+              className="py-8"
+            />
           ) : (
             <ul className="divide-y divide-line">
               {rules.map((rule) => (
-                <li key={rule.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+                <li
+                  key={rule.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
+                >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{rule.title}</p>
                     <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                       {rule.column} <Tag>Draft · not watching</Tag>
                     </p>
                   </div>
-                  <button type="button" onClick={() => omni.removeCard("proactive-rules", rule.id)} aria-label={`Remove rule ${rule.title}`} className="text-muted-foreground hover:text-destructive">
+                  <button
+                    type="button"
+                    onClick={() => omni.removeCard("proactive-rules", rule.id)}
+                    aria-label={`Remove rule ${rule.title}`}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </li>
@@ -488,14 +740,35 @@ export function Proactive({ section }: Props) {
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{suggestion.detail}</p>
                     <div className="mt-2.5 flex gap-2">
-                      <Button size="xs" variant="secondary" onClick={() => toast("Demo suggestion", { description: "In demo mode nothing is started." })}>Do it</Button>
-                      <Button size="xs" variant="ghost" onClick={() => toast("Demo suggestion dismissed")}>Dismiss</Button>
+                      <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() =>
+                          toast("Demo suggestion", {
+                            description: "In demo mode nothing is started.",
+                          })
+                        }
+                      >
+                        Do it
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => toast("Demo suggestion dismissed")}
+                      >
+                        Dismiss
+                      </Button>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={Radar} title="No suggestions" body="Suggestions appear when a watch rule notices something. Nothing is invented while the system is not watching." className="py-8" />
+              <EmptyState
+                icon={Radar}
+                title="No suggestions"
+                body="Suggestions appear when a watch rule notices something. Nothing is invented while the system is not watching."
+                className="py-8"
+              />
             )}
           </Panel>
           <Panel title="Needed to go live">
@@ -520,9 +793,14 @@ const KINDS: Array<{ value: Project["kind"]; label: string }> = [
 export function Projects({ section }: Props) {
   const session = useOwnerSession();
   const owner = session.data?.ok === true && session.data.data.mode === "owner";
-  const remote = useQuery({queryKey:["foundation","projects"],queryFn:services.foundation.listProjects,enabled:owner,retry:false});
+  const remote = useQuery({
+    queryKey: ["foundation", "projects"],
+    queryFn: services.foundation.listProjects,
+    enabled: owner,
+    retry: false,
+  });
   const queryClient = useQueryClient();
-  const [saving,setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);
   const preview = session.data?.ok === true && session.data.data.mode === "preview";
   const projects = useCollection("projects");
   const conversations = useCollection("conversations");
@@ -534,7 +812,8 @@ export function Projects({ section }: Props) {
   const [name, setName] = useState("");
   const [summary, setSummary] = useState("");
   const [kind, setKind] = useState<Project["kind"]>("general");
-  const selected = projects.find((project) => project.id === (selectedId ?? activeProjectId)) ?? projects[0];
+  const selected =
+    projects.find((project) => project.id === (selectedId ?? activeProjectId)) ?? projects[0];
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
@@ -542,15 +821,34 @@ export function Projects({ section }: Props) {
     if (owner) {
       setSaving(true);
       try {
-        const result = await services.foundation.createProject({name:name.trim(),summary:summary.trim(),kind});
-        if (!result.ok) { toast.error(result.message); return; }
-        await queryClient.invalidateQueries({queryKey:["foundation","projects"]});
-        setSelectedId(result.data.id); setName(""); setSummary(""); toast.success("Project saved to your workspace");
-      } finally { setSaving(false); }
+        const result = await services.foundation.createProject({
+          name: name.trim(),
+          summary: summary.trim(),
+          kind,
+        });
+        if (!result.ok) {
+          toast.error(result.message);
+          return;
+        }
+        await queryClient.invalidateQueries({ queryKey: ["foundation", "projects"] });
+        setSelectedId(result.data.id);
+        setName("");
+        setSummary("");
+        toast.success("Project saved to your workspace");
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     const id = newId("project");
-    omni.add("projects", { id, name: name.trim(), summary: summary.trim(), kind, origin: "session", createdAt: new Date().toISOString() });
+    omni.add("projects", {
+      id,
+      name: name.trim(),
+      summary: summary.trim(),
+      kind,
+      origin: "session",
+      createdAt: new Date().toISOString(),
+    });
     setSelectedId(id);
     setName("");
     setSummary("");
@@ -589,8 +887,12 @@ export function Projects({ section }: Props) {
                     <Monogram name={project.name} active={activeProjectId === project.id} />
                     <OriginTag origin={project.origin} />
                   </span>
-                  <span className="mt-4 font-display text-lg leading-tight font-extrabold uppercase">{project.name}</span>
-                  <span className="mt-1.5 text-sm text-muted-foreground">{project.summary || "No description."}</span>
+                  <span className="mt-4 font-display text-lg leading-tight font-extrabold uppercase">
+                    {project.name}
+                  </span>
+                  <span className="mt-1.5 text-sm text-muted-foreground">
+                    {project.summary || "No description."}
+                  </span>
                 </button>
               </li>
             ))}
@@ -599,33 +901,61 @@ export function Projects({ section }: Props) {
           <Panel title="New project">
             <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
               <Field label="Name" htmlFor="project-name">
-                <Input id="project-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Project name" />
+                <Input
+                  id="project-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Project name"
+                />
               </Field>
               <Field label="Kind">
                 <Select value={kind} onValueChange={(value) => setKind(value as Project["kind"])}>
-                  <SelectTrigger aria-label="Project kind"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Project kind">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {KINDS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
               <div className="sm:col-span-2">
                 <Field label="What it is for" htmlFor="project-summary">
-                  <Textarea id="project-summary" value={summary} onChange={(event) => setSummary(event.target.value)} rows={2} />
+                  <Textarea
+                    id="project-summary"
+                    value={summary}
+                    onChange={(event) => setSummary(event.target.value)}
+                    rows={2}
+                  />
                 </Field>
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" disabled={!name.trim() || saving || (!preview && !owner)}><Plus /> {saving ? "Saving…" : "Create project"}</Button>
-                {preview ? <SessionNote /> : owner ? <span className="text-xs text-muted-foreground">{remote.data?.ok === false ? remote.data.message : "Private workspace storage"}</span> : <span className="text-xs text-muted-foreground">Owner session required</span>}
+                <Button type="submit" disabled={!name.trim() || saving || (!preview && !owner)}>
+                  <Plus /> {saving ? "Saving…" : "Create project"}
+                </Button>
+                {preview ? (
+                  <SessionNote />
+                ) : owner ? (
+                  <span className="text-xs text-muted-foreground">
+                    {remote.data?.ok === false ? remote.data.message : "Private workspace storage"}
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Owner session required</span>
+                )}
               </div>
             </form>
           </Panel>
         </div>
 
         {selected ? (
-          <Panel title={selected.name} eyebrow="Project detail" action={<OriginTag origin={selected.origin} />}>
+          <Panel
+            title={selected.name}
+            eyebrow="Project detail"
+            action={<OriginTag origin={selected.origin} />}
+          >
             <p className="text-sm text-muted-foreground">{selected.summary || "No description."}</p>
             {selected.origin === "example" ? (
               <p className="mt-3 border-l-2 border-primary pl-3 text-xs text-muted-foreground">
@@ -644,12 +974,22 @@ export function Projects({ section }: Props) {
               <Button
                 size="sm"
                 variant={activeProjectId === selected.id ? "secondary" : "default"}
-                onClick={() => omni.setActiveProject(activeProjectId === selected.id ? null : selected.id)}
+                onClick={() =>
+                  omni.setActiveProject(activeProjectId === selected.id ? null : selected.id)
+                }
               >
-                <FolderKanban /> {activeProjectId === selected.id ? "Active project" : "Make active"}
+                <FolderKanban />{" "}
+                {activeProjectId === selected.id ? "Active project" : "Make active"}
               </Button>
               {selected.origin === "session" ? (
-                <Button size="sm" variant="outline" onClick={() => { omni.remove("projects", selected.id); setSelectedId(null); }}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    omni.remove("projects", selected.id);
+                    setSelectedId(null);
+                  }}
+                >
                   <Trash2 /> Delete
                 </Button>
               ) : null}
@@ -663,7 +1003,11 @@ export function Projects({ section }: Props) {
 
 /* ================= Approvals and policies ================= */
 
-const RISK_TONE = { low: "text-muted-foreground", medium: "text-warning", high: "text-destructive" } as const;
+const RISK_TONE = {
+  low: "text-muted-foreground",
+  medium: "text-warning",
+  high: "text-destructive",
+} as const;
 
 const POLICY_ACTIONS = [
   { key: "read-files", label: "Read files and documents", fallback: "allow" },
@@ -684,7 +1028,10 @@ function PolicyTable() {
     <div>
       <ul className="divide-y divide-line">
         {POLICY_ACTIONS.map((action) => (
-          <li key={action.key} className="grid grid-cols-1 items-center gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <li
+            key={action.key}
+            className="grid grid-cols-1 items-center gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto]"
+          >
             <p className="text-sm">{action.label}</p>
             <ToggleGroup
               type="single"
@@ -694,7 +1041,11 @@ function PolicyTable() {
               className="justify-start"
             >
               {(["ask", "allow", "block"] as const).map((choice) => (
-                <ToggleGroupItem key={choice} value={choice} className="h-8 border border-line px-3 text-xs capitalize data-[state=on]:border-primary data-[state=on]:bg-transparent data-[state=on]:text-primary">
+                <ToggleGroupItem
+                  key={choice}
+                  value={choice}
+                  className="h-8 border border-line px-3 text-xs capitalize data-[state=on]:border-primary data-[state=on]:bg-transparent data-[state=on]:text-primary"
+                >
                   {choice === "ask" ? "Always ask" : choice}
                 </ToggleGroupItem>
               ))}
@@ -709,7 +1060,9 @@ function PolicyTable() {
         </li>
       </ul>
       <div className="border-t border-line px-4 py-3">
-        <SessionNote>Choices are kept for this visit. They are enforced once the agent runtime exists.</SessionNote>
+        <SessionNote>
+          Choices are kept for this visit. They are enforced once the agent runtime exists.
+        </SessionNote>
       </div>
     </div>
   );
@@ -769,15 +1122,31 @@ export function Approvals({ section }: Props) {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-display text-base font-extrabold">{approval.title}</p>
                       <OriginTag origin={approval.origin} />
-                      <span className={cn("ml-auto text-xs font-medium uppercase", RISK_TONE[approval.risk])}>{approval.risk} risk</span>
+                      <span
+                        className={cn(
+                          "ml-auto text-xs font-medium uppercase",
+                          RISK_TONE[approval.risk],
+                        )}
+                      >
+                        {approval.risk} risk
+                      </span>
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">{approval.detail}</p>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      Requested by {approval.requestedBy} · {approval.action} · {formatWhen(approval.createdAt)}
+                      Requested by {approval.requestedBy} · {approval.action} ·{" "}
+                      {formatWhen(approval.createdAt)}
                     </p>
                     <div className="mt-4 flex gap-2">
-                      <Button size="sm" onClick={() => decide(approval.id, "approved")}><Check /> Approve</Button>
-                      <Button size="sm" variant="outline" onClick={() => decide(approval.id, "rejected")}><X /> Reject</Button>
+                      <Button size="sm" onClick={() => decide(approval.id, "approved")}>
+                        <Check /> Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => decide(approval.id, "rejected")}
+                      >
+                        <X /> Reject
+                      </Button>
                     </div>
                   </li>
                 ))}
@@ -787,16 +1156,30 @@ export function Approvals({ section }: Props) {
           <TabsContent value="history" className="mt-4">
             <Panel bodyClassName="p-0">
               {decided.length === 0 ? (
-                <EmptyState icon={ShieldCheck} title="No decisions yet" body="Every approval and rejection is kept here as a record." />
+                <EmptyState
+                  icon={ShieldCheck}
+                  title="No decisions yet"
+                  body="Every approval and rejection is kept here as a record."
+                />
               ) : (
                 <ul className="divide-y divide-line">
                   {decided.map((approval) => (
-                    <li key={approval.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <li
+                      key={approval.id}
+                      className="flex items-center justify-between gap-3 px-4 py-3"
+                    >
                       <span className="flex min-w-0 items-center gap-2 text-sm">
                         <span className="truncate">{approval.title}</span>
                         <OriginTag origin={approval.origin} />
                       </span>
-                      <span className={cn("shrink-0 text-xs font-medium uppercase", approval.status === "approved" ? "text-success" : "text-destructive")}>{approval.status}</span>
+                      <span
+                        className={cn(
+                          "shrink-0 text-xs font-medium uppercase",
+                          approval.status === "approved" ? "text-success" : "text-destructive",
+                        )}
+                      >
+                        {approval.status}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -824,17 +1207,33 @@ export function ActivityLog({ section }: Props) {
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:p-8">
         <Panel title="Timeline" bodyClassName="p-0">
           {activity.length === 0 ? (
-            <EmptyState icon={ActivityIcon} title="No recorded activity" body="Tool calls, mission steps, approvals and errors are recorded here as they really happen. Hidden model reasoning is never shown; only observable actions and evidence." />
+            <EmptyState
+              icon={ActivityIcon}
+              title="No recorded activity"
+              body="Tool calls, mission steps, approvals and errors are recorded here as they really happen. Hidden model reasoning is never shown; only observable actions and evidence."
+            />
           ) : (
             <ol className="relative ml-6 border-l border-line py-2">
               {activity.map((event) => (
                 <li key={event.id} className="relative py-3 pr-4 pl-6">
-                  <span className={cn("absolute top-5 -left-[5px] size-2.5 rounded-full border border-background", event.kind === "error" ? "bg-destructive" : event.kind === "approval" ? "bg-warning" : "bg-primary")} aria-hidden />
+                  <span
+                    className={cn(
+                      "absolute top-5 -left-[5px] size-2.5 rounded-full border border-background",
+                      event.kind === "error"
+                        ? "bg-destructive"
+                        : event.kind === "approval"
+                          ? "bg-warning"
+                          : "bg-primary",
+                    )}
+                    aria-hidden
+                  />
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {event.title} <Tag>{event.kind}</Tag> <OriginTag origin={event.origin} />
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">{event.detail}</p>
-                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">{formatWhen(event.at)}</p>
+                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                    {formatWhen(event.at)}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -843,7 +1242,9 @@ export function ActivityLog({ section }: Props) {
         <div className="grid content-start gap-4">
           <Panel title="Status">
             <StatusBadge status={section.status} />
-            <p className="mt-2 text-sm text-muted-foreground">Recording starts when execution workers exist.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Recording starts when execution workers exist.
+            </p>
           </Panel>
           <Panel title="Needed to go live">
             <RequirementList requires={section.requires} />
