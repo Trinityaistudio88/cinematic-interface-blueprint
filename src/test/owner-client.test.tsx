@@ -24,7 +24,13 @@ const serve = (routes: Record<string, () => Response>) => {
 };
 const wrapper = ({ children }: { children: ReactNode }) =>
   createElement(QueryClientProvider, { client: new QueryClient() }, children);
-const input = { conversationId: crypto.randomUUID(), turnId: crypto.randomUUID(), projectId: null, message: "Hi", mode: "ask" };
+const input = {
+  conversationId: crypto.randomUUID(),
+  turnId: crypto.randomUUID(),
+  projectId: null,
+  message: "Hi",
+  mode: "ask",
+};
 
 afterEach(() => {
   cleanup();
@@ -33,24 +39,57 @@ afterEach(() => {
 
 describe("chat client", () => {
   it("delivers each piece and reports whether the reply was saved", async () => {
-    serve({ "/chat/send": () => stream({ type: "delta", text: "a" }, { type: "delta", text: "b" }, { type: "done", model: "m", saved: false }) });
+    serve({
+      "/chat/send": () =>
+        stream(
+          { type: "delta", text: "a" },
+          { type: "delta", text: "b" },
+          { type: "done", model: "m", saved: false },
+        ),
+    });
     const pieces: string[] = [];
-    expect(await chatService.send(input, (t) => pieces.push(t))).toEqual({ ok: true, data: { model: "m", saved: false } });
+    expect(await chatService.send(input, (t) => pieces.push(t))).toEqual({
+      ok: true,
+      data: { model: "m", saved: false },
+    });
     expect(pieces).toEqual(["a", "b"]);
   });
   it("never reports success for a stream that stops early or a refused request", async () => {
     serve({ "/chat/send": () => stream({ type: "delta", text: "a" }) });
-    expect(await chatService.send(input, () => {})).toMatchObject({ ok: false, message: "The reply ended early." });
+    expect(await chatService.send(input, () => {})).toMatchObject({
+      ok: false,
+      message: "The reply ended early.",
+    });
     serve({ "/chat/send": () => reply({}, 429) });
-    expect(await chatService.send(input, () => {})).toMatchObject({ ok: false, message: "A usage limit was reached." });
+    expect(await chatService.send(input, () => {})).toMatchObject({
+      ok: false,
+      message: "A usage limit was reached.",
+    });
   });
   it("shows the streamed reply in the conversation", async () => {
     serve({
       "/session": () => reply({ mode: "owner" }),
-      "/chat/send": () => stream({ type: "delta", text: "Hello" }, { type: "done", model: "m", saved: true }),
+      "/chat/send": () =>
+        stream({ type: "delta", text: "Hello" }, { type: "done", model: "m", saved: true }),
     });
-    const question: Message = { id: "q", role: "user", content: "Hi", attachments: [], mode: "ask", at: new Date().toISOString() };
-    const item: Conversation = { id: crypto.randomUUID(), title: "Hi", projectId: null, pinned: false, archived: false, messages: [question], origin: "session", updatedAt: question.at };
+    const question: Message = {
+      id: "q",
+      role: "user",
+      content: "Hi",
+      attachments: [],
+      mode: "ask",
+      at: new Date().toISOString(),
+    };
+    const item: Conversation = {
+      id: crypto.randomUUID(),
+      title: "Hi",
+      projectId: null,
+      pinned: false,
+      archived: false,
+      messages: [question],
+      origin: "session",
+      updatedAt: question.at,
+    };
     omni.add("conversations", { ...item, messages: [] });
     const { result } = renderHook(() => useChat(item.id), { wrapper });
     await result.current.send({ ...item, messages: [] }, question);
@@ -63,12 +102,35 @@ describe("chat client", () => {
 
 describe("GitHub on screen", () => {
   it("maps live records into the columns each screen declares", async () => {
-    serve({ "/github/repos": () => reply([{ fullName: "me/app", defaultBranch: "main", isPrivate: true, language: "TypeScript", pushedAt: "2026-01-02T03:04:05Z" }]) });
-    expect(await GITHUB_ROWS.repositories()).toEqual({ ok: true, data: [["me/app", "main", "Private", "TypeScript", "2026-01-02"]] });
+    serve({
+      "/github/repos": () =>
+        reply([
+          {
+            fullName: "me/app",
+            defaultBranch: "main",
+            isPrivate: true,
+            language: "TypeScript",
+            pushedAt: "2026-01-02T03:04:05Z",
+          },
+        ]),
+    });
+    expect(await GITHUB_ROWS.repositories()).toEqual({
+      ok: true,
+      data: [["me/app", "main", "Private", "TypeScript", "2026-01-02"]],
+    });
   });
   it("opens a chosen file", async () => {
     serve({
-      "/github/repos": () => reply([{ fullName: "me/app", defaultBranch: "main", isPrivate: false, language: "", pushedAt: null }]),
+      "/github/repos": () =>
+        reply([
+          {
+            fullName: "me/app",
+            defaultBranch: "main",
+            isPrivate: false,
+            language: "",
+            pushedAt: null,
+          },
+        ]),
       "/github/tree": () => reply([{ name: "a.md", path: "a.md", kind: "file" }]),
       "/github/file": () => reply({ path: "a.md", content: "hi" }),
     });
