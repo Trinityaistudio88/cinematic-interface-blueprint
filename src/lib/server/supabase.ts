@@ -42,7 +42,7 @@ export const rpc = (
   config: FoundationConfig,
   f: Fetcher,
   token: string,
-  fn: "omni_g1" | "omni_chat",
+  fn: "omni_g1" | "omni_chat" | "omni_project",
   operation: string,
   payload: unknown,
 ) => upstream(config, f, "/rest/v1/rpc/" + fn, token, { operation, payload });

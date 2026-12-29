@@ -11,6 +11,10 @@ export const projectInput = z
   })
   .strict();
 export const projectRow = projectInput.extend({ id: uuid, createdAt: timestamp }).strict();
+export const projectUpdate = z
+  .object({ id: uuid, expected: projectInput, data: projectInput })
+  .strict();
+export const projectDelete = z.object({ id: uuid }).strict();
 export const memoryInput = z
   .object({
     scope: z.enum(["global", "personal", "project"]),
@@ -50,6 +54,7 @@ export const ownerSession = z.discriminatedUnion("mode", [
 ]);
 export type ProjectInput = z.infer<typeof projectInput>;
 export type ProjectRow = z.infer<typeof projectRow>;
+export type ProjectUpdate = z.infer<typeof projectUpdate>;
 export type MemoryInput = z.infer<typeof memoryInput>;
 export type MemoryRow = z.infer<typeof memoryRow>;
 export type OwnerSession = z.infer<typeof ownerSession>;

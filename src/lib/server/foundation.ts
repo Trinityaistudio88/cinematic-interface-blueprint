@@ -5,8 +5,10 @@ import {
   memoryInput,
   memoryRow,
   memoryUpdate,
+  projectDelete,
   projectInput,
   projectRow,
+  projectUpdate,
   uuid,
 } from "../contracts/foundation";
 import { chatRoute } from "./chat";
@@ -439,6 +441,7 @@ export async function foundationBoundary(
     };
     // RPCs must run as the authenticated caller, enforcing RLS, scope, optimistic revisions and audit in one transaction.
     let operation: string, args: unknown, output: z.ZodType;
+    let fn: "omni_g1" | "omni_project" = "omni_g1";
     if (resource === "/projects" && method === "GET") {
       operation = "list_projects";
       args = {};
@@ -447,6 +450,14 @@ export async function foundationBoundary(
       operation = "create_project";
       args = projectInput.parse(await readJson(request));
       output = projectRow;
+    } else if (resource === "/projects" && method === "PATCH") {
+      [fn, operation] = ["omni_project", "update"];
+      args = projectUpdate.parse(await readJson(request));
+      output = projectRow;
+    } else if (resource === "/projects" && method === "DELETE") {
+      [fn, operation] = ["omni_project", "delete"];
+      args = projectDelete.parse(await readJson(request));
+      output = z.object({ deleted: z.literal(true) }).strict();
     } else if (resource === "/memory" && method === "GET") {
       operation = "list_memory";
       args = { projectId: projectFilter() };
@@ -464,7 +475,7 @@ export async function foundationBoundary(
       args = memoryDelete.parse(await readJson(request));
       output = z.object({ deleted: z.literal(true) }).strict();
     } else return json(404, { error: "not-found" });
-    const res = await rpc(config, f, token, "omni_g1", operation, args);
+    const res = await rpc(config, f, token, fn, operation, args);
     if (!res.ok) return rpcFailure(res.status);
     const parsed = output.safeParse(await res.json());
     if (!parsed.success) return json(502, { error: "invalid-storage-response" });

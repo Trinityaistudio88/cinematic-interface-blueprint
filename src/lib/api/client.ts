@@ -35,6 +35,7 @@ import {
   type OwnerSession,
   type ProjectInput,
   type ProjectRow,
+  type ProjectUpdate,
   type MemoryInput,
   type MemoryRow,
 } from "@/lib/contracts/foundation";
@@ -55,6 +56,8 @@ export interface OmniServices {
     session(): Promise<ServiceResult<OwnerSession>>;
     listProjects(): Promise<ServiceResult<ProjectRow[]>>;
     createProject(data: ProjectInput): Promise<ServiceResult<ProjectRow>>;
+    updateProject(data: ProjectUpdate): Promise<ServiceResult<ProjectRow>>;
+    deleteProject(id: string): Promise<ServiceResult<{ deleted: true }>>;
     listMemory(projectId: string | null): Promise<ServiceResult<MemoryRow[]>>;
     createMemory(data: MemoryInput): Promise<ServiceResult<MemoryRow>>;
     updateMemory(
@@ -307,6 +310,11 @@ export const services: OmniServices = {
     session: () => foundationRequest("/auth/session", ownerSession),
     listProjects: () => foundationRequest("/projects", z.array(projectRow)),
     createProject: (data) => foundationRequest("/projects", projectRow, "POST", data),
+    updateProject: (data) => foundationRequest("/projects", projectRow, "PATCH", data),
+    deleteProject: (id) =>
+      foundationRequest("/projects", z.object({ deleted: z.literal(true) }).strict(), "DELETE", {
+        id,
+      }),
     listMemory: (projectId) =>
       foundationRequest(
         "/memory" + (projectId ? "?projectId=" + encodeURIComponent(projectId) : ""),

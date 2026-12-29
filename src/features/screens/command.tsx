@@ -2,6 +2,7 @@ import { useOwnerSession } from "@/hooks/use-foundation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  Pencil,
   Activity as ActivityIcon,
   ArrowRight,
   ArrowUp,
@@ -815,44 +816,73 @@ export function Projects({ section }: Props) {
   const selected =
     projects.find((project) => project.id === (selectedId ?? activeProjectId)) ?? projects[0];
 
-  const create = async (event: FormEvent) => {
+  // One form serves both creating and editing, so the rules live in one place.
+  const [editing, setEditing] = useState<Project | null>(null);
+  const clearForm = () => {
+    setEditing(null);
+    setName("");
+    setSummary("");
+    setKind("general");
+  };
+  const startEdit = (project: Project) => {
+    setEditing(project);
+    setName(project.name);
+    setSummary(project.summary);
+    setKind(project.kind);
+    document.getElementById("project-name")?.focus();
+  };
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["foundation", "projects"] });
+
+  const save = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || saving || (!owner && !preview)) return;
-    if (owner) {
+    const data = { name: name.trim(), summary: summary.trim(), kind };
+    if (editing ? editing.origin === "persisted" : owner) {
       setSaving(true);
       try {
-        const result = await services.foundation.createProject({
-          name: name.trim(),
-          summary: summary.trim(),
-          kind,
-        });
+        const result = editing
+          ? await services.foundation.updateProject({
+              id: editing.id,
+              expected: { name: editing.name, summary: editing.summary, kind: editing.kind },
+              data,
+            })
+          : await services.foundation.createProject(data);
         if (!result.ok) {
           toast.error(result.message);
+          await refresh();
           return;
         }
-        await queryClient.invalidateQueries({ queryKey: ["foundation", "projects"] });
+        await refresh();
         setSelectedId(result.data.id);
-        setName("");
-        setSummary("");
+        clearForm();
         toast.success("Project saved to your workspace");
       } finally {
         setSaving(false);
       }
       return;
     }
-    const id = newId("project");
-    omni.add("projects", {
-      id,
-      name: name.trim(),
-      summary: summary.trim(),
-      kind,
-      origin: "session",
-      createdAt: new Date().toISOString(),
-    });
+    const id = editing?.id ?? newId("project");
+    if (editing) omni.patch("projects", id, data);
+    else
+      omni.add("projects", { ...data, id, origin: "session", createdAt: new Date().toISOString() });
     setSelectedId(id);
-    setName("");
-    setSummary("");
-    toast.success("Project created for this visit");
+    clearForm();
+    toast.success(editing ? "Project updated" : "Project created for this visit");
+  };
+
+  const remove = async (project: Project) => {
+    if (project.origin === "persisted") {
+      if (!window.confirm(`Permanently delete "${project.name}"?`)) return;
+      const result = await services.foundation.deleteProject(project.id);
+      if (!result.ok) {
+        toast.error("Not deleted. A project that holds memory or conversations is kept.");
+        return;
+      }
+      await refresh();
+    }
+    omni.remove("projects", project.id);
+    if (editing?.id === project.id) clearForm();
+    setSelectedId(null);
   };
 
   const contents = selected
@@ -898,8 +928,8 @@ export function Projects({ section }: Props) {
             ))}
           </ul>
 
-          <Panel title="New project">
-            <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
+          <Panel title={editing ? "Edit project" : "New project"}>
+            <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
               <Field label="Name" htmlFor="project-name">
                 <Input
                   id="project-name"
@@ -934,8 +964,13 @@ export function Projects({ section }: Props) {
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
                 <Button type="submit" disabled={!name.trim() || saving || (!preview && !owner)}>
-                  <Plus /> {saving ? "Saving…" : "Create project"}
+                  <Plus /> {saving ? "Saving…" : editing ? "Save changes" : "Create project"}
                 </Button>
+                {editing ? (
+                  <Button type="button" variant="ghost" onClick={clearForm}>
+                    Cancel
+                  </Button>
+                ) : null}
                 {preview ? (
                   <SessionNote />
                 ) : owner ? (
@@ -981,17 +1016,15 @@ export function Projects({ section }: Props) {
                 <FolderKanban />{" "}
                 {activeProjectId === selected.id ? "Active project" : "Make active"}
               </Button>
-              {selected.origin === "session" ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    omni.remove("projects", selected.id);
-                    setSelectedId(null);
-                  }}
-                >
-                  <Trash2 /> Delete
-                </Button>
+              {selected.origin === "session" || selected.origin === "persisted" ? (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => startEdit(selected)}>
+                    <Pencil /> Edit
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => void remove(selected)}>
+                    <Trash2 /> Delete
+                  </Button>
+                </>
               ) : null}
             </div>
           </Panel>
