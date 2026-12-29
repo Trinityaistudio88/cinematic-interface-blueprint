@@ -1,4 +1,6 @@
 # G1 — Lovable-managed owner identity and persistence commissioning
+
+> Historical candidate specification. The database migration has since been applied; see [current commissioning evidence](G1_COMMISSIONING.md). Owner access remains inactive until complete live testing and security acceptance. Set OMNI_OWNER_ACCESS_ENABLED only after that acceptance.
 Date: 2026-12-28. This is a commissioning specification, **not an applied migration**. No live project, credential, database row or deployment has been changed. GitHub contains the candidate application adapter, contract and tests. The connected Lovable project must provision the authoritative backend; do not create another independent database or reuse TRIAPP's production project.
 
 ## 1. Owner identity and environment

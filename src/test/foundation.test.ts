@@ -5,7 +5,7 @@ const ownerId = "a1111111-1111-4111-8111-111111111111";
 const project = "b2222222-2222-4222-8222-222222222222";
 const record = "c3333333-3333-4333-8333-333333333333";
 const other = "d4444444-4444-4444-8444-444444444444";
-const env = { OMNI_APP_ORIGIN:"https://omni.example.test", OMNI_SUPABASE_URL:"https://sample.supabase.co", OMNI_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_synthetic", OMNI_OWNER_ID:ownerId, OMNI_OWNER_EMAIL:"owner@example.test" };
+const env = { OMNI_OWNER_ACCESS_ENABLED:"1", OMNI_APP_ORIGIN:"https://omni.example.test", OMNI_SUPABASE_URL:"https://sample.supabase.co", OMNI_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_synthetic", OMNI_OWNER_ID:ownerId, OMNI_OWNER_EMAIL:"owner@example.test" };
 const token = "synthetic.test-token.for-owner-only";
 const user = { id:ownerId, email:"owner@example.test", email_confirmed_at:"2026-01-01T00:00:00Z", role:"authenticated" };
 const base = "/api/omni/v1";
@@ -24,6 +24,32 @@ describe("G1 owner boundary",()=>{
     expect((await foundationBoundary(req(base+"/auth/session"),{OMNI_PREVIEW_MODE:"1"}))?.status).toBe(503);
     expect(await (await foundationBoundary(new Request("http://127.0.0.1:4192"+base+"/auth/session"),{OMNI_PREVIEW_MODE:"1"}))?.json()).toEqual({mode:"preview"});
     expect((await foundationBoundary(new Request("http://127.0.0.1:4192"+base+"/memory"),{OMNI_PREVIEW_MODE:"1"}))?.status).toBe(503);
+  });
+  it("keeps the configured Lovable commissioning preview demo-only without calling upstream", async()=>{
+    const preview = "https://id-preview--7ef52f1c-4955-4241-9afc-0ccc94ce85cf.lovable.app";
+    const staging = {...env, OMNI_APP_ORIGIN:preview, OMNI_OWNER_ACCESS_ENABLED:"0"};
+    const f = fake(row);
+    expect(await foundationBoundary(new Request(preview+"/"),staging,f)).toBeNull();
+    expect(await (await foundationBoundary(new Request(preview+base+"/auth/session"),staging,f))?.json()).toEqual({mode:"preview"});
+    for (const [path,method] of [[base+"/projects","GET"],[base+"/memory","POST"],[base+"/auth/login","POST"]]) {
+      expect((await foundationBoundary(new Request(preview+path!,{method}),staging,f))?.status).toBe(503);
+    }
+    expect((await foundationBoundary(new Request("https://another.lovable.app/"),staging,f))?.status).toBe(503);
+    expect((await foundationBoundary(new Request(preview+"/"),{...staging,OMNI_OWNER_ACCESS_ENABLED:"1",OMNI_OWNER_ID:""},f))?.status).toBe(503);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("does not enable owner access merely because credentials exist", async()=>{
+    const f = fake([]);
+    expect((await foundationBoundary(req(base+"/projects"),{...env,OMNI_OWNER_ACCESS_ENABLED:"0"},f))?.status).toBe(503);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("allows a custom HTTPS backend only when it exactly matches trusted managed configuration", ()=>{
+    const custom = "https://managed.example.test";
+    expect(readFoundationConfig({...env,OMNI_SUPABASE_URL:custom})).toBeNull();
+    expect(readFoundationConfig({...env,OMNI_SUPABASE_URL:custom,SUPABASE_URL:custom})?.supabase).toBe(custom);
+    expect(readFoundationConfig({...env,OMNI_SUPABASE_URL:custom,SUPABASE_URL:"https://different.example.test"})).toBeNull();
+    expect(readFoundationConfig({...env,OMNI_SUPABASE_URL:"https://127.0.0.1",SUPABASE_URL:"https://127.0.0.1"})).toBeNull();
+    expect(readFoundationConfig({...env,OMNI_SUPABASE_URL:"https://managed.example.test:8443",SUPABASE_URL:"https://managed.example.test:8443"})).toBeNull();
   });
   it("refuses non-HTTPS, user-controlled upstreams and service role keys",()=>{
     expect(readFoundationConfig(env)).not.toBeNull();

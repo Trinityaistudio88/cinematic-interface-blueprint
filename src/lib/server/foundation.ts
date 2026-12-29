@@ -16,9 +16,14 @@ export function readFoundationConfig(env: Env): FoundationConfig | null {
     const ownerId = get(env, "OMNI_OWNER_ID");
     const ownerEmail = get(env, "OMNI_OWNER_EMAIL").trim().toLowerCase();
     const publishableKey = get(env, "OMNI_SUPABASE_PUBLISHABLE_KEY");
-    // Allow only the configured HTTPS Supabase project; no service role key.
+    // A managed custom origin must exactly match the independently supplied Lovable runtime URL.
+    // Never accept a client-supplied URL; the canonical Supabase domain remains supported.
+    const managedURL = get(env, "SUPABASE_URL");
+    const managedMatch = managedURL === supabase.origin || managedURL === supabase.origin + "/";
+    const validHost = /^[a-z0-9-]+\.supabase\.co$/.test(supabase.hostname) ||
+      (managedMatch && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(supabase.hostname) && /[a-z]/.test(supabase.hostname) && !supabase.hostname.endsWith(".localhost"));
     if (origin.protocol !== "https:" || origin.origin !== origin.href.replace(/\/$/, "") ||
-        supabase.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(supabase.hostname) ||
+        supabase.protocol !== "https:" || supabase.port || !validHost ||
         supabase.origin !== supabase.href.replace(/\/$/, "") || !uuid.safeParse(ownerId).success ||
         !z.string().email().safeParse(ownerEmail).success ||
         !publishableKey.startsWith("sb_publishable_")) return null;
@@ -96,8 +101,15 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
   const api = path === BASE || path.startsWith(BASE + "/");
   const app = isAppRoute(path) || (request.method === "GET" && request.headers.get("Accept")?.includes("text/html"));
   if (!api && !app) return null;
-  const config = readFoundationConfig(env);
-  const preview = !config && get(env, "OMNI_PREVIEW_MODE") === "1" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  // Merging code is not activation. Owner access stays disabled until commissioning is signed off.
+  const activated = get(env, "OMNI_OWNER_ACCESS_ENABLED") === "1";
+  const config = activated ? readFoundationConfig(env) : null;
+  const loopbackPreview = get(env, "OMNI_PREVIEW_MODE") === "1" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  // Only this existing, explicitly configured Lovable preview may show session-only demo UI.
+  // No owner token, secret or persistence operation is accepted in either preview mode.
+  const managedPreviewOrigin = "https://id-preview--7ef52f1c-4955-4241-9afc-0ccc94ce85cf.lovable.app";
+  const managedPreview = url.origin === managedPreviewOrigin && get(env, "OMNI_APP_ORIGIN") === managedPreviewOrigin;
+  const preview = !activated && (loopbackPreview || managedPreview);
   if (preview) {
     if (!api) return null;
     return path === BASE + "/auth/session" && request.method === "GET" ? json(200, { mode: "preview" }) : json(503, { error: "not-configured" });

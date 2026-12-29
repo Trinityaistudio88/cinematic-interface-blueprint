@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "name": "auth settings confirm signup disabled",
+      "passed": false
+    },
+    {
+      "name": "auth settings confirm anonymous provider disabled",
+      "passed": false
+    },
+    {
+      "name": "anonymous RPC denied at direct PostgREST",
+      "passed": false
+    },
+    {
+      "name": "anonymous mutation denied at direct PostgREST",
+      "passed": false
+    },
+    {
+      "name": "private project table absent from public API",
+      "passed": false
+    },
+    {
+      "name": "private schema cannot be selected over PostgREST",
+      "passed": false
+    }
+  ],
+  "interpretation": "All six checks are blocked/unverified: non-JSON HTTP 403, not expected PostgREST/auth responses. No owner login or signed-user HTTP test performed."
+}
