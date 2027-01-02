@@ -25,11 +25,17 @@ Database (migration 0001, `docs/evidence/g1/proposed/0001_omni_g1_session_assura
 - Emergency (administrator): insert a revocation row, or set `owner_members.revoked_at`; both take effect on the next statement.
 
 Server boundary (`src/lib/server/foundation.ts`, inactive while `OMNI_OWNER_ACCESS_ENABLED` is not `1`):
-- Sign-in needs email, password **and** a six-digit authenticator code. The password-only token never reaches the browser; the cookie is set only from the second-factor token after the database confirms `session_status`. No enrolment is ever started.
+- Sign-in needs email, password **and** a six-digit authenticator code. The password-only token never reaches the browser; the cookie is set only from the second-factor token after the database confirms `session_status`. Sign-in itself never starts enrolment.
 - Every request: token pre-check (owner, aal2+, session-bound, ≤ 1 h) → provider validation → owner match → database `session_status` on pages and session endpoints; data operations are checked by the same database rule inside the operation.
 - Sign-out records `revoke_sessions`, then provider sign-out everywhere; it reports success only if the revocation was recorded. A database 403 clears the cookie.
 - Mutations need the exact origin and, when the browser reports it, `Sec-Fetch-Site: same-origin`. Cookie stays `__Host-`, Secure, HttpOnly, SameSite=Strict, lifetime ≤ time left in the hour. No refresh token is kept.
 - Replay: stale and over-long tokens are refused; update/delete are single-use by revision; a revoked or signed-out session is dead at once. **Not implemented:** idempotency keys for `create_*` (needs a contract change).
+
+## First authenticator (added 2027-01-02)
+
+`/api/omni/v1/auth/enrol` works only while `OMNI_OWNER_ACCESS_ENABLED=1` and `OMNI_OWNER_ENROLMENT_ENABLED=1`, and refuses an account that already has a verified factor. Until the first factor exists, whoever holds the owner password could add theirs, so open it only for the minutes it takes. The password is asked for at both steps, so no token is stored or sent to the browser. Success ends all sessions and sets no cookie; the owner then signs in normally.
+
+The sign-in page used `Referrer-Policy: no-referrer`, which makes browsers post its form with `Origin: null`. The boundary would have refused every real sign-in. These two pages now use `same-origin`.
 
 ## Evidence so far
 
@@ -46,4 +52,4 @@ Rollback plan (additive): restore the 0000 body of `is_owner()` and `omni_g1` in
 
 ## Remaining blockers (G1 not complete)
 
-Secure owner creation and confirmation; authenticator enrolment for the real owner (flow not built, never automatic); live verification of token claims, second-factor sign-in, one-hour expiry and revocation; verified live direct HTTP (anonymous / other user / owner); owner server configuration; credential vault operations; backup and restore drill; idempotent creates; remaining persistent collections.
+Secure owner creation and confirmation; authenticator enrolment for the real owner (flow built, see below; not run live); live verification of token claims, second-factor sign-in, one-hour expiry and revocation; verified live direct HTTP (anonymous / other user / owner); owner server configuration; credential vault operations; backup and restore drill; idempotent creates; remaining persistent collections.

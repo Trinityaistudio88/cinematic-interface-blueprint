@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EmptyState, explainUnavailable, OriginTag, Panel, RequirementList, SessionNote, Tag } from "@/components/omni/primitives";
 import { SectionLink } from "@/components/omni/section-link";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -13,14 +14,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
 import { Composer, type ComposerSubmit } from "@/features/intelligence/composer";
+import { useSavedConversations } from "@/hooks/use-engine";
 import { useLayout } from "@/hooks/use-layout";
 import { services } from "@/lib/api/client";
 import type { Conversation, Message } from "@/lib/contracts";
 import { downloadText } from "@/lib/download";
+import { turnsToMessages, unsupportedInChat } from "@/lib/engine-chat";
 import { MODES, resolveSlashCommand } from "@/lib/registry/commands";
 import { getEnvironment, type Section } from "@/lib/registry/environments";
 import { REQUIREMENTS } from "@/lib/registry/requirements";
-import { newId, omni, useCollection, useOmniState } from "@/lib/store/omni-store";
+import { getOmniState, newId, omni, useCollection, useOmniState } from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
 
 type Props = { section: Section };
@@ -43,10 +46,12 @@ function ConversationNav({
   activeId,
   onSelect,
   onNew,
+  onDelete,
 }: {
   conversations: Conversation[];
   activeId: string | null;
   onSelect: (id: string) => void;
+  onDelete: (conversation: Conversation) => void;
   onNew: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -82,7 +87,7 @@ function ConversationNav({
         <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-foreground" aria-label={conversation.archived ? "Restore conversation" : "Archive conversation"} onClick={() => omni.patch("conversations", conversation.id, { archived: !conversation.archived })}>
           {conversation.archived ? <ArchiveRestore className="size-3.5" aria-hidden /> : <Archive className="size-3.5" aria-hidden />}
         </button>
-        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-destructive" aria-label="Delete conversation" onClick={() => omni.remove("conversations", conversation.id)}>
+        <button type="button" className="rounded-sm p-1 text-muted-foreground hover:text-destructive" aria-label="Delete conversation" onClick={() => onDelete(conversation)}>
           <Trash2 className="size-3.5" aria-hidden />
         </button>
       </span>
@@ -148,7 +153,7 @@ function MessageView({ message }: { message: Message }) {
   if (message.role === "notice") {
     return (
       <div role="status" className="rounded-md border border-warning/40 bg-surface px-4 py-3">
-        <p className="eyebrow text-warning">Not sent</p>
+        <p className="eyebrow text-warning">No answer</p>
         <p className="mt-1.5 text-sm">{message.content}</p>
         <SectionLink env="control" section="connections" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">Open connections</SectionLink>
       </div>
@@ -190,7 +195,7 @@ function MessageView({ message }: { message: Message }) {
 
 /* ---------- Right: adaptive workspace panel ---------- */
 
-function AdaptivePanel({ conversation, full, onFull, onClose }: { conversation: Conversation | undefined; full: boolean; onFull: () => void; onClose: () => void }) {
+function AdaptivePanel({ conversation, engineModel, full, onFull, onClose }: { conversation: Conversation | undefined; engineModel: string | null; full: boolean; onFull: () => void; onClose: () => void }) {
   const { activeProjectId, activeModelId } = useOmniState();
   const projects = useCollection("projects");
   const models = useCollection("models");
@@ -225,7 +230,7 @@ function AdaptivePanel({ conversation, full, onFull, onClose }: { conversation: 
           </div>
           <div>
             <p className="eyebrow mb-2">Model</p>
-            <p className="text-sm">{model ? `${model.name} · ${model.providerName}` : "No model connected"}</p>
+            <p className="text-sm">{model ? `${model.name} · ${model.providerName}` : engineModel ? `${engineModel} · your private engine` : "No model connected"}</p>
           </div>
           {capability ? (
             <div>
@@ -238,10 +243,12 @@ function AdaptivePanel({ conversation, full, onFull, onClose }: { conversation: 
               ) : null}
             </div>
           ) : null}
-          <div>
-            <p className="eyebrow mb-2">Needed for live answers</p>
-            <RequirementList requires={["model-provider", "model-gateway"]} compact />
-          </div>
+          {engineModel ? null : (
+            <div>
+              <p className="eyebrow mb-2">Needed for live answers</p>
+              <RequirementList requires={["private-engine", "model-provider"]} compact />
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">Answers show their plan, the tools used and evidence. Hidden model reasoning is never displayed.</p>
         </TabsContent>
         <TabsContent value="artifacts" className="m-0 p-2">
@@ -316,6 +323,27 @@ export function Workspace(_: Props) {
   const end = useRef<HTMLDivElement>(null);
   const conversation = conversations.find((item) => item.id === activeId);
   const messageCount = conversation?.messages.length ?? 0;
+  const engine = useSavedConversations();
+  const [answering, setAnswering] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Conversation | null>(null);
+
+  const open = async (id: string) => {
+    setActiveId(id);
+    setSheet(null);
+    const item = conversations.find((entry) => entry.id === id);
+    if (item?.origin !== "persisted" || item.messages.length > 0) return;
+    const result = await services.intelligence.getConversation(id);
+    if (result.ok) omni.patch("conversations", id, { messages: turnsToMessages(result.data.turns) });
+    else explainUnavailable(result, "Conversation not opened");
+  };
+  const remove = async (item: Conversation) => {
+    if (item.origin === "persisted") {
+      const result = await services.intelligence.deleteConversation(item.id);
+      if (!result.ok) return explainUnavailable(result, "Conversation not deleted");
+    }
+    omni.remove("conversations", item.id);
+    engine.refresh();
+  };
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -323,23 +351,36 @@ export function Workspace(_: Props) {
 
   const send = async (input: ComposerSubmit) => {
     const now = new Date().toISOString();
-    const message: Message = { id: newId("msg"), role: "user", content: input.text, attachments: input.attachments, mode: input.mode, at: now };
+    // The engine keeps both ids, so a message can never be stored or answered twice.
+    const message: Message = { id: crypto.randomUUID(), role: "user", content: input.text, attachments: input.attachments, mode: input.mode, at: now };
     let id = conversation?.id ?? null;
     let history = conversation?.messages ?? [];
     if (!id) {
-      id = newId("conv");
+      id = crypto.randomUUID();
       omni.add("conversations", { id, title: input.text.replace(/^\/\S+\s*/, "").slice(0, 48) || input.text.slice(0, 48), projectId: activeProjectId, pinned: false, archived: false, messages: [], origin: "session", updatedAt: now });
       setActiveId(id);
       history = [];
     }
     history = [...history, message];
     omni.patch("conversations", id, { messages: history, updatedAt: now });
-    const result = await services.intelligence.send({ conversationId: id, message, modelId: activeModelId });
-    if (!result.ok) {
+    const target = id;
+    // Read the conversation again: the owner may have changed it while the answer was on its way.
+    const append = (reply: Message, saved: boolean) => {
+      const latest = getOmniState().session.conversations.find((item) => item.id === target);
+      if (latest) omni.patch("conversations", target, { messages: [...latest.messages, reply], updatedAt: reply.at, ...(saved ? { origin: "persisted" as const } : {}) });
+    };
+    const notice = (content: string) => append({ id: newId("msg"), role: "notice", content, attachments: [], mode: input.mode, at: new Date().toISOString() }, false);
+    const unsupported = unsupportedInChat(input);
+    if (unsupported) return notice(unsupported);
+    setAnswering(target);
+    try {
+      const result = await services.intelligence.send({ conversationId: target, message, modelId: activeModelId });
+      if (result.ok) return append(result.data, true);
       const needs = result.requires.map((requirement) => REQUIREMENTS[requirement].label).join(", ");
-      omni.patch("conversations", id, {
-        messages: [...history, { id: newId("msg"), role: "notice", content: `${result.message} Your message is kept in this conversation. Needs: ${needs}.`, attachments: [], mode: input.mode, at: new Date().toISOString() }],
-      });
+      notice(`${result.message} Your message is kept in this conversation.${needs ? ` Needs: ${needs}.` : ""}`);
+    } finally {
+      setAnswering(null);
+      engine.refresh();
     }
   };
 
@@ -355,11 +396,12 @@ export function Workspace(_: Props) {
     <ConversationNav
       conversations={conversations}
       activeId={activeId}
-      onSelect={(id) => { setActiveId(id); setSheet(null); }}
+      onSelect={(id) => void open(id)}
+      onDelete={(item) => (item.origin === "persisted" ? setDeleting(item) : void remove(item))}
       onNew={() => { setActiveId(null); setSheet(null); }}
     />
   );
-  const panel = <AdaptivePanel conversation={conversation} full={rightFull} onFull={() => setRightFull((current) => !current)} onClose={() => { setRightOpen(false); setRightFull(false); }} />;
+  const panel = <AdaptivePanel conversation={conversation} engineModel={engine.model} full={rightFull} onFull={() => setRightFull((current) => !current)} onClose={() => { setRightOpen(false); setRightFull(false); }} />;
 
   const center = (
     <div className="flex h-full min-w-0 flex-col">
@@ -376,6 +418,7 @@ export function Workspace(_: Props) {
         {conversation ? (
           <div className="mx-auto grid max-w-3xl gap-8 px-4 py-8 sm:px-6">
             {conversation.messages.map((message) => <MessageView key={message.id} message={message} />)}
+            {answering === conversation.id ? <p role="status" className="text-sm text-muted-foreground">Waiting for an answer…</p> : null}
             <div ref={end} />
           </div>
         ) : (
@@ -397,8 +440,8 @@ export function Workspace(_: Props) {
       </div>
       <div className="shrink-0 border-t border-line p-3 sm:p-4">
         <div className="mx-auto max-w-3xl">
-          <Composer onSubmit={(input) => void send(input)} />
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Conversations are kept for this visit only.</p>
+          <Composer busy={answering !== null} onSubmit={(input) => void send(input)} />
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">{engine.connected ? "Conversations are saved in your private engine." : (engine.problem ?? "Conversations are kept for this visit only.")}</p>
         </div>
       </div>
     </div>
@@ -434,6 +477,18 @@ export function Workspace(_: Props) {
           ) : null}
         </ResizablePanelGroup>
       )}
+      <AlertDialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this conversation?</AlertDialogTitle>
+            <AlertDialogDescription>“{deleting?.title}” is removed from your private engine and cannot be brought back.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleting) void remove(deleting); }}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -447,7 +502,7 @@ export function Compare({ section }: Props) {
   const chosen = models.filter((model) => picked.includes(model.id));
 
   const run = async () => {
-    const result = await services.intelligence.send({ conversationId: "compare", message: { id: "compare", role: "user", content: prompt, attachments: [], mode: "ask", at: new Date().toISOString() }, modelId: picked[0] ?? null });
+    const result = await services.intelligence.compare({ prompt, modelIds: picked });
     explainUnavailable(result, "Comparison not run");
   };
 

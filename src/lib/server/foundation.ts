@@ -1,5 +1,6 @@
 // Server-only entry. Never import this module from a browser component.
 import { z } from "zod";
+import { engineOperation } from "./engine";
 import { memoryDelete, memoryInput, memoryRow, memoryUpdate, projectInput, projectRow, uuid } from "../contracts/foundation";
 
 type Env = Record<string, unknown>;
@@ -101,17 +102,26 @@ export function assuredSeconds(token: string, config: FoundationConfig, nowMs = 
 }
 const statusShape = z.object({ active: z.literal(true), expiresAt: z.string().datetime({ offset: true }) }).strict();
 const revokedShape = z.object({ revoked: z.literal(true) }).strict();
-function loginPage(status = 200, failed = false, configured = true) {
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRINITY OMNI — Owner access</title><style> *{box-sizing:border-box}body{margin:0;background:#000;color:#f4f3ef;font:16px system-ui;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,420px);padding:32px;border:1px solid #393939;border-radius:12px;background:#101010}p{line-height:1.6;color:#b3b3b3}h1{font-size:28px;margin:12px 0}label{display:block;margin:18px 0 6px}input,button{width:100%;font:inherit;padding:12px;border-radius:6px}input{background:#000;color:#fff;border:1px solid #777}button{background:#ff6a00;color:#000;border:0;font-weight:700;margin-top:24px}a{color:#ff9e55}strong{color:#ff8a33} :focus-visible{outline:3px solid #ffb47b;outline-offset:3px}</style><main><strong>TRINITY OMNI</strong><h1>Private owner access</h1>${configured ? `<p>Sign in with your provisioned owner account. Registration is not available here.</p>${failed ? '<p role="alert">Unable to sign in. Check your credentials or try again later.</p>' : ''}<form method="post" action="${BASE}/auth/login"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256"><label for="code">Authenticator code</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6"><button>Sign in securely</button></form>` : '<p role="alert">Owner access has not been provisioned. Configure the authorized Lovable backend before using private data.</p>'}</main></html>`;
-  return new Response(html, { status, headers: { ...NO_STORE, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
+function page(title: string, content: string, status = 200) {
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRINITY OMNI — Owner access</title><style> *{box-sizing:border-box}body{margin:0;background:#000;color:#f4f3ef;font:16px system-ui;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,420px);padding:32px;border:1px solid #393939;border-radius:12px;background:#101010}p{line-height:1.6;color:#b3b3b3}h1{font-size:28px;margin:12px 0}label{display:block;margin:18px 0 6px}input,button{width:100%;font:inherit;padding:12px;border-radius:6px}input{background:#000;color:#fff;border:1px solid #777}button{background:#ff6a00;color:#000;border:0;font-weight:700;margin-top:24px}a{color:#ff9e55}strong{color:#ff8a33}code{display:block;padding:12px;border:1px solid #393939;border-radius:6px;word-break:break-word;color:#f4f3ef}img{display:block;width:200px;height:200px;margin:16px auto;background:#fff;padding:8px} :focus-visible{outline:3px solid #ffb47b;outline-offset:3px}</style><main><strong>TRINITY OMNI</strong><h1>${title}</h1>${content}</main></html>`;
+  return new Response(html, { status, headers: { ...NO_STORE, "Referrer-Policy": "same-origin", "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
+}
+const LOGIN = BASE + "/auth/login", ENROL = BASE + "/auth/enrol";
+const credentialFields = `<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">`;
+const codeField = `<label for="code">Authenticator code</label><input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6">`;
+function loginPage(status = 200, failed = false, configured = true, enrolment = false) {
+  return page("Private owner access", configured ? `<p>Sign in with your provisioned owner account. Registration is not available here.</p>${failed ? '<p role="alert">Unable to sign in. Check your credentials or try again later.</p>' : ''}<form method="post" action="${LOGIN}">${credentialFields}${codeField}<button>Sign in securely</button></form>${enrolment ? `<p>First time here? <a href="${ENROL}">Set up your authenticator</a>.</p>` : ''}` : '<p role="alert">Owner access has not been provisioned. Configure the authorized Lovable backend before using private data.</p>', status);
+}
+function enrolPage(status = 200, failed = false) {
+  return page("Set up your authenticator", `<p>Enter your owner email and password. You will then add a key to an authenticator app on your phone.</p>${failed ? '<p role="alert">Setup was not completed. Check your details and start again. An account that already has a working authenticator cannot add another here.</p>' : ''}<form method="post" action="${ENROL}">${credentialFields}<button>Continue</button></form>`, status);
 }
 type Fetcher = typeof fetch;
-async function upstream(config: FoundationConfig, f: Fetcher, path: string, token?: string, body?: unknown) {
+async function upstream(config: FoundationConfig, f: Fetcher, path: string, token?: string, body?: unknown, method = body === undefined ? "GET" : "POST") {
   const headers: Record<string,string> = { apikey: config.publishableKey, Accept: "application/json" };
   if (token) headers["Authorization"] = "Bearer " + token;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   return f(config.supabase + path, {
-    method: body === undefined ? "GET" : "POST", headers, redirect: "error", cache: "no-store",
+    method, headers, redirect: "error", cache: "no-store",
     signal: AbortSignal.timeout(12000), ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
@@ -138,6 +148,46 @@ async function verified(request: Request, config: FoundationConfig, f: Fetcher, 
   if (checkSession && !(await sessionActive(config, f, token))) return null;
   return token;
 }
+const enrolledShape = z.object({ id: uuid, totp: z.object({ qr_code: z.string().max(500_000).regex(/^\s*<[?!s][\s\S]*<\/svg>\s*$/), secret: z.string().regex(/^[A-Z2-7]{16,128}=*$/) }) });
+/** First authenticator for the owner. Open only while its own switch is on, and never for an account
+ * that already has a working one. The password is asked for twice so no token is kept between steps. */
+async function enrol(request: Request, config: FoundationConfig, f: Fetcher): Promise<Response> {
+  const body = new URLSearchParams(await readBody(request));
+  const email = body.get("email")?.trim().toLowerCase(), password = body.get("password");
+  const factorId = body.get("factorId"), code = body.get("code")?.trim() ?? "";
+  if (email !== config.ownerEmail || !password || password.length > 256) return enrolPage(401, true);
+  if (factorId !== null && (!uuid.safeParse(factorId).success || !/^\d{6}$/.test(code))) return enrolPage(401, true);
+  const res = await upstream(config, f, "/auth/v1/token?grant_type=password", undefined, { email, password });
+  const first = res.ok ? authShape.safeParse(await res.json()) : null;
+  if (!first?.success || !owner(first.data.user, config)) return enrolPage(401, true);
+  const aal1 = first.data.access_token, factors = first.data.user.factors ?? [];
+  let last = aal1, scope = "local";
+  try {
+    if (factors.some(x => x.status === "verified")) return enrolPage(401, true);
+    const unfinished = factors.filter(x => x.factor_type === "totp");
+    if (factorId !== null) {
+      if (!unfinished.some(x => x.id === factorId)) return enrolPage(401, true);
+      const challenge = await upstream(config, f, `/auth/v1/factors/${factorId}/challenge`, aal1, {});
+      const issued = challenge.ok ? z.object({ id: uuid }).safeParse(await challenge.json()) : null;
+      if (!issued?.success) return enrolPage(401, true);
+      const verify = await upstream(config, f, `/auth/v1/factors/${factorId}/verify`, aal1, { challenge_id: issued.data.id, code });
+      const done = verify.ok ? authShape.safeParse(await verify.json()) : null;
+      if (!done?.success || !owner(done.data.user, config)) return enrolPage(401, true);
+      last = done.data.access_token; scope = "global";
+      return page("Authenticator connected", `<p>Now turn off OMNI_OWNER_ENROLMENT_ENABLED in the server settings, then <a href="${LOGIN}">sign in</a> with a new code.</p>`);
+    }
+    for (const old of unfinished) await upstream(config, f, `/auth/v1/factors/${old.id}`, aal1, undefined, "DELETE");
+    const created = await upstream(config, f, "/auth/v1/factors", aal1, { factor_type: "totp", friendly_name: "Trinity Omni", issuer: "Trinity Omni" });
+    const made = created.ok ? enrolledShape.safeParse(await created.json()) : null;
+    if (!made?.success) return enrolPage(503, true);
+    const { id, totp } = made.data;
+    // As an image the drawing cannot run anything, whatever it contains.
+    const picture = btoa(Array.from(new TextEncoder().encode(totp.qr_code), b => String.fromCharCode(b)).join(""));
+    return page("Add this key", `<p>Scan the picture with your authenticator app, or type the key. It is shown only once.</p><img alt="Authenticator setup picture" src="data:image/svg+xml;base64,${picture}"><code>${totp.secret.match(/.{1,4}/g)!.join(" ")}</code><form method="post" action="${ENROL}"><input type="hidden" name="factorId" value="${id}">${credentialFields}${codeField}<button>Finish setup</button></form>`);
+  } finally {
+    try { await upstream(config, f, "/auth/v1/logout?scope=" + scope, last, {}); } catch { /* expires within one hour */ }
+  }
+}
 const isAppRoute = (path: string) => path === "/" || /^\/(command|intelligence|developer|studio|automation|control)(\/|$)/.test(path);
 /** null delegates static assets and framework routes; all foundation endpoints fail closed. */
 export async function foundationBoundary(request: Request, env: Env, f: Fetcher = fetch): Promise<Response | null> {
@@ -162,9 +212,18 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
   if (!config) return api ? json(503, { error: "not-configured" }) : loginPage(503, false, false);
   // Do not trust Host/forwarding headers to set the allowed mutation origin.
   if (url.origin !== config.origin) return json(403, { error: "origin-denied" });
+  const enrolment = get(env, "OMNI_OWNER_ENROLMENT_ENABLED") === "1";
   try {
-    if (path === BASE + "/auth/login") {
-      if (request.method === "GET") return loginPage();
+    if (path === ENROL) {
+      if (!enrolment) return json(404, { error: "not-found" });
+      if (request.method === "GET") return enrolPage();
+      if (request.method !== "POST") return json(405, { error: "method" });
+      if (!sameOrigin(request, config)) return json(403, { error: "origin-denied" });
+      if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return json(415, { error: "content-type" });
+      return await enrol(request, config, f);
+    }
+    if (path === LOGIN) {
+      if (request.method === "GET") return loginPage(200, false, true, enrolment);
       if (request.method !== "POST") return json(405, { error: "method" });
       if (!sameOrigin(request, config)) return json(403, { error: "origin-denied" });
       if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return json(415, { error: "content-type" });
@@ -201,7 +260,9 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       return redirect("/", { "Set-Cookie": cookie(aal2.access_token, Math.min(aal2.expires_in, left)) });
     }
     if (api && !["GET", "HEAD"].includes(request.method) && !sameOrigin(request, config)) return json(403, { error: "origin-denied" });
-    const dataOperation = api && !path.startsWith(BASE + "/auth/");
+    // The engine has its own database, so those requests need the session answer before they leave.
+    const engine = path.startsWith(BASE + "/engine/");
+    const dataOperation = api && !engine && !path.startsWith(BASE + "/auth/");
     const token = await verified(request, config, f, !dataOperation);
     if (!token) return api ? json(401, { error: "unauthorized" }, { "Set-Cookie": cookie("", 0) }) : redirect(BASE + "/auth/login", { "Set-Cookie": cookie("", 0) });
     if (!api) return null;
@@ -228,6 +289,10 @@ export async function foundationBoundary(request: Request, env: Env, f: Fetcher 
       if (!request.headers.get("Content-Type")?.startsWith("application/json")) throw new Error("content-type");
       return JSON.parse(await readBody(request)) as unknown;
     };
+    if (engine) {
+      const result = await engineOperation(request, env, resource.slice("/engine".length), payload, f);
+      return json(result.status, result.value);
+    }
     // RPCs must run as the authenticated caller, enforcing RLS, scope, optimistic revisions and audit in one transaction.
     let operation: string, args: unknown, output: z.ZodType;
     if (resource === "/projects" && method === "GET") { operation = "list_projects"; args = {}; output = z.array(projectRow).max(500); }
