@@ -85,7 +85,7 @@ function MultiPicker({
 }
 
 /** The universal intelligence composer: minimal by default, expandable on demand. */
-export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSubmit) => void; autoFocus?: boolean }) {
+export function Composer({ onSubmit, autoFocus, busy = false }: { onSubmit: (input: ComposerSubmit) => void; autoFocus?: boolean; busy?: boolean }) {
   const { draft, activeModelId } = useOmniState();
   const models = useCollection("models");
   const skills = useCollection("skills");
@@ -166,7 +166,7 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
 
   const submit = () => {
     const value = text.trim();
-    if (!value) return;
+    if (!value || busy) return;
     dictation.stop();
     onSubmit({
       text: value,
@@ -359,7 +359,7 @@ export function Composer({ onSubmit, autoFocus }: { onSubmit: (input: ComposerSu
             <Button type="button" variant="ghost" size="icon-sm" aria-label={expanded ? "Shrink composer" : "Expand composer"} onClick={() => setExpanded((current) => !current)}>
               {expanded ? <Minimize2 /> : <Maximize2 />}
             </Button>
-            <Button type="button" size="icon-sm" className="ml-1" disabled={!text.trim()} onClick={submit} aria-label="Send">
+            <Button type="button" size="icon-sm" className="ml-1" disabled={busy || !text.trim()} onClick={submit} aria-label="Send">
               <ArrowUp />
             </Button>
           </div>

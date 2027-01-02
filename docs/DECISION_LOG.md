@@ -39,3 +39,6 @@
 
 ## 2026-12-27 recovery
 Restore the previously coherent session store and route ordering; retain new developer contracts; consolidate overlapping developer views; keep published history intact. Evidence and remaining gates: REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md.
+
+## 2027-01-02 — Private engine
+The owner chose a private copy of the Trinity engine, with its own database, as the brain behind Jarvis. Model calls made there use the model set on that engine, not Lovable's gateway. Details: PRIVATE_ENGINE.md.
