@@ -39,6 +39,16 @@ import {
   type MemoryInput,
   type MemoryRow,
 } from "@/lib/contracts/foundation";
+import {
+  chatConversation,
+  chatSummary,
+  engineStatus,
+  PROMPT_LIMIT,
+  type ChatConversation,
+  type ChatSummary,
+  type EngineStatus,
+} from "@/lib/contracts/engine";
+import { answerMessage } from "@/lib/engine-chat";
 import { z } from "zod";
 import type { RequirementId } from "@/lib/registry/requirements";
 
@@ -51,6 +61,81 @@ function pending<T>(message: string, requires: RequirementId[]): Promise<Service
 const owned = ["sign-in", "storage"] as const;
 const foundationRequest = <T>(path: string, schema: z.ZodType<T>, method = "GET", data?: unknown) =>
   apiRequest(path, schema, [...owned], method, data);
+/** Plain words for each answer of `src/lib/server/engine.ts`. */
+const ENGINE_PROBLEMS: Record<string, [string, RequirementId[]]> = {
+  "not-configured": [
+    "No AI model is connected yet, so nothing was sent.",
+    ["sign-in", "private-engine"],
+  ],
+  "engine-not-configured": [
+    "Your private engine is not connected yet, so nothing was sent.",
+    ["private-engine"],
+  ],
+  "engine-refused": [
+    "Your private engine refused Jarvis. Check that both servers hold the same token.",
+    ["private-engine"],
+  ],
+  "engine-unavailable": ["Your private engine did not answer.", ["private-engine"]],
+  "engine-paused": ["Your private engine is paused or has no active plan.", []],
+  "model-not-configured": ["Your private engine has no AI model it can use.", ["model-provider"]],
+  budget: ["The engine's usage limit was reached, so nothing was sent.", []],
+  busy: ["The previous message in this conversation is still being answered.", []],
+  "conversation-full": ["This conversation is full. Start a new one.", []],
+  "too-many-conversations": [
+    "The engine keeps 100 conversations. Delete one to start another.",
+    [],
+  ],
+  "not-found": ["This conversation is no longer in your private engine.", []],
+  "answer-unconfirmed": [
+    "No answer arrived. The message may already have been processed, so it was not sent again.",
+    [],
+  ],
+  unauthorized: ["Your owner session expired. Sign in again.", ["sign-in"]],
+};
+async function engineRequest<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  method = "GET",
+  data?: unknown,
+): Promise<ServiceResult<T>> {
+  const sending = method === "POST";
+  let code = sending ? "answer-unconfirmed" : "engine-unavailable";
+  try {
+    const response = await fetch("/api/omni/v1/engine" + path, {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(sending ? 120_000 : 20_000),
+      ...(data === undefined
+        ? {}
+        : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
+    });
+    const body: unknown = await response.json();
+    if (response.ok) {
+      const result = schema.safeParse(body);
+      if (result.success) return { ok: true, data: result.data };
+    } else {
+      const named = z.object({ error: z.string() }).safeParse(body);
+      if (named.success && Object.hasOwn(ENGINE_PROBLEMS, named.data.error))
+        code = named.data.error;
+    }
+  } catch {
+    /* the default code already describes an unknown outcome */
+  }
+  const [message, requires] = ENGINE_PROBLEMS[code]!;
+  return {
+    ok: false,
+    reason:
+      code === "unauthorized"
+        ? "permission-denied"
+        : code.endsWith("not-configured")
+          ? "not-configured"
+          : "failed",
+    message,
+    requires,
+  };
+}
 export interface OmniServices {
   foundation: {
     session(): Promise<ServiceResult<OwnerSession>>;
@@ -79,6 +164,11 @@ export interface OmniServices {
       message: Message;
       modelId: string | null;
     }): Promise<ServiceResult<Message>>;
+    compare(input: { prompt: string; modelIds: string[] }): Promise<ServiceResult<Message[]>>;
+    status(): Promise<ServiceResult<EngineStatus>>;
+    listConversations(): Promise<ServiceResult<ChatSummary[]>>;
+    getConversation(id: string): Promise<ServiceResult<ChatConversation>>;
+    deleteConversation(id: string): Promise<ServiceResult<{ deleted: true }>>;
   };
   connections: {
     test(connection: Connection): Promise<ServiceResult<{ latencyMs: number }>>;
@@ -333,15 +423,43 @@ export const services: OmniServices = {
   chat: chatService,
   github: githubService,
   intelligence: {
-    send: ({ modelId }) =>
-      modelId
-        ? pending("The model gateway that sends messages to your provider is not built yet.", [
-            "model-gateway",
-          ])
-        : pending("No AI model is connected yet, so nothing was sent.", [
-            "model-provider",
-            "model-gateway",
-          ]),
+    send: async ({ conversationId, message, modelId }) => {
+      if (modelId)
+        return pending(
+          "Chat uses the model set in your private engine, so a model cannot be chosen here yet. Nothing was sent.",
+          ["model-gateway"],
+        );
+      if (message.content.length > PROMPT_LIMIT)
+        return {
+          ok: false,
+          reason: "failed",
+          message: `Messages can be up to ${PROMPT_LIMIT} characters, so nothing was sent.`,
+          requires: [],
+        };
+      const result = await engineRequest("/conversations", chatConversation, "POST", {
+        conversationId,
+        requestId: message.id,
+        prompt: message.content,
+      });
+      if (!result.ok) return result;
+      const turn = result.data.turns.find((item) => item.requestId === message.id);
+      return turn?.answer
+        ? { ok: true, data: answerMessage(turn, turn.answer, message.mode) }
+        : {
+            ok: false,
+            reason: "failed",
+            message: ENGINE_PROBLEMS["answer-unconfirmed"]![0],
+            requires: [],
+          };
+    },
+    compare: () =>
+      pending("The model gateway that compares models is not built yet.", ["model-gateway"]),
+    status: () => engineRequest("/status", engineStatus),
+    listConversations: () => engineRequest("/conversations", z.array(chatSummary)),
+    getConversation: (id) =>
+      engineRequest("/conversations?id=" + encodeURIComponent(id), chatConversation),
+    deleteConversation: (id) =>
+      engineRequest("/conversations", z.object({ deleted: z.literal(true) }), "DELETE", { id }),
   },
   connections: {
     test: () =>

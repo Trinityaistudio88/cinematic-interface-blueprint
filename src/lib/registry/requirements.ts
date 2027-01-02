@@ -10,6 +10,11 @@ export const REQUIREMENTS = {
     detail: "Server-side routing that sends requests to your providers and tracks usage.",
     template: null,
   },
+  "private-engine": {
+    label: "Private engine",
+    detail: "Your own copy of the Trinity engine, which keeps conversations and talks to the AI model.",
+    template: null,
+  },
   "connection-gateway": {
     label: "Connection gateway",
     detail: "Server-side service that tests connections and discovers models and tools.",

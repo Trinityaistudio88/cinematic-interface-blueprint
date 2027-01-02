@@ -4,6 +4,7 @@
  * are retained in Git history, not in the production module.
  */
 import { useState } from "react";
+import { ProductIntake } from "./product-intake";
 import { ArrowRight, FolderGit2, ShieldCheck } from "lucide-react";
 import { EmptyState, Field, Panel, RequirementList, Tag } from "@/components/omni/primitives";
 import { SectionLink } from "@/components/omni/section-link";
@@ -237,6 +238,7 @@ export function RecoveryCenter({ section }: Props) {
 export function CommercialReadiness({ section }: Props) {
   return (
     <DeveloperPanel section={section}>
+      <ProductIntake />
       <Panel title="Certification">
         <EmptyState
           icon={ShieldCheck}

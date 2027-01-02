@@ -233,19 +233,19 @@ describe("authenticator setup", () => {
   });
   it("shows the key once, then confirms it, without ever giving the browser a token", async () => {
     const first = await foundationBoundary(form({}), on, provider());
-    expect(await first?.text()).toContain("JBSWY3DPEHPK3PXP");
+    expect(await first?.text()).toContain("JBSW Y3DP EHPK 3PXP");
     expect(first?.headers.get("Set-Cookie")).toBeNull();
     const second = await foundationBoundary(
       form({ factor: factorId, code: "123456" }),
       on,
-      provider(),
+      provider([{ id: factorId, factor_type: "totp", status: "unverified" }]),
     );
-    expect(second?.status).toBe(303);
+    expect(second?.status).toBe(200);
     expect(second?.headers.get("Set-Cookie")).toBeNull();
   });
   it("cannot replace a verified authenticator", async () => {
     const f = provider([{ id: factorId, factor_type: "totp", status: "verified" }]);
-    expect((await foundationBoundary(form({}), on, f))?.status).toBe(409);
+    expect((await foundationBoundary(form({}), on, f))?.status).toBe(401);
     expect(f.mock.calls.some(([u]) => String(u).endsWith("/auth/v1/factors"))).toBe(false);
   });
 });

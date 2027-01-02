@@ -169,6 +169,14 @@ export const omni = {
   find<K extends CollectionKey>(key: K, id: string): Collections[K][number] | undefined {
     return (state.session[key] as Array<Collections[K][number]>).find((item) => item.id === id);
   },
+  /** The engine's list wins; what only this visit knows (pins, project, loaded messages) is kept. */
+  replacePersistedConversations(list: Array<Pick<Conversation, "id" | "title" | "updatedAt">>): void {
+    const current = new Map(state.session.conversations.map((item) => [item.id, item]));
+    const ids = new Set(list.map((item) => item.id));
+    const saved = list.map((item): Conversation => ({ projectId: null, pinned: false, archived: false, messages: [], ...current.get(item.id), ...item, origin: "persisted" }));
+    const drafts = state.session.conversations.filter((item) => item.origin !== "persisted" && !ids.has(item.id));
+    set({ ...state, session: { ...state.session, conversations: [...drafts, ...saved] } });
+  },
   /** Load interface preferences saved in this browser. Call once after hydration. */
   hydratePrefs(): void {
     try {
