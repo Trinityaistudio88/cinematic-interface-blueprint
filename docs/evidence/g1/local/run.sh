@@ -31,6 +31,9 @@ q -1 -f "$ROOT/docs/evidence/g1/proposed/0003_omni_projects.sql" || { echo "MIGR
 echo "== after migration 0003"
 probe "project probes" "$ROOT/docs/evidence/g1/omni_project_probes.sql"
 probe "chat probes again" "$ROOT/docs/evidence/g1/omni_chat_probes.sql"
+q -1 -f "$ROOT/docs/evidence/g1/proposed/0004_omni_missions.sql" || { echo "MIGRATION 0004 FAILED"; exit 1; }
+echo "== after migration 0004"
+probe "mission probes" "$ROOT/docs/evidence/g1/omni_mission_probes.sql"
 echo "== leftovers after rollback (all must be 0)"
 q -At -c "select (select count(*) from omni_private.owner_members)+(select count(*) from omni_private.session_revocations)+(select count(*) from omni_private.audit_events)+(select count(*) from auth.users), (select prosrc ~ 'pg_temp' from pg_proc where proname='session_evidence')"
 echo "== grants on new objects"

@@ -20,3 +20,4 @@ See [G1 commissioning](G1_COMMISSIONING.md) for evidence and secure owner steps,
 See [repository audit and roadmap](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md) for authoritative readiness gates.
 
 - Owner chat, read-only GitHub, authenticator setup, project edit/delete and structured request logging: implemented and tested locally (PR #3). Migrations 0002 and 0003 proposed, not applied. No live provider verification.
+- Background missions (read and draft only): runner, migration 0004 and Mission control wiring implemented; tested locally, including the runner against a local database. Not deployed.

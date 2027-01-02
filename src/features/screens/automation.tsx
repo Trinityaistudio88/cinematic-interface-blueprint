@@ -44,6 +44,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
 import { services } from "@/lib/api/client";
+import { Markdown } from "@/components/omni/markdown";
+import { useMissions } from "@/hooks/use-missions";
 import { type Agent, connectionStatus, type Mission, type MissionStep } from "@/lib/contracts";
 import { MODES } from "@/lib/registry/commands";
 import type { Section } from "@/lib/registry/environments";
@@ -403,6 +405,7 @@ const STATUS_LABEL: Record<Mission["status"], string> = {
   "waiting-approval": "Waiting for approval",
   failed: "Failed",
   completed: "Completed",
+  cancelled: "Cancelled",
 };
 const STEP_TONE: Record<MissionStep["status"], string> = {
   pending: "border-line-strong bg-background",
@@ -424,15 +427,32 @@ export function Missions({ section }: Props) {
   const [agentId, setAgentId] = useState(NONE);
   const [schedule, setSchedule] = useState("");
   const selected = missions.find((mission) => mission.id === selectedId) ?? missions[0];
+  const server = useMissions();
 
-  const create = (event: FormEvent) => {
+  const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim() || !objective.trim()) return;
-    const id = newId("mission");
+    const id = server.live ? crypto.randomUUID() : newId("mission");
     const parsed = steps
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
+    if (server.live) {
+      const goal = [objective.trim(), ...(parsed.length ? ["Steps:", ...parsed] : [])].join("\n");
+      const saved = await server.create({
+        id,
+        projectId: activeProjectId,
+        title: title.trim(),
+        goal,
+      });
+      if (saved) {
+        setSelectedId(id);
+        setTitle("");
+        setObjective("");
+        setSteps("");
+      }
+      return;
+    }
     omni.add("missions", {
       id,
       title: title.trim(),
@@ -508,44 +528,69 @@ export function Missions({ section }: Props) {
             eyebrow={`${STATUS_LABEL[selected.status]} · ${MODES.find((entry) => entry.id === selected.mode)?.label ?? selected.mode}`}
             action={
               <>
-                {selected.status === "running" || selected.status === "waiting-approval" ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      toast("Demo mission", {
-                        description: "Taking over is shown for review only in demo mode.",
-                      })
-                    }
-                  >
-                    <Hand /> Take over
-                  </Button>
+                {selected.origin === "persisted" ? (
+                  selected.status === "queued" || selected.status === "running" ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void server.cancel(selected.id)}
+                    >
+                      Cancel
+                    </Button>
+                  ) : (
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label="Delete mission"
+                      onClick={() =>
+                        void server.remove(selected.id).then((gone) => gone && setSelectedId(null))
+                      }
+                    >
+                      <Trash2 />
+                    </Button>
+                  )
                 ) : (
-                  <Button
-                    size="sm"
-                    onClick={async () =>
-                      explainUnavailable(
-                        await services.missions.start(selected.id),
-                        "Mission not started",
-                      )
-                    }
-                  >
-                    <Play /> {selected.status === "failed" ? "Retry" : "Start"}
-                  </Button>
+                  <>
+                    {selected.status === "running" || selected.status === "waiting-approval" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          toast("Demo mission", {
+                            description: "Taking over is shown for review only in demo mode.",
+                          })
+                        }
+                      >
+                        <Hand /> Take over
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={async () =>
+                          explainUnavailable(
+                            await services.missions.start(selected.id),
+                            "Mission not started",
+                          )
+                        }
+                      >
+                        <Play /> {selected.status === "failed" ? "Retry" : "Start"}
+                      </Button>
+                    )}
+                    {selected.origin === "session" ? (
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label="Delete mission"
+                        onClick={() => {
+                          omni.remove("missions", selected.id);
+                          setSelectedId(null);
+                        }}
+                      >
+                        <Trash2 />
+                      </Button>
+                    ) : null}
+                  </>
                 )}
-                {selected.origin === "session" ? (
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Delete mission"
-                    onClick={() => {
-                      omni.remove("missions", selected.id);
-                      setSelectedId(null);
-                    }}
-                  >
-                    <Trash2 />
-                  </Button>
-                ) : null}
               </>
             }
           >
@@ -562,8 +607,22 @@ export function Missions({ section }: Props) {
                 <dd className="text-foreground">{selected.schedule ?? "Runs once"}</dd>
               </div>
             </dl>
-            <p className="eyebrow mt-6 mb-3">Plan</p>
-            {selected.steps.length === 0 ? (
+            {selected.origin === "persisted" ? (
+              <>
+                <p className="eyebrow mt-6 mb-3">Result</p>
+                {selected.result ? (
+                  <Markdown>{selected.result}</Markdown>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Waiting for the background runner. It checks for work every minute.
+                  </p>
+                )}
+              </>
+            ) : null}
+            <p className="eyebrow mt-6 mb-3" hidden={selected.origin === "persisted"}>
+              Plan
+            </p>
+            {selected.origin === "persisted" ? null : selected.steps.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No steps were written. An agent proposes a plan when the mission starts.
               </p>
@@ -629,7 +688,7 @@ export function Missions({ section }: Props) {
                   onChange={(event) => setSteps(event.target.value)}
                 />
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 [&[hidden]]:hidden" hidden={server.live}>
                 <Field label="Mode">
                   <Select value={mode} onValueChange={setMode}>
                     <SelectTrigger aria-label="Mode">
@@ -660,23 +719,31 @@ export function Missions({ section }: Props) {
                   </Select>
                 </Field>
               </div>
-              <Field
-                label="Schedule"
-                htmlFor="mission-schedule"
-                hint="Optional, for example: Every Monday 08:00."
-              >
-                <Input
-                  id="mission-schedule"
-                  value={schedule}
-                  onChange={(event) => setSchedule(event.target.value)}
-                />
-              </Field>
+              {server.live ? null : (
+                <Field
+                  label="Schedule"
+                  htmlFor="mission-schedule"
+                  hint="Optional, for example: Every Monday 08:00."
+                >
+                  <Input
+                    id="mission-schedule"
+                    value={schedule}
+                    onChange={(event) => setSchedule(event.target.value)}
+                  />
+                </Field>
+              )}
               <Button type="submit" disabled={!title.trim() || !objective.trim()}>
                 <Plus /> Create mission
               </Button>
-              <SessionNote>
-                Saved as a draft for this visit. Starting it needs execution workers.
-              </SessionNote>
+              {server.live ? (
+                <p className="text-xs text-muted-foreground">
+                  Runs in the background. It can read, and cannot change anything.
+                </p>
+              ) : (
+                <SessionNote>
+                  Saved as a draft for this visit. Starting it needs execution workers.
+                </SessionNote>
+              )}
             </form>
           </Panel>
           <Panel title="Needed to go live">

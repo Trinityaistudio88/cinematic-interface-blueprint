@@ -15,7 +15,7 @@ export function cookie(value: string, age: number) {
 }
 
 export async function upstream(
-  config: FoundationConfig,
+  config: Pick<FoundationConfig, "supabase" | "publishableKey">,
   f: Fetcher,
   path: string,
   token?: string,
@@ -42,7 +42,7 @@ export const rpc = (
   config: FoundationConfig,
   f: Fetcher,
   token: string,
-  fn: "omni_g1" | "omni_chat" | "omni_project",
+  fn: "omni_g1" | "omni_chat" | "omni_project" | "omni_mission",
   operation: string,
   payload: unknown,
 ) => upstream(config, f, "/rest/v1/rpc/" + fn, token, { operation, payload });
