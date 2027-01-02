@@ -10,6 +10,9 @@ All notable changes to the Trinity Omni project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+
+- Starter skill library: 14 text-only skills with one-tap add on Control > Skills (session only; no agent runtime yet).
+- Skill directory: 62 searchable third-party links on Control > Skills (links only, nothing installed).
 - **Prompt 05: Omni Developer environment** — complete frontend implementation with 20 new screens covering repository management, coding studio, development missions, code review, testing, bug intelligence, deployments, environments, software factory, architecture explorer, terminal sessions, execution environments, recovery center, commercial readiness, development activity, development memory, dependencies, documentation, infrastructure connections, and developer settings
 - Developer API service contracts for repositories, files, branches, commits, diffs, pull requests, issues, dev missions, workspaces, terminals, tests, builds, previews, deployments, security, recovery, and evidence
 - New contracts for Repository, Branch, PullRequest, ReviewFinding, Issue, DevMission, Workspace, TerminalSession, TestResult, BuildResult, Preview, Deployment, and related types
