@@ -44,6 +44,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
+import { SkillLibrary } from "@/features/screens/skill-library";
 import { services } from "@/lib/api/client";
 import type { InstallStatus, Plugin, Skill } from "@/lib/contracts";
 import { downloadText } from "@/lib/download";
@@ -426,6 +427,9 @@ export function Skills({ section }: Props) {
           </Button>
         }
       />
+      <div className="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+        <SkillLibrary />
+      </div>
       <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:p-8">
         <Panel title="Library" eyebrow={`${skills.length} skills`} bodyClassName="p-0">
           <div className="border-b border-line p-3">
