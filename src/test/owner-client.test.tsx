@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GITHUB_ROWS } from "@/features/developer/github-rows";
 import { RepoExplorer } from "@/features/developer/repo-explorer";
 import { useChat } from "@/hooks/use-chat";
+import { useMissions } from "@/hooks/use-missions";
 import { chatService } from "@/lib/api/chat";
 import type { Conversation, Message } from "@/lib/contracts";
 import { omni } from "@/lib/store/omni-store";
@@ -140,5 +141,35 @@ describe("GitHub on screen", () => {
     fireEvent.change(screen.getByLabelText("Repository"), { target: { value: "me/app" } });
     fireEvent.click(await screen.findByRole("button", { name: "a.md" }));
     await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ path: "a.md", content: "hi" }));
+  });
+});
+
+describe("missions on screen", () => {
+  it("mirrors server missions, with their result, once the runner is switched on", async () => {
+    const row = {
+      id: crypto.randomUUID(),
+      projectId: null,
+      title: "T",
+      goal: "G",
+      status: "done",
+      result: "Draft",
+      error: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+    serve({
+      "/session": () => reply({ mode: "owner" }),
+      "/missions/status": () => reply({ configured: true }),
+      "/missions": () => reply([row]),
+    });
+    const { result } = renderHook(() => useMissions(), { wrapper });
+    await waitFor(() => expect(result.current.live).toBe(true));
+    await waitFor(() =>
+      expect(omni.find("missions", row.id)).toMatchObject({
+        status: "completed",
+        result: "Draft",
+        origin: "persisted",
+      }),
+    );
+    omni.remove("missions", row.id);
   });
 });

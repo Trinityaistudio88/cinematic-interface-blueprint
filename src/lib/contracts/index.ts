@@ -197,7 +197,7 @@ export interface Agent {
 }
 
 export type MissionStatus =
-  "draft" | "queued" | "running" | "waiting-approval" | "failed" | "completed";
+  "draft" | "queued" | "running" | "waiting-approval" | "failed" | "completed" | "cancelled";
 
 export interface MissionStep {
   title: string;
@@ -215,6 +215,8 @@ export interface Mission {
   status: MissionStatus;
   schedule: string | null;
   steps: MissionStep[];
+  /** What a finished mission delivered, or why it stopped. */
+  result?: string | null;
   origin: Origin;
   createdAt: string;
 }

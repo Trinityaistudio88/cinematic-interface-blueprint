@@ -148,7 +148,10 @@ export function newId(prefix: string): string {
 
 export const omni = {
   /** Swap in what the server holds, keeping everything created only for this visit. */
-  replacePersisted<K extends "projects" | "conversations">(key: K, rows: Collections[K]): void {
+  replacePersisted<K extends "projects" | "conversations" | "missions">(
+    key: K,
+    rows: Collections[K],
+  ): void {
     const current = state.session[key] as Array<Collections[K][number]>;
     const incoming = rows.filter((row) => row.origin === "persisted");
     const ids = new Set(incoming.map((row) => row.id));
