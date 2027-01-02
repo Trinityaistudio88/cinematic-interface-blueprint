@@ -10,7 +10,9 @@ export const Route = createFileRoute("/$env/$section")({
   head: ({ params }) => {
     const section = getSection(params.env, params.section);
     const environment = getEnvironment(params.env);
-    const title = section ? `${section.title} — ${environment?.name ?? "Trinity Omni"}` : "Screen not found — Trinity Omni";
+    const title = section
+      ? `${section.title} — ${environment?.name ?? "Trinity Omni"}`
+      : "Screen not found — Trinity Omni";
     const description = section?.summary ?? "This screen does not exist.";
     return {
       meta: [
@@ -41,7 +43,11 @@ function SectionNotFound() {
       <div>
         <p className="eyebrow">Not found</p>
         <h1 className="headline mt-3 text-3xl">This screen does not exist</h1>
-        <Link to="/$env" params={{ env }} className="mt-6 inline-block text-sm text-primary hover:underline">
+        <Link
+          to="/$env"
+          params={{ env }}
+          className="mt-6 inline-block text-sm text-primary hover:underline"
+        >
           Back to the environment
         </Link>
       </div>

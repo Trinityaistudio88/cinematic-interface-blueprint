@@ -83,11 +83,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Trinity Omni" },
-      { name: "description", content: "Trinity Omni is a private AI operating system for intelligence, development, creative production, automation and control." },
+      {
+        name: "description",
+        content:
+          "Trinity Omni is a private AI operating system for intelligence, development, creative production, automation and control.",
+      },
       { name: "author", content: "Trinity" },
       { name: "theme-color", content: "#000000" },
       { property: "og:title", content: "Trinity Omni" },
-      { property: "og:description", content: "A private AI operating system for intelligence, development, creative production, automation and control." },
+      {
+        property: "og:description",
+        content:
+          "A private AI operating system for intelligence, development, creative production, automation and control.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

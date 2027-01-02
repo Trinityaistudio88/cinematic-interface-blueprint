@@ -50,7 +50,6 @@ describe("Developer registry and honest backend contracts", () => {
   });
   it("does not simulate developer execution", async () => {
     const results = await Promise.all([
-      services.repositories.list(),
       services.devMissions.list(),
       services.tests.run({ repoId: "test", branch: "main" }),
       services.deployments.list(),

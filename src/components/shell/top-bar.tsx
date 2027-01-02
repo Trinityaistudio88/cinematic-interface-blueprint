@@ -28,7 +28,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { connectionStatus } from "@/lib/contracts";
 import { omni, useCollection, useOmniState } from "@/lib/store/omni-store";
 import { cn } from "@/lib/utils";
@@ -53,7 +59,10 @@ function ProjectSwitcher() {
   const active = projects.find((project) => project.id === activeProjectId);
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex h-9 max-w-44 items-center gap-2 rounded-sm border border-line px-2.5 text-sm hover:bg-accent" aria-label="Switch project">
+      <DropdownMenuTrigger
+        className="inline-flex h-9 max-w-44 items-center gap-2 rounded-sm border border-line px-2.5 text-sm hover:bg-accent"
+        aria-label="Switch project"
+      >
         <FolderKanban className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="truncate">{active?.name ?? "All projects"}</span>
         <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -61,17 +70,31 @@ function ProjectSwitcher() {
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>Project</DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => omni.setActiveProject(null)}>
-          <Check className={cn("size-4", activeProjectId ? "opacity-0" : "text-primary")} aria-hidden /> All projects
+          <Check
+            className={cn("size-4", activeProjectId ? "opacity-0" : "text-primary")}
+            aria-hidden
+          />{" "}
+          All projects
         </DropdownMenuItem>
         {projects.map((project) => (
           <DropdownMenuItem key={project.id} onSelect={() => omni.setActiveProject(project.id)}>
-            <Check className={cn("size-4", activeProjectId === project.id ? "text-primary" : "opacity-0")} aria-hidden />
+            <Check
+              className={cn(
+                "size-4",
+                activeProjectId === project.id ? "text-primary" : "opacity-0",
+              )}
+              aria-hidden
+            />
             <span className="min-w-0 flex-1 truncate">{project.name}</span>
             {project.origin === "session" ? null : <OriginTag origin={project.origin} />}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/$env/$section", params: { env: "command", section: "projects" } })}>
+        <DropdownMenuItem
+          onSelect={() =>
+            void navigate({ to: "/$env/$section", params: { env: "command", section: "projects" } })
+          }
+        >
           Manage projects
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -86,8 +109,14 @@ function ModelSelector() {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="hidden h-9 max-w-44 items-center gap-2 rounded-sm border border-line px-2.5 text-sm hover:bg-accent lg:inline-flex" aria-label="Choose AI model">
-        <BrainCircuit className={cn("size-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
+      <PopoverTrigger
+        className="hidden h-9 max-w-44 items-center gap-2 rounded-sm border border-line px-2.5 text-sm hover:bg-accent lg:inline-flex"
+        aria-label="Choose AI model"
+      >
+        <BrainCircuit
+          className={cn("size-4 shrink-0", active ? "text-primary" : "text-muted-foreground")}
+          aria-hidden
+        />
         <span className="truncate">{active?.name ?? "No model"}</span>
         <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </PopoverTrigger>
@@ -102,7 +131,12 @@ function ModelSelector() {
             <p className="mt-1 text-sm text-muted-foreground">
               Models appear here after a provider is connected and its models are discovered.
             </p>
-            <SectionLink env="control" section="connections" className="mt-3 inline-flex h-8 items-center rounded-sm bg-primary px-3 text-xs font-semibold text-primary-foreground" onClick={() => setOpen(false)}>
+            <SectionLink
+              env="control"
+              section="connections"
+              className="mt-3 inline-flex h-8 items-center rounded-sm bg-primary px-3 text-xs font-semibold text-primary-foreground"
+              onClick={() => setOpen(false)}
+            >
               Connect a provider
             </SectionLink>
           </div>
@@ -118,10 +152,18 @@ function ModelSelector() {
                   }}
                   className="flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-left text-sm hover:bg-accent"
                 >
-                  <Check className={cn("size-4 shrink-0", activeModelId === model.id ? "text-primary" : "opacity-0")} aria-hidden />
+                  <Check
+                    className={cn(
+                      "size-4 shrink-0",
+                      activeModelId === model.id ? "text-primary" : "opacity-0",
+                    )}
+                    aria-hidden
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{model.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{model.providerName}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {model.providerName}
+                    </span>
                   </span>
                   {model.origin === "session" ? null : <OriginTag origin={model.origin} />}
                 </button>
@@ -142,9 +184,19 @@ function Notifications() {
   const connections = useCollection("connections");
   const notices = [
     ...(connections.length === 0
-      ? [{ id: "n-provider", title: "No AI provider connected", detail: "Connect RelayModels or another provider to prepare for live answers." }]
+      ? [
+          {
+            id: "n-provider",
+            title: "No AI provider connected",
+            detail: "Connect RelayModels or another provider to prepare for live answers.",
+          },
+        ]
       : []),
-    { id: "n-session", title: "Work is kept for this visit only", detail: "Permanent storage and sign-in arrive in a later stage." },
+    {
+      id: "n-session",
+      title: "Work is kept for this visit only",
+      detail: "Permanent storage and sign-in arrive in a later stage.",
+    },
   ];
   return (
     <Popover>
@@ -180,12 +232,23 @@ function Notifications() {
 
 function SystemHealth() {
   const connections = useCollection("connections");
-  const live = connections.filter((connection) => connectionStatus(connection) === "verified-live").length;
+  const live = connections.filter(
+    (connection) => connectionStatus(connection) === "verified-live",
+  ).length;
   return (
     <Popover>
-      <PopoverTrigger className={cn(iconButton, "hidden lg:inline-flex")} aria-label="Connection health">
+      <PopoverTrigger
+        className={cn(iconButton, "hidden lg:inline-flex")}
+        aria-label="Connection health"
+      >
         <Activity className="size-4" aria-hidden />
-        <span className={cn("absolute top-2 right-2 size-1.5 rounded-full", live > 0 ? "bg-success" : "bg-muted-foreground")} aria-hidden />
+        <span
+          className={cn(
+            "absolute top-2 right-2 size-1.5 rounded-full",
+            live > 0 ? "bg-success" : "bg-muted-foreground",
+          )}
+          aria-hidden
+        />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="border-b border-line px-4 py-3">
@@ -199,7 +262,10 @@ function SystemHealth() {
         ) : (
           <ul className="divide-y divide-line">
             {connections.map((connection) => (
-              <li key={connection.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <li
+                key={connection.id}
+                className="flex items-center justify-between gap-3 px-4 py-2.5"
+              >
                 <span className="truncate text-sm">{connection.name}</span>
                 <StatusBadge status={connectionStatus(connection)} />
               </li>
@@ -207,7 +273,10 @@ function SystemHealth() {
           </ul>
         )}
         <div className="border-t border-line p-2">
-          <SectionLink env="control" className="block rounded-sm px-2 py-1.5 text-sm text-primary hover:bg-accent">
+          <SectionLink
+            env="control"
+            className="block rounded-sm px-2 py-1.5 text-sm text-primary hover:bg-accent"
+          >
             Open system overview
           </SectionLink>
         </div>
@@ -226,9 +295,14 @@ function UsageIndicator() {
         <p className="eyebrow">AI usage</p>
         <p className="mt-2 text-sm font-medium">No usage recorded</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Usage, cost and prepaid balance appear once requests run through the model gateway. No figures are shown until they are real.
+          Usage, cost and prepaid balance appear once requests run through the model gateway. No
+          figures are shown until they are real.
         </p>
-        <SectionLink env="control" section="usage" className="mt-3 inline-block text-sm text-primary hover:underline">
+        <SectionLink
+          env="control"
+          section="usage"
+          className="mt-3 inline-block text-sm text-primary hover:underline"
+        >
           Usage & budgets
         </SectionLink>
       </PopoverContent>
@@ -269,27 +343,48 @@ export function TopBar() {
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="hidden truncate sm:inline">Search or run a command</span>
-        <kbd className="ml-auto hidden rounded-sm border border-line px-1.5 font-mono text-[10px] md:inline">⌘K</kbd>
+        <kbd className="ml-auto hidden rounded-sm border border-line px-1.5 font-mono text-[10px] md:inline">
+          ⌘K
+        </kbd>
       </button>
 
       <div className="flex items-center gap-1 md:ml-auto">
         <ProjectSwitcher />
         <ModelSelector />
-        {running > 0 ? <SectionLink env="automation" section="missions" className={cn(iconButton, "hidden sm:inline-flex")} aria-label={`Active missions: ${running}`} title="Active missions">
-          <Target className={cn("size-4", running > 0 && "pulse-dot text-primary")} aria-hidden />
-          <CountDot count={running} />
-        </SectionLink> : null}
-        {pending > 0 ? <SectionLink env="command" section="approvals" className={iconButton} aria-label={`Pending approvals: ${pending}`} title="Approvals">
-          <ShieldCheck className="size-4" aria-hidden />
-          <CountDot count={pending} />
-        </SectionLink> : null}
+        {running > 0 ? (
+          <SectionLink
+            env="automation"
+            section="missions"
+            className={cn(iconButton, "hidden sm:inline-flex")}
+            aria-label={`Active missions: ${running}`}
+            title="Active missions"
+          >
+            <Target className={cn("size-4", running > 0 && "pulse-dot text-primary")} aria-hidden />
+            <CountDot count={running} />
+          </SectionLink>
+        ) : null}
+        {pending > 0 ? (
+          <SectionLink
+            env="command"
+            section="approvals"
+            className={iconButton}
+            aria-label={`Pending approvals: ${pending}`}
+            title="Approvals"
+          >
+            <ShieldCheck className="size-4" aria-hidden />
+            <CountDot count={pending} />
+          </SectionLink>
+        ) : null}
         <Notifications />
         <SystemHealth />
         <UsageIndicator />
         <Button
           variant="ghost"
           size="icon"
-          className={cn("hidden text-muted-foreground xl:inline-flex", prefs.inspectorOpen && "bg-accent text-foreground")}
+          className={cn(
+            "hidden text-muted-foreground xl:inline-flex",
+            prefs.inspectorOpen && "bg-accent text-foreground",
+          )}
           onClick={() => omni.setPrefs({ inspectorOpen: !prefs.inspectorOpen })}
           aria-label="Toggle inspector"
           aria-pressed={prefs.inspectorOpen}

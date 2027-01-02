@@ -18,3 +18,5 @@
 See [G1 commissioning](G1_COMMISSIONING.md) for evidence and secure owner steps, and [G1 session assurance](G1_SESSION_ASSURANCE.md).
 
 See [repository audit and roadmap](REPOSITORY_AUDIT_AND_IMPLEMENTATION_PLAN.md) for authoritative readiness gates.
+
+- Owner chat, read-only GitHub, authenticator setup, project edit/delete and structured request logging: implemented and tested locally (PR #3). Migrations 0002 and 0003 proposed, not applied. No live provider verification.

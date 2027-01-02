@@ -39,3 +39,6 @@ All notable changes to the Trinity Omni project will be documented in this file.
 - **Prompt 03: Intelligence workspace** — artifacts, model comparison, conversation branches, memory
 - **Prompt 02: Automation environment** — AI employees, mission control, browser/computer/phone control, MUSE integration
 - **Prompt 01: Foundation** — command center, JARVIS, proactive intelligence, projects, approvals, activity
+
+- Owner chat with saved history, read-only GitHub and authenticator setup (see docs/OWNER_SETUP.md). Migration 0002 is proposed, not applied.
+- Project edit and delete (proposed migration 0003) and structured request logging with trace ids.

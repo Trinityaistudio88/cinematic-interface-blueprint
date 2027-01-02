@@ -24,6 +24,13 @@ probe "v2 probes"  "$ROOT/docs/evidence/g1/omni_g1_probes_v2.sql"
 probe "v2 limits"  "$ROOT/docs/evidence/g1/omni_g1_limits_v2.sql"
 probe "session probes" "$ROOT/docs/evidence/g1/omni_g1_session_probes.sql"
 probe "real evidence (local only)" "$ROOT/docs/evidence/g1/local/real_evidence.sql"
+q -1 -f "$ROOT/docs/evidence/g1/proposed/0002_omni_chat.sql" || { echo "MIGRATION 0002 FAILED"; exit 1; }
+echo "== after migration 0002"
+probe "chat probes" "$ROOT/docs/evidence/g1/omni_chat_probes.sql"
+q -1 -f "$ROOT/docs/evidence/g1/proposed/0003_omni_projects.sql" || { echo "MIGRATION 0003 FAILED"; exit 1; }
+echo "== after migration 0003"
+probe "project probes" "$ROOT/docs/evidence/g1/omni_project_probes.sql"
+probe "chat probes again" "$ROOT/docs/evidence/g1/omni_chat_probes.sql"
 echo "== leftovers after rollback (all must be 0)"
 q -At -c "select (select count(*) from omni_private.owner_members)+(select count(*) from omni_private.session_revocations)+(select count(*) from omni_private.audit_events)+(select count(*) from auth.users), (select prosrc ~ 'pg_temp' from pg_proc where proname='session_evidence')"
 echo "== grants on new objects"
