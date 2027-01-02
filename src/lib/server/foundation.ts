@@ -19,6 +19,11 @@ import { COOKIE, cookie, type FoundationConfig, rpc, rpcFailure, upstream } from
 import { engineOperation } from "./engine";
 
 const BASE = "/api/omni/v1";
+// Unknown-owner Supabase project: quarantined, never a valid backend for this app.
+// Fail closed if it is configured, in either the OMNI_* or managed SUPABASE_URL
+// name. See docs/SUPABASE_MAPPING.md; removing this guard needs owner approval
+// of a verified project mapping, not just a config edit.
+const QUARANTINED_SUPABASE_HOST = "kvzcwvwktqplwgdrqfhz.supabase.co";
 const LOGIN = BASE + "/auth/login",
   ENROL = BASE + "/auth/enrol";
 export type { FoundationConfig };
@@ -40,6 +45,8 @@ export function readFoundationConfig(env: Env): FoundationConfig | null {
         /[a-z]/.test(supabase.hostname) &&
         !supabase.hostname.endsWith(".localhost"));
     if (
+      supabase.hostname === QUARANTINED_SUPABASE_HOST ||
+      managedURL.includes(QUARANTINED_SUPABASE_HOST) ||
       origin.protocol !== "https:" ||
       origin.origin !== origin.href.replace(/\/$/, "") ||
       supabase.protocol !== "https:" ||

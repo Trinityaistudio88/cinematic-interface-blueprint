@@ -15,3 +15,11 @@ bun run build
 ```
 
 Never enter provider keys in the browser or repository. The Lovable-managed configuration and generated files must be updated through the supported Lovable workflow. See AGENTS.md. Use feature branches and PRs; never rewrite connected Git history.
+
+## Supabase project mapping
+
+Read [Supabase mapping](docs/SUPABASE_MAPPING.md) before setting any Supabase
+environment variable. The ref currently in `supabase/config.toml` is quarantined
+(unknown owner) and the proposed replacement is **not approved** yet; do not
+apply a database or ref change from this repository without explicit owner
+approval.
