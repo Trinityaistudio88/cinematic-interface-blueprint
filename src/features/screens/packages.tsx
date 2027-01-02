@@ -44,6 +44,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ScreenHeader } from "@/features/generic/screen-header";
+import { SkillDirectory } from "@/features/screens/skill-directory";
 import { SkillLibrary } from "@/features/screens/skill-library";
 import { services } from "@/lib/api/client";
 import type { InstallStatus, Plugin, Skill } from "@/lib/contracts";
@@ -706,6 +707,9 @@ export function Skills({ section }: Props) {
             </Panel>
           </div>
         )}
+      </div>
+      <div className="px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
+        <SkillDirectory />
       </div>
       <AddSkillDialog open={adding} onClose={() => setAdding(false)} onAdded={setSelectedId} />
     </>

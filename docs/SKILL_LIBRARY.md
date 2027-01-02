@@ -18,3 +18,9 @@ hidden meeting assistants and scraping against site terms.
 | 6 | Approval and spending limits | Safe posting, sending, paid generation | with 5 |
 
 Outside accounts, by skill, are listed in each skill's `needs` line. Several are paid.
+
+## Skill directory
+
+`src/lib/skills/directory.ts` lists 62 third-party skills and tools named in the study, shown under Control > Skills. They are links only. They were matched to GitHub repositories by name on 2027-01-02, with licences as GitHub reported them; none is installed or tested.
+
+Left out on purpose: app cloners, leaked system prompts, free-tier pooling proxies, safety-removal tools, scrapers and video rippers, and trading tools. Named by the creator but not matched to a repository: his Vox skill, Cinematic Skill, Craft Anything and Hairline.
