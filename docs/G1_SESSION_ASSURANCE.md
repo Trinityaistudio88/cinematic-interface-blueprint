@@ -1,6 +1,6 @@
 # G1 — Session assurance, one-hour expiry and revocation
 
-Status 2026-12-29: **application code and tests merged behind the inactive gate; database migration 0001 PROPOSED, not applied.** G1 is not complete. No owner account exists; nothing here was exercised against a live account.
+Status 2027-01-02: **application code merged behind the inactive gate; database migration 0001 APPLIED with owner approval and its probes passed.** G1 is not complete. No owner account exists; nothing here was exercised against a live account.
 
 ## What was inspected (managed catalog, read-only)
 
@@ -43,7 +43,11 @@ The sign-in page used `Referrer-Policy: no-referrer`, which makes browsers post 
 - v1 probe files are unchanged. After 0001 their owner cases correctly fail (24/72) because v1 owners have no assured session. `make_v2.py` generates v2 by adding **only** the synthetic session precondition; every probe, expectation and assertion is identical, and the non-member is given a fully assured session and must still be refused.
 - Application: 70/70 tests in 8 files (16 existing boundary tests kept, 16 new session tests).
 
-## Approval required before applying 0001
+## Applied 2027-01-02
+
+Approved by the owner, applied unchanged by Lovable's migration tool (commit `3d75752`, `drizzle/migrations/0001_omni_g1_session_assurance.sql`, SHA-256 `a590bd1c…6512a`, identical to the reviewed file). On the managed database: `omni_g1_probes_v2.sql` 72/0, `omni_g1_limits_v2.sql` 13/0, `omni_g1_session_probes.sql` 46/0. Afterwards all `omni_private` tables and the account list were empty, `session_evidence` was the real definition, and anon and service_role could not execute any of the functions. These probes use synthetic sessions; no real sign-in has been tested.
+
+Procedure followed:
 
 1. Apply `docs/evidence/g1/proposed/0001_omni_g1_session_assurance.sql` byte-for-byte through the managed migration tool.
 2. Run, each as one rollback-only block: `omni_g1_probes_v2.sql` (expect 72/0), `omni_g1_limits_v2.sql` (13/0), `omni_g1_session_probes.sql` (46/0). They insert no auth rows; inside the rolled-back transaction they replace `session_evidence` with a stand-in reading a temporary table.

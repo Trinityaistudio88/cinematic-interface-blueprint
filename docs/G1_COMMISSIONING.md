@@ -106,4 +106,4 @@ Managed stack variables found in generated setup: `SUPABASE_URL`, `SUPABASE_PUBL
 
 ## Session assurance (2026-12-29)
 
-Second-factor sign-in, the one-hour rule and revocation are implemented in the server boundary behind the inactive gate; the matching database migration 0001 is proposed and **not applied**. Until it is applied the database does not know `session_status`, so an activated boundary would refuse every owner request (fail closed). Details, rehearsal evidence and the approval steps: [G1 session assurance](G1_SESSION_ASSURANCE.md).
+Second-factor sign-in, the one-hour rule and revocation are implemented in the server boundary behind the inactive gate; the matching database migration 0001 was applied on 2027-01-02 and its probes passed. Details and evidence: [G1 session assurance](G1_SESSION_ASSURANCE.md).

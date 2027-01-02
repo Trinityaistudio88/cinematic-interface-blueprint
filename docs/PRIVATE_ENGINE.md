@@ -21,5 +21,5 @@ Choosing a model, files, skills, tools and agents in chat (the screen names them
 
 1. Install the private copy on the server (`TRINITY_PRIVATE=1`, see the engine repository) and give it an AI model.
 2. Put `OMNI_ENGINE_URL` and `OMNI_ENGINE_TOKEN` in Lovable Secrets.
-3. Finish G1: migration 0001, owner account, `OMNI_OWNER_ACCESS_ENABLED=1`, then `OMNI_OWNER_ENROLMENT_ENABLED=1` for the first authenticator and back to `0`.
+3. Finish G1 (migration 0001 is applied): owner account, `OMNI_OWNER_ACCESS_ENABLED=1`, then `OMNI_OWNER_ENROLMENT_ENABLED=1` for the first authenticator and back to `0`.
 4. Send one message, reload, open it again, delete it.
