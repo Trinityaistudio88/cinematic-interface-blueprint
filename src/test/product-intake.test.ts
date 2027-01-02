@@ -43,5 +43,7 @@ describe("Product intake stays non-executable", () => {
     expect(classifyIntake({...candidate, productId:"another-product"}, [candidate])).toBe("conflict");
     expect(classifyIntake({...candidate, repository:"another/product"}, [candidate])).toBe("conflict");
     expect(classifyIntake({...candidate, displayName:"Changed"}, [candidate])).toBe("conflict");
+    expect(classifyIntake({...candidate, commit:"b".repeat(40), editions:[{...candidate.editions[0], amountMinor:2900}]}, [candidate])).toBe("conflict");
+    expect(classifyIntake({...candidate, commit:"b".repeat(40), offerVersion:"offer-v2", editions:[{...candidate.editions[0], amountMinor:2900}]}, [candidate])).toBe("revision");
   });
 });
