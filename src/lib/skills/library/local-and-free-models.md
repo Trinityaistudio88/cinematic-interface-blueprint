@@ -1,21 +1,46 @@
 ---
 name: local-and-free-models
 title: Local and low-cost models
-description: Use when choosing a model to run locally or to reduce AI costs.
+description: Use when choosing an AI model, running one locally, comparing prices or trying to cut AI costs.
 needs: A computer with enough memory. Optional: LM Studio, Pinokio, OpenRouter.
-version: 1.0.0
+version: 2.0.0
 author: Trinity
 license: Proprietary
 ---
 
 # Local and low-cost models
 
-## Steps
-1. Name the task and how private the data is.
-2. Private data stays on a local model or an approved paid provider.
-3. Free API offers change often and may keep what is sent. Read the terms, and never send secrets or client data.
-4. Test two or three models on real examples before switching.
+## Goal
+The cheapest model that does the job well enough, without leaking private data.
+
+## Ask first
+Task; volume per month; how private the data is; computer and memory; speed needed; budget.
+
+## Decide
+- Client or personal data: a local model or an approved paid provider with suitable terms.
+- Hard reasoning or code that matters: a strong paid model.
+- Bulk simple work: a small model.
+- Offline: local only.
+
+## Test before switching
+1. Collect ten to twenty real examples with what a good answer contains.
+2. Run two or three models on the same prompts.
+3. Score correct, format, speed and cost.
+4. Keep the results and retest when models change.
+
+## Local setup
+Check free memory and disk; start with a small quantised model; confirm the licence allows business use; measure speed on your own examples; keep the local server closed to the internet.
+
+## Cost control
+Set a hard spending limit and alerts; shorten prompts; reuse stored answers; batch non-urgent work.
+
+## Free offers
+Terms and limits change and inputs may be kept. Never send secrets or client data. Do not combine accounts to get around limits.
+
+## Tools
+LM Studio, Pinokio, OpenRouter, OpenCode.
 
 ## Before finishing
+- Run the quality checks above and say which passed, which failed and which could not be run.
 - Say which tools were actually used and which were not available.
 - Tool names come from public posts and were not tested here. Check licence, price and safety first.
