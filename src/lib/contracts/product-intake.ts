@@ -15,7 +15,7 @@ export const productManifest = z.strictObject({
   displayName: z.string().trim().min(1).max(100),
   repository,
   commit: z.string().regex(/^[a-f0-9]{40}$/),
-  offerVersion: id,
+  offerVersion: z.string().regex(/^[a-z0-9][a-z0-9-]{1,79}$/),
   locales: z.array(z.enum(["en", "es"])).min(1).max(2),
   editions: z.array(edition).min(1).max(20),
 }).superRefine((value, ctx) => {
@@ -61,6 +61,8 @@ export function classifyIntake(manifest: ProductManifest, existing: readonly Pro
   if (!sameId) return "new";
   const canonical = (m: ProductManifest) => JSON.stringify({ ...m, repository:repoKey(m), locales:[...m.locales].sort(), editions:[...m.editions].sort((a,b)=>a.id.localeCompare(b.id)) });
   if (canonical(sameId) === canonical(manifest)) return "duplicate";
+  const offers = (m: ProductManifest) => JSON.stringify([...m.editions].sort((a,b)=>a.id.localeCompare(b.id)));
+  if (sameId.offerVersion === manifest.offerVersion && offers(sameId) !== offers(manifest)) return "conflict";
   if (sameId.commit === manifest.commit && sameId.offerVersion === manifest.offerVersion) return "conflict";
   return "revision";
 }
