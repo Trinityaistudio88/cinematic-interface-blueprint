@@ -1,6 +1,6 @@
 # G1 — Session assurance, one-hour expiry and revocation
 
-Status 2026-12-29: **application code and tests merged behind the inactive gate; database migration 0001 PROPOSED, not applied.** G1 is not complete. No owner account exists; nothing here was exercised against a live account.
+Status 2027-01-02: **migration 0001 is recorded in the managed migration ledger and its SHA-256 matches the committed SQL.** Read-only catalog inspection confirmed six private RLS tables, session_revocations and session_expiry, and zero auth users, sessions and verified factors. G1 remains incomplete; no live owner sign-in or deployed session probes were performed in this follow-up. Do not reapply 0001.
 
 ## What was inspected (managed catalog, read-only)
 
@@ -43,11 +43,11 @@ The sign-in page used `Referrer-Policy: no-referrer`, which makes browsers post 
 - v1 probe files are unchanged. After 0001 their owner cases correctly fail (24/72) because v1 owners have no assured session. `make_v2.py` generates v2 by adding **only** the synthetic session precondition; every probe, expectation and assertion is identical, and the non-member is given a fully assured session and must still be refused.
 - Application: 70/70 tests in 8 files (16 existing boundary tests kept, 16 new session tests).
 
-## Approval required before applying 0001
+## Historical application procedure and remaining verification
 
-1. Apply `docs/evidence/g1/proposed/0001_omni_g1_session_assurance.sql` byte-for-byte through the managed migration tool.
+1. Completed: managed ledger records migration 0001. Do not repeat the migration; inspect the verified catalog instead.
 2. Run, each as one rollback-only block: `omni_g1_probes_v2.sql` (expect 72/0), `omni_g1_limits_v2.sql` (13/0), `omni_g1_session_probes.sql` (46/0). They insert no auth rows; inside the rolled-back transaction they replace `session_evidence` with a stand-in reading a temporary table.
-3. Confirm afterwards: all `omni_private` tables empty, `session_evidence` is the real definition, grants as rehearsed.
+3. After authorized rollback-only verification, confirm the pre-test row counts are unchanged, `session_evidence` is the real definition, grants as rehearsed.
 Rollback plan (additive): restore the 0000 body of `is_owner()` and `omni_g1` in a follow-up migration; the ledger table can stay unused.
 
 ## Remaining blockers (G1 not complete)
