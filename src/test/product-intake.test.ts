@@ -18,11 +18,11 @@ describe("Product intake stays non-executable", () => {
     }
   });
   it("keeps unresolved prices blocked", () => {
-    const r = inspect({ ...candidate, editions: [{...candidate.editions[0], amountMinor: null}] });
+    const r = inspect({ ...candidate, editions: [{...candidate.editions[0]!, amountMinor: null}] });
     expect(r.ok && r.draft.blockers[0]).toContain("unresolved");
   });
   it.each([0, -1, 1.5, "1900", 100_000_001])("rejects invalid minor units %s", amountMinor => {
-    expect(inspect({...candidate, editions: [{...candidate.editions[0], amountMinor}]}).ok).toBe(false);
+    expect(inspect({...candidate, editions: [{...candidate.editions[0]!, amountMinor}]}).ok).toBe(false);
   });
   it("rejects extra fields, forged authorization, credentials and duplicate editions", () => {
     expect(inspect({...candidate, canPublish:true}).ok).toBe(false);
@@ -43,7 +43,7 @@ describe("Product intake stays non-executable", () => {
     expect(classifyIntake({...candidate, productId:"another-product"}, [candidate])).toBe("conflict");
     expect(classifyIntake({...candidate, repository:"another/product"}, [candidate])).toBe("conflict");
     expect(classifyIntake({...candidate, displayName:"Changed"}, [candidate])).toBe("conflict");
-    expect(classifyIntake({...candidate, commit:"b".repeat(40), editions:[{...candidate.editions[0], amountMinor:2900}]}, [candidate])).toBe("conflict");
-    expect(classifyIntake({...candidate, commit:"b".repeat(40), offerVersion:"offer-v2", editions:[{...candidate.editions[0], amountMinor:2900}]}, [candidate])).toBe("revision");
+    expect(classifyIntake({...candidate, commit:"b".repeat(40), editions:[{...candidate.editions[0]!, amountMinor:2900}]}, [candidate])).toBe("conflict");
+    expect(classifyIntake({...candidate, commit:"b".repeat(40), offerVersion:"offer-v2", editions:[{...candidate.editions[0]!, amountMinor:2900}]}, [candidate])).toBe("revision");
   });
 });
