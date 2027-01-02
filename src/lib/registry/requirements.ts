@@ -12,7 +12,8 @@ export const REQUIREMENTS = {
   },
   "private-engine": {
     label: "Private engine",
-    detail: "Your own copy of the Trinity engine, which keeps conversations and talks to the AI model.",
+    detail:
+      "Your own copy of the Trinity engine, which keeps conversations and talks to the AI model.",
     template: null,
   },
   "connection-gateway": {

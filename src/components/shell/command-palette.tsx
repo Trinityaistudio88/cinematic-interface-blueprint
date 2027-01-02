@@ -48,13 +48,29 @@ export function CommandPalette() {
       <CommandList>
         <CommandEmpty>Nothing matches. Try another word.</CommandEmpty>
         <CommandGroup heading="Actions">
-          <CommandItem onSelect={() => { omni.setPrefs({ demo: !prefs.demo }); omni.setPalette(false); }}>
+          <CommandItem
+            onSelect={() => {
+              omni.setPrefs({ demo: !prefs.demo });
+              omni.setPalette(false);
+            }}
+          >
             <FlaskConical /> {prefs.demo ? "Turn off Demo mode" : "Turn on Demo mode"}
           </CommandItem>
-          <CommandItem onSelect={() => { omni.setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" }); omni.setPalette(false); }}>
-            {prefs.theme === "dark" ? <Sun /> : <Moon />} Switch to {prefs.theme === "dark" ? "light" : "dark"} theme
+          <CommandItem
+            onSelect={() => {
+              omni.setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" });
+              omni.setPalette(false);
+            }}
+          >
+            {prefs.theme === "dark" ? <Sun /> : <Moon />} Switch to{" "}
+            {prefs.theme === "dark" ? "light" : "dark"} theme
           </CommandItem>
-          <CommandItem onSelect={() => { omni.setPrefs({ inspectorOpen: !prefs.inspectorOpen }); omni.setPalette(false); }}>
+          <CommandItem
+            onSelect={() => {
+              omni.setPrefs({ inspectorOpen: !prefs.inspectorOpen });
+              omni.setPalette(false);
+            }}
+          >
             <PanelRight /> Toggle inspector
           </CommandItem>
         </CommandGroup>
@@ -64,8 +80,14 @@ export function CommandPalette() {
             const capability = getCapability(entry.capabilityId);
             if (!capability) return null;
             return (
-              <CommandItem key={entry.command} value={`${entry.command} ${capability.label} ${capability.summary}`} onSelect={() => go(capability.env, capability.section)}>
-                <span className="w-24 shrink-0 font-mono text-xs text-primary">{entry.command}</span>
+              <CommandItem
+                key={entry.command}
+                value={`${entry.command} ${capability.label} ${capability.summary}`}
+                onSelect={() => go(capability.env, capability.section)}
+              >
+                <span className="w-24 shrink-0 font-mono text-xs text-primary">
+                  {entry.command}
+                </span>
                 <span className="truncate">{capability.summary}</span>
               </CommandItem>
             );
@@ -74,7 +96,11 @@ export function CommandPalette() {
         {ENVIRONMENTS.map((environment) => (
           <CommandGroup key={environment.id} heading={environment.name}>
             {environment.sections.map((section) => (
-              <CommandItem key={section.featureId} value={`${environment.name} ${section.title} ${section.summary} ${section.featureId}`} onSelect={() => go(environment.id, section.id)}>
+              <CommandItem
+                key={section.featureId}
+                value={`${environment.name} ${section.title} ${section.summary} ${section.featureId}`}
+                onSelect={() => go(environment.id, section.id)}
+              >
                 <section.icon />
                 <span className="truncate">{section.title}</span>
                 <CommandShortcut>{section.featureId}</CommandShortcut>

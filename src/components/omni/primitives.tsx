@@ -43,7 +43,12 @@ export function StatusBadge({ status, className }: { status: FeatureStatus; clas
 
 /** Marks records that are not the owner's real data. */
 export function OriginTag({ origin }: { origin: Origin }) {
-  if (origin === "persisted") return <span className="rounded-sm border border-success px-1.5 py-0.5 text-[10px] font-medium text-success uppercase">Saved</span>;
+  if (origin === "persisted")
+    return (
+      <span className="rounded-sm border border-success px-1.5 py-0.5 text-[10px] font-medium text-success uppercase">
+        Saved
+      </span>
+    );
   if (origin === "session") {
     return (
       <span className="rounded-sm border border-line-strong px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -60,7 +65,12 @@ export function OriginTag({ origin }: { origin: Origin }) {
 
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-sm border border-line px-1.5 py-0.5 text-[11px] text-muted-foreground", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-sm border border-line px-1.5 py-0.5 text-[11px] text-muted-foreground",
+        className,
+      )}
+    >
       {children}
     </span>
   );
@@ -110,7 +120,9 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-md border border-line bg-surface", className)}>
+    <section
+      className={cn("flex min-w-0 flex-col rounded-md border border-line bg-surface", className)}
+    >
       {title || action ? (
         <div className="flex min-h-11 items-center justify-between gap-3 border-b border-line px-4 py-2">
           <div className="min-w-0">
@@ -139,7 +151,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}>
+    <div
+      className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}
+    >
       <div className="flex size-11 items-center justify-center rounded-full border border-line-strong">
         <Icon className="size-5 text-muted-foreground" aria-hidden />
       </div>
@@ -151,7 +165,13 @@ export function EmptyState({
 }
 
 /** What a screen still needs before it can go live, each with the place to set it up. */
-export function RequirementList({ requires, compact }: { requires: RequirementId[]; compact?: boolean }) {
+export function RequirementList({
+  requires,
+  compact,
+}: {
+  requires: RequirementId[];
+  compact?: boolean;
+}) {
   if (requires.length === 0) {
     return <p className="text-sm text-muted-foreground">Nothing else is needed for this screen.</p>;
   }
@@ -160,10 +180,15 @@ export function RequirementList({ requires, compact }: { requires: RequirementId
       {requires.map((id) => {
         const requirement = REQUIREMENTS[id];
         return (
-          <li key={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+          <li
+            key={id}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-2.5 first:pt-0 last:pb-0"
+          >
             <div className="min-w-0">
               <p className="text-sm font-medium">{requirement.label}</p>
-              {compact ? null : <p className="mt-0.5 text-xs text-muted-foreground">{requirement.detail}</p>}
+              {compact ? null : (
+                <p className="mt-0.5 text-xs text-muted-foreground">{requirement.detail}</p>
+              )}
             </div>
             {requirement.template ? (
               <SectionLink
@@ -214,7 +239,10 @@ export function Field({
 }) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={htmlFor} className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <label
+        htmlFor={htmlFor}
+        className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+      >
         {label}
       </label>
       {children}
@@ -235,7 +263,9 @@ export function Monogram({ name, active }: { name: string; active?: boolean }) {
       aria-hidden
       className={cn(
         "flex size-9 shrink-0 items-center justify-center rounded-sm border font-display text-xs font-extrabold",
-        active ? "border-primary bg-primary text-primary-foreground" : "border-line-strong bg-background text-foreground",
+        active
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-line-strong bg-background text-foreground",
       )}
     >
       {letters}

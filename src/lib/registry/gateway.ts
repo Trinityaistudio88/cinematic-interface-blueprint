@@ -87,14 +87,39 @@ export interface CheckDef {
 
 export const CHECKS: CheckDef[] = [
   { id: "reach", label: "Reach the service", detail: "The address answers.", for: "all" },
-  { id: "auth", label: "Accept the key", detail: "The stored credential is accepted.", for: "auth" },
+  {
+    id: "auth",
+    label: "Accept the key",
+    detail: "The stored credential is accepted.",
+    for: "auth",
+  },
   { id: "models", label: "Discover models", detail: "The provider lists its models.", for: "ai" },
-  { id: "streaming", label: "Stream a reply", detail: "Words arrive as they are written.", for: "ai" },
+  {
+    id: "streaming",
+    label: "Stream a reply",
+    detail: "Words arrive as they are written.",
+    for: "ai",
+  },
   { id: "tool-calling", label: "Call a tool", detail: "The model can ask for a tool.", for: "ai" },
-  { id: "structured-output", label: "Structured output", detail: "The model returns data in a set shape.", for: "ai" },
+  {
+    id: "structured-output",
+    label: "Structured output",
+    detail: "The model returns data in a set shape.",
+    for: "ai",
+  },
   { id: "vision", label: "Read an image", detail: "Only where the model supports it.", for: "ai" },
-  { id: "tools", label: "Discover tools", detail: "The service lists what it can do.", for: "tools" },
-  { id: "resources", label: "Discover resources", detail: "Files and data the server offers.", for: "mcp" },
+  {
+    id: "tools",
+    label: "Discover tools",
+    detail: "The service lists what it can do.",
+    for: "tools",
+  },
+  {
+    id: "resources",
+    label: "Discover resources",
+    detail: "Files and data the server offers.",
+    for: "mcp",
+  },
 ];
 
 const TOOL_PROTOCOLS: Protocol[] = [...MCP_PROTOCOLS, "openapi", "n8n"];

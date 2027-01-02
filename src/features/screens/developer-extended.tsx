@@ -112,7 +112,7 @@ export function DeveloperOverview({ section }: Props) {
         </div>
       </Panel>
       <Panel title="Repository availability">
-        <ReadOnlyCheck action={() => services.repositories.list()} />
+        <ReadOnlyCheck action={() => services.github.repos()} />
       </Panel>
     </DeveloperPanel>
   );
@@ -131,7 +131,12 @@ export function DevelopmentMissions({ section }: Props) {
             <Input id="mission-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
           <Field label="Objective and acceptance criteria" htmlFor="mission-objective">
-            <Textarea id="mission-objective" rows={6} value={objective} onChange={(e) => setObjective(e.target.value)} />
+            <Textarea
+              id="mission-objective"
+              rows={6}
+              value={objective}
+              onChange={(e) => setObjective(e.target.value)}
+            />
           </Field>
           <p className="text-xs text-muted-foreground">
             Local draft only. Select and authorize repositories in the backend before creating or
@@ -207,7 +212,7 @@ export function ArchitectureExplorer({ section }: Props) {
   return (
     <DeveloperPanel section={section}>
       <Panel title="Repository evidence">
-        <ReadOnlyCheck action={() => services.repositories.list()} />
+        <ReadOnlyCheck action={() => services.github.repos()} />
       </Panel>
     </DeveloperPanel>
   );

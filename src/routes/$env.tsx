@@ -1,4 +1,10 @@
-import { createFileRoute, type ErrorComponentProps, notFound, Outlet, useRouter } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+  notFound,
+  Outlet,
+  useRouter,
+} from "@tanstack/react-router";
 
 import { EnvFrame } from "@/components/shell/env-frame";
 import { Button } from "@/components/ui/button";
@@ -31,7 +37,9 @@ function EnvironmentError({ error, reset }: ErrorComponentProps) {
       <div className="max-w-md">
         <p className="eyebrow">Something went wrong</p>
         <h1 className="headline mt-3 text-3xl">This screen did not load</h1>
-        <p className="mt-3 text-sm text-muted-foreground">The rest of Trinity Omni is still available. You can try this screen again.</p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          The rest of Trinity Omni is still available. You can try this screen again.
+        </p>
         <Button
           className="mt-6"
           onClick={() => {

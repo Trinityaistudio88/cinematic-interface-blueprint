@@ -76,7 +76,13 @@ export type EnvId = "command" | "intelligence" | "developer" | "studio" | "autom
 
 export type SectionView =
   | { type: "custom"; key: string }
-  | { type: "remote"; columns: string[]; action: string; demoRows?: string[][] }
+  | {
+      type: "remote";
+      columns: string[];
+      action: string;
+      demoRows?: string[][];
+      source?: "repositories" | "pulls" | "issues";
+    }
   | { type: "editor"; docKey: string; placeholder: string; fileName: string }
   | { type: "board"; boardKey: string; columns: string[]; itemLabel: string; frames?: boolean }
   | { type: "console"; label: string }
@@ -321,6 +327,7 @@ const DEVELOPER: SectionDef[] = [
     requires: ["github"],
     view: {
       type: "remote",
+      source: "repositories",
       columns: ["Repository", "Default branch", "Visibility", "Language", "Last push"],
       action: "Import repository",
       demoRows: [
@@ -340,7 +347,8 @@ const DEVELOPER: SectionDef[] = [
     requires: ["github"],
     view: {
       type: "remote",
-      columns: ["Pull request", "Repository", "Author", "Checks", "Updated"],
+      source: "pulls",
+      columns: ["Pull request", "Repository", "Author", "State", "Updated"],
       action: "Connect GitHub",
       demoRows: [
         ["Add checkout summary", "trinity/teleshop", "Agent: Builder", "Passing", "1 hour ago"],
@@ -358,6 +366,7 @@ const DEVELOPER: SectionDef[] = [
     requires: ["github"],
     view: {
       type: "remote",
+      source: "issues",
       columns: ["Issue", "Repository", "Labels", "Assignee", "Updated"],
       action: "Connect GitHub",
       demoRows: [

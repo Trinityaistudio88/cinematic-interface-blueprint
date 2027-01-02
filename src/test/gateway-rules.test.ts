@@ -33,7 +33,11 @@ const verified = { ok: true, verifiedAt: "2026-01-01T00:00:00Z" };
 
 describe("gateway routing", () => {
   it("sends requests only to providers that are verified live", () => {
-    const list = [make("draft"), make("failed", { verification: { ...verified, ok: false } }), make("live", { verification: verified })];
+    const list = [
+      make("draft"),
+      make("failed", { verification: { ...verified, ok: false } }),
+      make("live", { verification: verified }),
+    ];
     expect(routeCandidates(list, []).map((item) => item.id)).toEqual(["live"]);
   });
 
@@ -47,14 +51,22 @@ describe("gateway routing", () => {
   });
 
   it("tries providers in the owner's order", () => {
-    const list = [make("a", { verification: verified }), make("b", { verification: verified }), make("c", { verification: verified })];
+    const list = [
+      make("a", { verification: verified }),
+      make("b", { verification: verified }),
+      make("c", { verification: verified }),
+    ];
     expect(routeCandidates(list, ["c", "a"]).map((item) => item.id)).toEqual(["c", "a", "b"]);
   });
 });
 
 describe("capability evidence", () => {
   it("reports the strongest evidence and never 'verified' without a real verification", () => {
-    const connection = make("x", { requestedCapabilities: ["vision"], detectedCapabilities: ["text"], verifiedCapabilities: ["coding"] });
+    const connection = make("x", {
+      requestedCapabilities: ["vision"],
+      detectedCapabilities: ["text"],
+      verifiedCapabilities: ["coding"],
+    });
     expect(capabilityTier(connection, ["tool-calling"], "tool-calling")).toBe("claimed");
     expect(capabilityTier(connection, [], "vision")).toBe("requested");
     expect(capabilityTier(connection, ["text"], "text")).toBe("detected");
@@ -65,8 +77,18 @@ describe("capability evidence", () => {
 
 describe("verification checks", () => {
   it("offers model checks for AI providers and tool checks for MCP servers", () => {
-    const ai = checksFor({ protocol: "openai-compatible", authMethod: "api-key" }).map((check) => check.id);
-    expect(ai).toEqual(["reach", "auth", "models", "streaming", "tool-calling", "structured-output", "vision"]);
+    const ai = checksFor({ protocol: "openai-compatible", authMethod: "api-key" }).map(
+      (check) => check.id,
+    );
+    expect(ai).toEqual([
+      "reach",
+      "auth",
+      "models",
+      "streaming",
+      "tool-calling",
+      "structured-output",
+      "vision",
+    ]);
     const mcp = checksFor({ protocol: "mcp-remote", authMethod: "none" }).map((check) => check.id);
     expect(mcp).toEqual(["reach", "tools", "resources"]);
   });
@@ -74,7 +96,23 @@ describe("verification checks", () => {
 
 describe("provider templates", () => {
   it("includes the providers the owner named", () => {
-    for (const id of ["relaymodels", "openrouter", "gemini", "neokens", "omniroute", "ollama", "elevenlabs", "heygen", "kling", "runway", "veo", "luma", "fal", "replicate", "muse"]) {
+    for (const id of [
+      "relaymodels",
+      "openrouter",
+      "gemini",
+      "neokens",
+      "omniroute",
+      "ollama",
+      "elevenlabs",
+      "heygen",
+      "kling",
+      "runway",
+      "veo",
+      "luma",
+      "fal",
+      "replicate",
+      "muse",
+    ]) {
       expect(getTemplate(id), id).toBeDefined();
     }
   });
@@ -94,8 +132,12 @@ describe("navigation", () => {
 
 describe("skill imports", () => {
   it("reads GitHub repository and folder links", () => {
-    expect(rawSkillUrl(parseGitHubUrl("https://github.com/acme/skills")!)).toBe("https://raw.githubusercontent.com/acme/skills/HEAD/SKILL.md");
-    expect(rawSkillUrl(parseGitHubUrl("https://github.com/acme/skills/tree/main/brand/voice")!)).toBe("https://raw.githubusercontent.com/acme/skills/main/brand/voice/SKILL.md");
+    expect(rawSkillUrl(parseGitHubUrl("https://github.com/acme/skills")!)).toBe(
+      "https://raw.githubusercontent.com/acme/skills/HEAD/SKILL.md",
+    );
+    expect(
+      rawSkillUrl(parseGitHubUrl("https://github.com/acme/skills/tree/main/brand/voice")!),
+    ).toBe("https://raw.githubusercontent.com/acme/skills/main/brand/voice/SKILL.md");
     expect(parseGitHubUrl("https://example.com/acme/skills")).toBeNull();
   });
 

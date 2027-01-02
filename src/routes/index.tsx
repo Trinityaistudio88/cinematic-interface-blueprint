@@ -8,9 +8,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Omni Command — Trinity Omni" },
-      { name: "description", content: "Your executive command center: what needs attention, what is running and what you can do next." },
+      {
+        name: "description",
+        content:
+          "Your executive command center: what needs attention, what is running and what you can do next.",
+      },
       { property: "og:title", content: "Omni Command — Trinity Omni" },
-      { property: "og:description", content: "Your executive command center: what needs attention, what is running and what you can do next." },
+      {
+        property: "og:description",
+        content:
+          "Your executive command center: what needs attention, what is running and what you can do next.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

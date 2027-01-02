@@ -147,17 +147,46 @@ export function newId(prefix: string): string {
 }
 
 export const omni = {
-  replacePersistedProjects(projects: Project[]): void {
-    const next = [...state.session.projects.filter(p => p.origin !== "persisted"), ...projects.filter(p => p.origin === "persisted")];
-    const stale = state.session.projects.some(p=>p.origin === "persisted" && p.id === state.activeProjectId) && !next.some(p=>p.id === state.activeProjectId);
-    set({ ...state, activeProjectId: stale ? null : state.activeProjectId, session: { ...state.session, projects: next } });
+  /** Swap in what the server holds, keeping everything created only for this visit. */
+  replacePersisted<K extends "projects" | "conversations">(key: K, rows: Collections[K]): void {
+    const current = state.session[key] as Array<Collections[K][number]>;
+    const incoming = rows.filter((row) => row.origin === "persisted");
+    const ids = new Set(incoming.map((row) => row.id));
+    const next = [
+      ...current.filter((row) => row.origin !== "persisted" && !ids.has(row.id)),
+      ...incoming,
+    ] as Collections[K];
+    const stale =
+      key === "projects" &&
+      current.some((p) => p.origin === "persisted" && p.id === state.activeProjectId) &&
+      !next.some((p) => p.id === state.activeProjectId);
+    set({
+      ...state,
+      activeProjectId: stale ? null : state.activeProjectId,
+      session: { ...state.session, [key]: next },
+    });
+  },
+  find<K extends CollectionKey>(key: K, id: string): Collections[K][number] | undefined {
+    return (state.session[key] as Array<Collections[K][number]>).find((item) => item.id === id);
   },
   /** The engine's list wins; what only this visit knows (pins, project, loaded messages) is kept. */
-  replacePersistedConversations(list: Array<Pick<Conversation, "id" | "title" | "updatedAt">>): void {
+  replacePersistedConversations(
+    list: Array<Pick<Conversation, "id" | "title" | "updatedAt">>,
+  ): void {
     const current = new Map(state.session.conversations.map((item) => [item.id, item]));
     const ids = new Set(list.map((item) => item.id));
-    const saved = list.map((item): Conversation => ({ projectId: null, pinned: false, archived: false, messages: [], ...current.get(item.id), ...item, origin: "persisted" }));
-    const drafts = state.session.conversations.filter((item) => item.origin !== "persisted" && !ids.has(item.id));
+    const saved = list.map((item): Conversation => ({
+      projectId: null,
+      pinned: false,
+      archived: false,
+      messages: [],
+      ...current.get(item.id),
+      ...item,
+      origin: "persisted",
+    }));
+    const drafts = state.session.conversations.filter(
+      (item) => item.origin !== "persisted" && !ids.has(item.id),
+    );
     set({ ...state, session: { ...state.session, conversations: [...drafts, ...saved] } });
   },
   /** Load interface preferences saved in this browser. Call once after hydration. */
